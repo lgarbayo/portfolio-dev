@@ -1,650 +1,344 @@
 /*
- * Estilos de los paneles de información del juego.
+ * Cuadros de diálogo del juego (GameModals.astro).
  *
- * Conserva la estética del juego original. Los nuevos bloques de contenido
- * reutilizan esa paleta y tipografía para mantener los paneles coherentes.
+ * Se leen como el cuadro de texto de un juego de rol: fondo índigo, doble
+ * borde con el color del mundo y letra pixelada. Aparecen sobre la consola sin
+ * taparla del todo, y el fondo no recoge clics (`pointer-events: none`) para
+ * que A/B de la carcasa sigan a mano y cierren el cuadro.
  *
- * El marcado que lo acompaña (GameModals.astro) reproduce las mismas clases:
- * .modal-content--about, .project-card, .experience-item, .contact-btn…
+ * `--world` lo pone cada panel en línea con el color de su mundo.
  */
 
 .portfolio-modal {
+  /* Por defecto; cada panel lo pisa en línea con el color de su mundo. */
+  --world: #5ce68e;
+
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(10px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(5, 4, 14, 0.55);
   opacity: 0;
   visibility: hidden;
-  transition: all 0.3s ease;
-  z-index: 100;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease-out,
+    visibility 160ms;
 }
 
 .portfolio-modal.open {
   opacity: 1;
   visibility: visible;
+  /* Visible al instante al abrir: con la transición de `visibility` el panel
+     seguiría oculto un instante y el foco no podría entrar en él. */
+  transition: opacity 160ms ease-out;
 }
 
-.modal-content {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 2rem;
-  max-width: 600px;
-  width: 90%;
-  max-height: 80vh;
-  overflow-y: auto;
-  position: relative;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  transform: scale(0.9);
-  transition: transform 0.3s ease;
+.game-dialog {
+  --ink: #f1eeff;
+  --ink-muted: rgba(241, 238, 255, 0.62);
+  --panel: #100c2a;
+  --rule: rgba(241, 238, 255, 0.16);
+
+  display: flex;
+  flex-direction: column;
+  inline-size: min(34rem, 100%);
+  max-block-size: min(36rem, calc(100dvh - 32px));
+  overflow: hidden;
+  pointer-events: auto;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 3px var(--panel),
+    0 0 0 6px var(--world),
+    0 24px 60px rgba(0, 0, 0, 0.6);
 }
 
-.portfolio-modal.open .modal-content {
-  transform: scale(1);
+.portfolio-modal.open .game-dialog {
+  animation: game-dialog-pop 220ms steps(4, end) both;
 }
 
-.modal-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
-  color: white;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  font-size: 1.5rem;
-  cursor: pointer;
-  transition: background 0.2s;
+@keyframes game-dialog-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+/* --- Cabecera ------------------------------------------------------------ */
+
+.game-dialog__head {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 10px;
+  padding: 12px 12px 10px 16px;
+  border-block-end: 2px dashed var(--rule);
+}
+
+.game-dialog__badge {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  background: var(--world);
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.game-dialog__title {
+  flex: 1;
+  margin: 0;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--world);
+}
+
+.game-dialog__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
   padding: 0;
+  border: 2px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
-  z-index: 1000;
 }
 
-.modal-close::before {
-  content: '';
-  position: absolute;
-  top: -10px;
-  left: -10px;
-  right: -10px;
-  bottom: -10px;
-  border-radius: 50%;
+.game-dialog__close:hover,
+.game-dialog__close:focus-visible {
+  border-color: var(--world);
+  background: var(--world);
+  color: var(--panel);
+  outline: none;
 }
 
-@media (hover: hover) {
-  .modal-close:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: rotate(90deg);
-  }
-}
+/* --- Cuerpo -------------------------------------------------------------- */
 
-.modal-close:active {
-  background: rgba(255, 255, 255, 0.3);
-  transform: scale(0.95);
-}
-
-.modal-content h2 {
-  margin-top: 0;
-  color: #fff;
-  font-size: 2rem;
-}
-
-.projects-grid {
+.game-dialog__body {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  align-items: start;
+  gap: 12px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--world) transparent;
 }
 
-.projects-column {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+.game-dialog__body p {
+  margin: 0;
 }
 
-.projects-column-title {
-  font-family: monospace;
-  font-size: 1.5rem;
-  color: #5CE68E;
-  margin: 0 0 1.5rem 0;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid rgba(92, 230, 142, 0.3);
-  font-weight: 600;
-  letter-spacing: 1px;
-}
-
-@media (max-width: 1024px) {
-  .projects-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.project-card {
-  margin-bottom: 2.5rem;
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 12px;
-  border-left: 3px solid #5CE68E;
-}
-
-.project-card h3 {
-  font-family: monospace;
-  font-size: 1.4rem;
-  color: #5CE68E;
-  margin: 0 0 1rem 0;
-  font-weight: 600;
-}
-
-.project-description {
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.7;
-  font-size: clamp(1rem, 0.95rem + 0.35vw, 1.05rem);
-  margin-bottom: 1rem;
-}
-
-.tech-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0;
-}
-
-.tech-badge {
-  background: rgba(92, 230, 142, 0.15);
-  color: #5CE68E;
-  padding: 0.4rem 0.8rem;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  border: 1px solid rgba(92, 230, 142, 0.3);
-}
-
-.project-features {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.9rem;
-  margin: 1rem 0;
-  font-style: italic;
-}
-
-.project-link {
-  display: inline-block;
-  color: #5CE68E;
+.game-dialog a {
+  color: var(--world);
   text-decoration: none;
-  font-weight: 600;
-  margin-top: 0.5rem;
-  transition: all 0.2s ease;
 }
 
-.project-link:hover {
-  color: #7EF4A9;
-  transform: translateX(5px);
+.game-dialog a:hover,
+.game-dialog a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
 }
 
-
-.modal-content h2.contact-title,
-.modal-content h2.about-title,
-.modal-content h2.experience-title,
-.modal-content h2.projects-title {
-  color: #5CE68E;
+.gd-muted {
+  color: var(--ink-muted);
 }
 
-.modal-content p {
-  color: rgba(255, 255, 255, 0.8);
-  line-height: 1.6;
-}
-
-.modal-content ul {
-  list-style: none;
-  padding: 0;
-}
-
-.modal-content li {
-  padding: 0.5rem 0;
-  color: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.modal-content li:last-child {
-  border-bottom: none;
-}
-
-.modal-content--about {
-  max-width: 1500px;
-}
-
-.about-title {
-  font-family: monospace;
-  font-size: clamp(2rem, 3vw, 3rem);
-  color: #5CE68E;
-  margin-bottom: 2rem;
-  text-align: center;
-  font-weight: normal;
-  letter-spacing: 2px;
-  animation: titleGlow 0.6s ease-in-out infinite alternate;
-}
-
-.about-container {
+.gd-profile {
   display: flex;
-  gap: 3rem;
   align-items: center;
+  gap: 14px;
 }
 
-.about-content {
-  flex: 1;
-}
-
-.about-profile {
-  flex-shrink: 0;
-}
-
-.about-profile-image {
-  width: 400px;
-  height: 500px;
-  border-radius: 8px;
+.gd-profile__avatar {
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
   object-fit: cover;
-  object-position: center 20%;
-  border: 4px solid #5CE68E;
-  transition: all 0.3s ease;
+  border: 3px solid var(--world);
+  border-radius: 4px;
 }
 
-.about-profile-image:hover {
-  transform: scale(1.02);
-}
-
-@media (max-width: 900px) {
-  .about-container {
-    flex-direction: column;
-  }
-
-  .about-profile {
-    align-self: center;
-    position: static;
-  }
-
-  .about-profile-image {
-    width: 200px;
-    height: 200px;
-  }
-}
-
-.about-section {
-  margin-bottom: 2rem;
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 12px;
-  border-left: 3px solid #5CE68E;
-}
-
-.about-section-title {
-  font-family: monospace;
-  font-size: 1.3rem;
-  color: #5CE68E;
-  margin-top: 0;
-  margin-bottom: 1rem;
-  font-weight: 600;
-}
-
-.about-text {
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.8;
-  font-size: clamp(1rem, 0.95rem + 0.4vw, 1.1rem);
-  margin: 0;
-}
-
-.about-text strong {
-  color: #5CE68E;
-  font-weight: 600;
-}
-
-.modal-content--experience {
-  max-width: 2000px;
-}
-
-.modal-content--projects {
-  max-width: 2000px;
-}
-
-.projects-title {
-  font-family: monospace;
-  font-size: clamp(2rem, 3vw, 3rem);
-  color: #5CE68E;
-  margin: 0 0 2rem 0;
-  text-align: center;
-  font-weight: normal;
-  letter-spacing: 2px;
-  animation: titleGlow 0.6s ease-in-out infinite alternate;
-}
-
-.experience-title {
-  font-family: monospace;
-  font-size: clamp(2rem, 3vw, 3rem);
-  color: #5CE68E;
-  margin: 0 0 2rem 0;
-  text-align: center;
-  font-weight: normal;
-  letter-spacing: 2px;
-  animation: titleGlow 0.6s ease-in-out infinite alternate;
-}
-
-.experience-item {
-  margin-bottom: 2.5rem;
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 12px;
-  border-left: 3px solid #5CE68E;
-}
-
-.experience-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.experience-role {
-  font-family: monospace;
-  font-size: 1.4rem;
-  color: #5CE68E;
-  margin: 0;
-  font-weight: 600;
-}
-
-.experience-company {
-  font-family: monospace;
-  font-size: 1.1rem;
-  color: rgba(92, 230, 142, 0.8);
-  font-weight: 500;
-}
-
-.experience-period {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.95rem;
-  margin: 0 0 1rem 0;
-  font-style: italic;
-}
-
-.experience-description {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.experience-description li {
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.7;
-  font-size: clamp(1rem, 0.95rem + 0.35vw, 1.05rem);
-  margin-bottom: 0.75rem;
-  padding-left: 1.5rem;
-  position: relative;
-}
-
-.experience-description li:before {
-  content: "•";
-  color: #5CE68E;
-  font-size: 1.2rem;
-  position: absolute;
-  left: 0;
-}
-
-.experience-description li strong {
-  color: #5CE68E;
-  font-weight: 600;
-}
-
-.experience-logo {
-  height: 45px;
-  width: auto;
-  object-fit: contain;
-}
-
-.experience-logo--inline {
-  height: 65px;
-}
-
-.experience-tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(92, 230, 142, 0.2);
-}
-
-.tech-badge {
-  display: inline-block;
-  padding: 0.4rem 0.8rem;
-  background: rgba(92, 230, 142, 0.1);
-  border: 1px solid rgba(92, 230, 142, 0.3);
-  border-radius: 6px;
-  color: #5CE68E;
-  font-size: 0.85rem;
-  font-family: monospace;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-
-.tech-badge:hover {
-  background: rgba(92, 230, 142, 0.2);
-  border-color: rgba(92, 230, 142, 0.5);
-  transform: translateY(-2px);
-}
-
-.tech-stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-.modal-content--contact {
-  text-align: center;
-}
-
-.contact-title {
-  font-family: monospace;
-  font-size: 56px;
-  color: #5CE68E;
-  margin-bottom: 1.5rem;
-  font-weight: normal;
-  letter-spacing: 2px;
-  animation: titleGlow 1.2s ease-in-out infinite alternate;
-}
-
-@keyframes titleGlow {
-  0% {
-    opacity: 0.35;
-  }
-
-  100% {
-    opacity: 1;
-  }
-}
-
-.contact-description {
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.8;
-  margin-bottom: 2rem;
-  font-size: 1.3rem;
-}
-
-.contact-buttons {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.contact-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 1rem;
-  background: rgba(92, 230, 142, 0.1);
-  border: 2px solid #5CE68E;
-  border-radius: 50%;
-  color: #5CE68E;
-  text-decoration: none;
-  font-family: monospace;
+.gd-profile__name {
   font-size: 16px;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  width: 60px;
-  height: 60px;
+  color: var(--ink);
 }
 
-.contact-btn:hover {
-  background: rgba(92, 230, 142, 0.2);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(92, 230, 142, 0.3);
+/* Filas: proyectos, experiencia, idiomas. */
+.gd-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.contact-btn:active {
-  transform: translateY(-2px);
+.gd-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 8px;
+  border-block-end: 1px dotted var(--rule);
 }
 
-.contact-btn__icon {
-  width: 2rem;
-  height: 2rem;
-  filter: brightness(0) saturate(100%) invert(81%) sepia(18%) saturate(1154%) hue-rotate(83deg) brightness(96%) contrast(91%);
+.gd-row:last-child {
+  border-block-end: 0;
 }
 
-.contact-btn:hover .contact-btn__icon {
-  filter: brightness(0) saturate(100%) invert(81%) sepia(18%) saturate(1154%) hue-rotate(83deg) brightness(110%) contrast(91%);
+.gd-row__num {
+  flex: none;
+  color: var(--world);
 }
 
-@media (max-width: 768px) {
-  .modal-content {
-    width: 95%;
-    padding: 1.25rem;
-  }
+.gd-row__num::before {
+  content: "[";
+}
 
-  .modal-content h2 {
-    font-size: 1.5rem;
-  }
+.gd-row__num::after {
+  content: "]";
+}
 
-  .about-title,
-  .experience-title {
-    font-size: clamp(1.5rem, 5vw, 2rem) !important;
-    margin-bottom: 1.5rem;
-  }
+.gd-row__main {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
 
-  .contact-title {
-    font-size: 36px !important;
-    margin-bottom: 1rem;
-  }
+.gd-row__title {
+  flex: 1;
+  color: var(--ink);
+}
 
-  .contact-description {
-    font-size: 0.7rem;
-    line-height: 1.5;
-  }
+.gd-row__sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
 
-  .about-container {
-    flex-direction: column;
-    gap: 1.5rem;
-    align-items: center;
-  }
+.gd-row__meta {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: end;
+  color: var(--ink-muted);
+}
 
-  .about-content,
-  .about-profile {
-    width: 100%;
-  }
+.gd-row__meta--live {
+  color: var(--world);
+}
 
-  .about-profile-image {
-    width: min(260px, 70vw);
-    height: min(320px, 75vw);
-    margin: 0 auto;
-    display: block;
-  }
+.gd-row__meta--live::before {
+  content: "● ";
+}
 
-  .about-section {
-    padding: 1rem;
-    margin-bottom: 1.5rem;
-  }
+.gd-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
 
-  .about-section-title {
-    font-size: 0.8rem;
-  }
+.gd-email {
+  justify-self: start;
+  font-size: 16px;
+}
 
-  .about-text {
-    font-size: 0.65rem !important;
-    line-height: 1.5;
-  }
+/* --- Pie ----------------------------------------------------------------- */
 
-  .experience-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.game-dialog__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 16px 12px;
+  border-block-start: 2px dashed var(--rule);
+}
 
-  .experience-logo--inline {
-    align-self: flex-start;
-    margin-top: 0.5rem;
-    height: 50px;
-  }
+.game-dialog__more::before {
+  content: "▶ ";
+}
 
-  .experience-role {
-    font-size: 1.1rem;
-  }
+.game-dialog__hint {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
 
-  .experience-period {
-    font-size: 0.8rem;
-  }
+/* El triángulo que parpadea al final del cuadro de texto. */
+.game-dialog__hint::after {
+  content: " ▼";
+  color: var(--world);
+  animation: game-dialog-blink 0.8s steps(2, jump-none) infinite;
+}
 
-  .experience-description li {
-    font-size: 0.65rem;
-    line-height: 1.5;
-  }
-
-  .tech-badge {
-    font-size: 0.7rem;
-    padding: 0.3rem 0.5rem;
-  }
-
-  .experience-item {
-    padding: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .project-card h3 {
-    font-size: 1.2rem;
-  }
-
-  .project-description {
-    font-size: 0.65rem;
-    line-height: 1.5;
-  }
-
-  .project-features {
-    font-size: 0.75rem;
+@keyframes game-dialog-blink {
+  to {
+    opacity: 0;
   }
 }
 
-/* Información compartida con la web, dentro de los cuatro mundos originales. */
-.portfolio-modal .game-location { margin-block: 0.75rem 1.5rem; }
-.portfolio-modal .game-content-link { color: #5ce68e; text-underline-offset: 0.2em; }
-.portfolio-modal .game-content-link:focus-visible { outline: 2px solid #5ce68e; outline-offset: 4px; }
-.portfolio-modal .game-cv .game-content-link + .game-content-link { margin-inline-start: 1.5rem; }
-.portfolio-modal .game-content-title { color: #f5deb3; font-size: 1rem; margin-block-end: 0.5rem; }
-.portfolio-modal .game-stack-group + .game-stack-group,
-.portfolio-modal .game-education-entry + .game-education-entry,
-.portfolio-modal .game-certification + .game-certification { margin-block-start: 1.5rem; }
-.portfolio-modal .game-education-entry .about-text + .about-text { margin-block-start: 0.75rem; }
-.portfolio-modal .game-languages ul { list-style: none; padding: 0; }
-.portfolio-modal .game-language-flag { display: inline-block; vertical-align: middle; margin-inline-end: 0.5rem; }
-.portfolio-modal .game-activities { margin-block-start: 2rem; }
-.portfolio-modal .game-activity + .game-activity { margin-block-start: 1rem; }
-.portfolio-modal .game-blog-link { margin-block-start: 2rem; text-align: center; }
-.portfolio-modal .experience-logo--clinic { background: #fafafa; border-radius: 4px; padding: 4px; }
+/* En táctil no hay Escape: la pista habla sólo del botón A. */
+.game-dialog__hint--touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .game-dialog__hint--keys {
+    display: none;
+  }
+
+  .game-dialog__hint--touch {
+    display: inline;
+  }
+}
+
+/*
+ * Consola en vertical (GameOverlay.astro): el cuadro se queda en la mitad de
+ * arriba, sobre la pantalla, y deja a la vista la cruceta y A/B para poder
+ * cerrarlo con A. `--u` repite la fórmula de la consola en esa disposición; el
+ * borde de arriba de los mandos cae a unas 11.5 unidades por encima del centro.
+ */
+@media (orientation: portrait) {
+  .portfolio-modal {
+    --u: clamp(0.2px, min((100vw - 20px) / 380, (100dvh - 96px) / 580), 1.4px);
+    align-items: start;
+  }
+
+  .game-dialog {
+    max-block-size: max(240px, calc(50dvh - 11.5 * var(--u) - 28px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-modal {
+    transition: none;
+  }
+
+  /* El reset global da a todo `transition: all 0.01ms`: los descendientes
+     heredarían `visibility: hidden` un instante al abrir y el foco no entraría. */
+  .portfolio-modal * {
+    transition-property: none;
+  }
+
+  .portfolio-modal.open .game-dialog,
+  .game-dialog__hint::after {
+    animation: none;
+  }
+}

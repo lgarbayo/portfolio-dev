@@ -8,6 +8,17 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+
+/*
+ * El modo juego vive dentro de una consola portátil: el canvas de Phaser es su
+ * pantalla y los botones de la carcasa son mandos de verdad —`lib/game-mode.ts`
+ * los traduce a `handle.setPadButton()`—. El teclado sigue funcionando igual, y
+ * además hunde en la carcasa el botón equivalente.
+ *
+ * El diseño es propio (sin marcas ni logotipos de terceros). Todas las medidas
+ * salen de una sola unidad, `--u`, que se recalcula con la ventana: la consola
+ * escala entera, como un objeto, en vez de redistribuirse.
+ */
 ---
 
 <div
@@ -26,26 +37,80 @@ const t = useTranslations(locale);
         data-game-close
     >✕</button>
 
-    <div class="overlay__stage" data-game-stage></div>
+    <div class="console" data-console>
+        <span class="console__shoulder console__shoulder--l" aria-hidden="true"></span>
+        <span class="console__shoulder console__shoulder--r" aria-hidden="true"></span>
+        <span class="console__grain" aria-hidden="true"></span>
 
-    <p class="overlay__status" data-game-loading hidden>{t("game.loading")}</p>
+        <div class="console__face">
+            <div class="console__bezel">
+                <div class="console__bezel-top" aria-hidden="true">
+                    <span class="console__led"></span>
+                    <span class="console__bezel-label">POWER</span>
+                    <span class="console__bezel-rule"></span>
+                    <span class="console__bezel-label console__bezel-label--model">LG-01 · PIXEL SCREEN</span>
+                    <span class="console__bezel-rule console__bezel-rule--end"></span>
+                </div>
 
-    <div class="overlay__status" data-game-error hidden>
-        <p>{t("game.error")}</p>
-        <button class="button" type="button" data-game-retry>{t("game.retry")}</button>
+                <div class="console__screen">
+                    <div class="overlay__stage" data-game-stage></div>
+
+                    <p class="overlay__status" data-game-loading hidden>{t("game.loading")}</p>
+
+                    <div class="overlay__status" data-game-error hidden>
+                        <p>{t("game.error")}</p>
+                        <button class="button" type="button" data-game-retry>{t("game.retry")}</button>
+                    </div>
+                </div>
+
+                <p class="console__brand" aria-hidden="true">
+                    PORTFOLIO <span class="console__brand-quest"><span>Q</span><span>U</span><span>E</span><span>S</span><span>T</span></span>
+                </p>
+            </div>
+        </div>
+
+        <div class="console__controls" role="group" aria-label={t("game.pad.label")} data-pad-controls>
+            <div class="pad-dpad" role="group" aria-label={t("game.pad.dpad")} data-pad-dpad>
+                <span class="pad-dpad__cross" aria-hidden="true"></span>
+                <button class="pad-dpad__arm pad-dpad__arm--up" type="button" tabindex="-1" aria-label="↑" data-pad="up"></button>
+                <button class="pad-dpad__arm pad-dpad__arm--left" type="button" tabindex="-1" aria-label="←" data-pad="left"></button>
+                <button class="pad-dpad__arm pad-dpad__arm--right" type="button" tabindex="-1" aria-label="→" data-pad="right"></button>
+                <button class="pad-dpad__arm pad-dpad__arm--down" type="button" tabindex="-1" aria-label="↓" data-pad="down"></button>
+            </div>
+
+            <div class="pad-ab">
+                <button class="pad-btn" type="button" tabindex="-1" data-pad="b">B</button>
+                <button class="pad-btn" type="button" tabindex="-1" data-pad="a">A</button>
+            </div>
+
+            <div class="pad-meta">
+                <button class="pad-pill" type="button" tabindex="-1" data-pad="select">SELECT</button>
+                <button class="pad-pill" type="button" tabindex="-1" data-pad="start">START</button>
+            </div>
+        </div>
+
+        <span class="console__speaker" aria-hidden="true"></span>
     </div>
 
     <GameModals locale={locale} />
 </div>
 
 <style>
+    /* ---------------------------------------------------------------------
+       Capa
+       --------------------------------------------------------------------- */
+
     .overlay {
         position: fixed;
         inset: 0;
         z-index: var(--z-overlay);
         display: grid;
         place-items: center;
-        background: var(--color-bg);
+        overflow: hidden;
+        background:
+            radial-gradient(55% 60% at 50% 52%, rgba(98, 84, 230, 0.22), transparent 72%),
+            var(--pixel-grid),
+            #050507;
         visibility: hidden;
         opacity: 0;
         transition:
@@ -56,11 +121,256 @@ const t = useTranslations(locale);
     .overlay[data-open] {
         visibility: visible;
         opacity: 1;
+        /* Visible al instante al abrir: con `visibility` en transición la capa
+           seguía oculta cuando `showOverlay()` le pide el foco a la ✕. */
+        transition: opacity var(--duration-base) var(--ease-out);
+    }
+
+    .overlay__close {
+        position: absolute;
+        inset-block-start: var(--space-4);
+        inset-inline-end: var(--space-4);
+        z-index: 2;
+        inline-size: var(--tap-target);
+        block-size: var(--tap-target);
+        background: rgba(1, 4, 9, 0.7);
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-full);
+        color: var(--color-text);
+        font-size: var(--text-lg);
+        cursor: pointer;
+        /* El reset de movimiento reducido da a todo `transition: all 0.01ms`, y
+           eso incluye la `visibility` heredada: un instante oculta, sin foco. */
+        transition-property: none;
+    }
+
+    .overlay__close:hover {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+    }
+
+    /* ---------------------------------------------------------------------
+       Consola: geometría
+
+       Tres disposiciones, todas en unidades `--u`:
+       - apaisada (por defecto): pantalla en el centro, mandos a los lados;
+       - apaisada baja (móvil girado): la misma, apurando el alto;
+       - vertical (móvil en vertical): pantalla arriba y mandos debajo.
+       --------------------------------------------------------------------- */
+
+    .console {
+        /* Carcasa: cámbiese aquí el color de la consola entera. */
+        --shell-hi: #6c60e6;
+        --shell: #4a3fbd;
+        --shell-lo: #2c2489;
+        --shell-deep: #17115a;
+        --shell-ink: rgba(214, 208, 255, 0.78);
+        --button: #dcd8ee;
+        --button-lo: #9f99c4;
+
+        --u: clamp(0.2px, min((100vw - 32px) / 1040, (100dvh - 128px) / 440), 1.22px);
+
+        --pad-x: calc(30 * var(--u));
+        --pad-top: calc(38 * var(--u));
+        --pad-bottom: calc(34 * var(--u));
+        --wing: calc(190 * var(--u));
+        --face: calc(600 * var(--u));
+        --bezel-pad: calc(18 * var(--u)) calc(40 * var(--u)) calc(10 * var(--u));
+        --dpad: calc(124 * var(--u));
+        --ab: calc(64 * var(--u));
+
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: var(--wing) var(--face) var(--wing);
+        grid-template-rows: 1fr;
+        grid-template-areas: "dpad face ab";
+        padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+        border-radius:
+            calc(150 * var(--u)) calc(150 * var(--u)) calc(210 * var(--u)) calc(210 * var(--u)) /
+            calc(120 * var(--u)) calc(120 * var(--u)) calc(200 * var(--u)) calc(200 * var(--u));
+        color: var(--shell-ink);
+        font-family: var(--font-pixel);
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* El cuerpo de plástico. */
+    .console::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background:
+            radial-gradient(110% 80% at 28% 0%, rgba(255, 255, 255, 0.18), transparent 46%),
+            linear-gradient(180deg, var(--shell-hi) 0%, var(--shell) 36%, var(--shell-lo) 100%);
+        box-shadow:
+            inset 0 calc(4 * var(--u)) calc(6 * var(--u)) rgba(255, 255, 255, 0.3),
+            inset 0 calc(-12 * var(--u)) calc(26 * var(--u)) rgba(10, 5, 50, 0.55),
+            inset calc(8 * var(--u)) 0 calc(18 * var(--u)) rgba(255, 255, 255, 0.07),
+            0 calc(34 * var(--u)) calc(70 * var(--u)) rgba(0, 0, 0, 0.6),
+            0 calc(10 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, 0.35);
+    }
+
+    /* Los gatillos asoman por detrás del borde superior. */
+    .console__shoulder {
+        position: absolute;
+        z-index: -2;
+        inset-block-start: calc(-7 * var(--u));
+        inline-size: calc(210 * var(--u));
+        block-size: calc(56 * var(--u));
+        background: linear-gradient(180deg, #7f75e0, var(--shell-lo) 80%);
+        box-shadow: inset 0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(255, 255, 255, 0.35);
+    }
+
+    .console__shoulder--l {
+        inset-inline-start: calc(84 * var(--u));
+        border-radius: calc(90 * var(--u)) calc(24 * var(--u)) 0 0 / calc(56 * var(--u)) calc(24 * var(--u)) 0 0;
+    }
+
+    .console__shoulder--r {
+        inset-inline-end: calc(84 * var(--u));
+        border-radius: calc(24 * var(--u)) calc(90 * var(--u)) 0 0 / calc(24 * var(--u)) calc(56 * var(--u)) 0 0;
+    }
+
+    /* Grano del plástico. */
+    .console__grain {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0.5;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    /* ---------------------------------------------------------------------
+       Pantalla
+       --------------------------------------------------------------------- */
+
+    .console__face {
+        grid-area: face;
+        display: grid;
+        align-content: start;
+        min-inline-size: 0;
+    }
+
+    .console__bezel {
+        display: flex;
+        flex-direction: column;
+        gap: calc(8 * var(--u));
+        padding: var(--bezel-pad);
+        border-radius: calc(22 * var(--u)) calc(22 * var(--u)) calc(34 * var(--u)) calc(34 * var(--u));
+        background: linear-gradient(180deg, #2f2c42 0%, #1d1b2a 100%);
+        box-shadow:
+            0 0 0 calc(3 * var(--u)) rgba(15, 8, 60, 0.45),
+            inset 0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.09),
+            inset 0 calc(-3 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, 0.4);
+    }
+
+    .console__bezel-top {
+        display: flex;
+        align-items: center;
+        gap: calc(8 * var(--u));
+        block-size: calc(14 * var(--u));
+        color: rgba(200, 196, 230, 0.55);
+    }
+
+    .console__bezel-label {
+        font-size: calc(10 * var(--u));
+        letter-spacing: 0.14em;
+        white-space: nowrap;
+    }
+
+    .console__bezel-rule {
+        flex: 1;
+        block-size: calc(2 * var(--u));
+        background: linear-gradient(90deg, #ff6b6b, #ffc857 50%, #00bfb2);
+        opacity: 0.5;
+        border-radius: var(--radius-full);
+    }
+
+    .console__led {
+        inline-size: calc(9 * var(--u));
+        block-size: calc(9 * var(--u));
+        border-radius: 50%;
+        background: #3a1520;
+        box-shadow: inset 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, 0.6);
+        transition: background var(--duration-fast), box-shadow var(--duration-fast);
+    }
+
+    .overlay[data-open] .console__led {
+        background: #ff4d6d;
+        box-shadow: 0 0 calc(8 * var(--u)) #ff4d6d, 0 0 calc(2 * var(--u)) #ffd1da inset;
+    }
+
+    .overlay[data-game-state="loading"] .console__led {
+        animation: led-blink 0.5s steps(2, jump-none) infinite;
+    }
+
+    .overlay[data-game-state="ready"] .console__led {
+        background: #5ce68e;
+        box-shadow: 0 0 calc(8 * var(--u)) #5ce68e, 0 0 calc(2 * var(--u)) #e2ffe9 inset;
+    }
+
+    @keyframes led-blink {
+        from { opacity: 1; }
+        to { opacity: 0.25; }
+    }
+
+    .console__screen {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: calc(4 * var(--u));
+        background: #000;
+        box-shadow:
+            0 0 0 calc(2 * var(--u)) #0b0a12,
+            0 0 calc(18 * var(--u)) rgba(92, 230, 142, 0.08);
+    }
+
+    /* Reflejo del cristal: encima del canvas, pero sin quitarle los toques. */
+    .console__screen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background:
+            linear-gradient(118deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015) 32%, transparent 32.5%),
+            radial-gradient(120% 90% at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+    }
+
+    /* Encendido: una línea de luz que se abre a toda la pantalla y se apaga. */
+    .console__screen::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        background: #f4f1ff;
+        opacity: 0;
+        transform-origin: center;
+    }
+
+    .overlay[data-open] .console__screen::before {
+        animation: screen-on 720ms 120ms var(--ease-out) both;
+    }
+
+    @keyframes screen-on {
+        0% { opacity: 1; transform: scale(0.02, 0.006); }
+        35% { opacity: 1; transform: scale(1, 0.006); }
+        60% { opacity: 0.9; transform: scale(1, 1); }
+        100% { opacity: 0; transform: scale(1, 1); }
     }
 
     .overlay__stage {
-        inline-size: 100%;
-        block-size: 100%;
+        position: absolute;
+        inset: 0;
         display: grid;
         place-items: center;
         /* El canvas del juego gestiona sus propios gestos; que el navegador no
@@ -72,42 +382,412 @@ const t = useTranslations(locale);
         touch-action: none !important;
         max-inline-size: 100%;
         max-block-size: 100%;
-    }
-
-    .overlay__close {
-        position: absolute;
-        inset-block-start: var(--space-4);
-        inset-inline-end: var(--space-4);
-        /* Por encima del canvas: si el lienzo lo tapase, el toque que empieza
-           aquí acabaría en el juego. */
-        z-index: 2;
-        inline-size: var(--tap-target);
-        block-size: var(--tap-target);
-        background: rgba(1, 4, 9, 0.7);
-        border: 1px solid var(--color-border-strong);
-        border-radius: var(--radius-full);
-        color: var(--color-text);
-        font-size: var(--text-lg);
-        cursor: pointer;
-    }
-
-    .overlay__close:hover {
-        border-color: var(--color-accent);
-        color: var(--color-accent);
+        /* `pixelArt: true` hace que Phaser ponga en línea `image-rendering:
+           pixelated`. Aquí el lienzo de 1280×720 siempre se ve más pequeño, y
+           reducir por vecino más próximo se come trazos de los textos. */
+        image-rendering: auto !important;
     }
 
     .overlay__status {
         position: absolute;
+        inset: 0;
+        z-index: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: center;
         gap: var(--space-4);
-        font-family: var(--font-mono);
-        font-size: var(--text-sm);
-        color: var(--color-text-muted);
+        margin: 0;
+        padding: var(--space-4);
+        text-align: center;
+        font-family: var(--font-pixel);
+        font-size: max(11px, calc(15 * var(--u)));
+        color: #5ce68e;
+    }
+
+    .overlay__status p {
+        margin: 0;
     }
 
     .overlay__status[hidden] {
         display: none;
+    }
+
+    .console__brand {
+        margin: 0;
+        text-align: center;
+        font-size: calc(19 * var(--u));
+        line-height: 1;
+        letter-spacing: 0.12em;
+        color: rgba(236, 233, 255, 0.86);
+        font-style: italic;
+    }
+
+    .console__brand-quest span:nth-child(1) { color: #ffc857; }
+    .console__brand-quest span:nth-child(2) { color: #00bfb2; }
+    .console__brand-quest span:nth-child(3) { color: #ff6b6b; }
+    .console__brand-quest span:nth-child(4) { color: #a98ae6; }
+    .console__brand-quest span:nth-child(5) { color: #5ce68e; }
+
+    /* ---------------------------------------------------------------------
+       Mandos
+
+       `.console__controls` desaparece del layout (`display: contents`) para que
+       cruceta, A/B y START/SELECT se coloquen en la rejilla de la carcasa.
+       --------------------------------------------------------------------- */
+
+    .console__controls {
+        display: contents;
+    }
+
+    /* Reset de los botones. Va por clase y antes que sus reglas propias: con la
+       misma especificidad gana el orden. (Un `:where()` no sirve aquí: Astro le
+       añade fuera el atributo de ámbito y el reset acaba ganando.) */
+    .pad-dpad__arm,
+    .pad-btn,
+    .pad-pill {
+        appearance: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Fuera del orden de tabulación (tabindex -1): son mandos de puntero; con
+       teclado se juega con las teclas, que ya los hunden. Sin anillo de foco. */
+    .pad-dpad__arm:focus,
+    .pad-btn:focus,
+    .pad-pill:focus {
+        outline: none;
+    }
+
+    /* Cruceta ------------------------------------------------------------ */
+
+    .pad-dpad {
+        grid-area: dpad;
+        place-self: center;
+        position: relative;
+        inline-size: var(--dpad);
+        block-size: var(--dpad);
+        display: grid;
+        grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+        touch-action: none;
+        --rx: 0deg;
+        --ry: 0deg;
+    }
+
+    /* El hueco de la carcasa donde se asienta. */
+    .pad-dpad::before {
+        content: "";
+        position: absolute;
+        inset: calc(-16 * var(--u));
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(16, 10, 70, 0.5) 0%, rgba(16, 10, 70, 0.22) 58%, transparent 71%);
+    }
+
+    .pad-dpad__cross {
+        position: absolute;
+        inset: 0;
+        transform: perspective(calc(420 * var(--u))) rotateX(var(--rx)) rotateY(var(--ry));
+        transition: transform 70ms ease-out;
+    }
+
+    .pad-dpad__cross::before,
+    .pad-dpad__cross::after {
+        content: "";
+        position: absolute;
+        border-radius: calc(7 * var(--u));
+        background: linear-gradient(180deg, #ecebf6, var(--button) 55%, #c4bfdd);
+        box-shadow:
+            0 calc(5 * var(--u)) 0 var(--button-lo),
+            0 calc(9 * var(--u)) calc(10 * var(--u)) rgba(10, 5, 50, 0.45);
+    }
+
+    .pad-dpad__cross::before {
+        inset: 33.5% 0;
+    }
+
+    .pad-dpad__cross::after {
+        inset: 0 33.5%;
+        /* Hendidura central. */
+        background:
+            radial-gradient(circle at 50% 50%, rgba(80, 74, 120, 0.35) 0 calc(11 * var(--u)), transparent calc(12 * var(--u))),
+            linear-gradient(180deg, #ecebf6, var(--button) 55%, #c4bfdd);
+    }
+
+    .pad-dpad__arm {
+        position: relative;
+        z-index: 1;
+        background: transparent;
+    }
+
+    .pad-dpad__arm--up { grid-area: 1 / 2; }
+    .pad-dpad__arm--left { grid-area: 2 / 1; }
+    .pad-dpad__arm--right { grid-area: 2 / 3; }
+    .pad-dpad__arm--down { grid-area: 3 / 2; }
+
+    /* Flechas grabadas en cada brazo. */
+    .pad-dpad__arm::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        inline-size: calc(13 * var(--u));
+        block-size: calc(11 * var(--u));
+        background: rgba(80, 74, 120, 0.4);
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .pad-dpad__arm--down::after { rotate: 180deg; }
+    .pad-dpad__arm--left::after { rotate: -90deg; }
+    .pad-dpad__arm--right::after { rotate: 90deg; }
+
+    .pad-dpad[data-v="up"] { --rx: 11deg; }
+    .pad-dpad[data-v="down"] { --rx: -11deg; }
+    .pad-dpad[data-h="left"] { --ry: -11deg; }
+    .pad-dpad[data-h="right"] { --ry: 11deg; }
+
+    /* A / B ----------------------------------------------------------------- */
+
+    .pad-ab {
+        grid-area: ab;
+        place-self: center;
+        display: flex;
+        align-items: center;
+        gap: calc(22 * var(--u));
+        padding: calc(12 * var(--u));
+        border-radius: var(--radius-full);
+        background: rgba(16, 10, 70, 0.34);
+        box-shadow: inset 0 calc(3 * var(--u)) calc(6 * var(--u)) rgba(10, 5, 50, 0.45);
+        rotate: -24deg;
+    }
+
+    .pad-btn {
+        inline-size: var(--ab);
+        block-size: var(--ab);
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: radial-gradient(circle at 38% 30%, #ffffff 0%, var(--button) 46%, #b9b3d6 100%);
+        box-shadow:
+            0 calc(5 * var(--u)) 0 var(--button-lo),
+            0 calc(10 * var(--u)) calc(12 * var(--u)) rgba(10, 5, 50, 0.5);
+        font-size: calc(22 * var(--u));
+        /* Opaco: ~5.5:1 sobre la cara clara. Las letras son su nombre accesible. */
+        color: var(--shell);
+        rotate: 24deg;
+        transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+    }
+
+    .pad-btn[data-pressed],
+    .pad-pill[data-pressed] {
+        transform: translateY(calc(4 * var(--u)));
+        box-shadow:
+            0 calc(1 * var(--u)) 0 var(--button-lo),
+            0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(10, 5, 50, 0.5);
+    }
+
+    /* START / SELECT ---------------------------------------------------------- */
+
+    /* Justo debajo de la cruceta, colgando de su centro: pegados al borde
+       inferior caían en la curva de la carcasa y asomaban por fuera. */
+    .pad-meta {
+        grid-area: dpad;
+        align-self: center;
+        justify-self: center;
+        display: flex;
+        gap: calc(16 * var(--u));
+        translate: 0 calc(var(--dpad) / 2 + 44 * var(--u));
+    }
+
+    .pad-pill {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(6 * var(--u));
+        font-size: calc(9 * var(--u));
+        letter-spacing: 0.12em;
+    }
+
+    .pad-pill::before {
+        content: "";
+        inline-size: calc(42 * var(--u));
+        block-size: calc(12 * var(--u));
+        border-radius: var(--radius-full);
+        background: linear-gradient(180deg, #4a4760, #2a283a);
+        box-shadow:
+            0 calc(3 * var(--u)) 0 #17151f,
+            inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.18);
+        transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+    }
+
+    .pad-pill[data-pressed] {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .pad-pill[data-pressed]::before {
+        transform: translateY(calc(2 * var(--u)));
+        box-shadow: 0 calc(1 * var(--u)) 0 #17151f;
+    }
+
+    /* Altavoz --------------------------------------------------------------- */
+
+    .console__speaker {
+        grid-area: ab;
+        align-self: end;
+        justify-self: center;
+        inline-size: calc(84 * var(--u));
+        block-size: calc(42 * var(--u));
+        translate: 0 calc(4 * var(--u));
+        background: radial-gradient(circle, rgba(10, 6, 45, 0.8) 0 calc(3.4 * var(--u)), transparent calc(4 * var(--u))) 0 0 / calc(14 * var(--u)) calc(14 * var(--u));
+        -webkit-mask: radial-gradient(closest-side, #000 82%, transparent);
+        mask: radial-gradient(closest-side, #000 82%, transparent);
+        pointer-events: none;
+    }
+
+    /* ---------------------------------------------------------------------
+       Apaisada baja: móvil girado. Las alas se estrechan y la pantalla manda.
+       --------------------------------------------------------------------- */
+
+    @media (orientation: landscape) and (max-height: 520px) {
+        .console {
+            /* 458u: alto real de la consola en esta disposición (431.75 del
+               marco + 26 de relleno). */
+            --u: clamp(0.2px, min((100vw - 16px) / 1024, (100dvh - 12px) / 458), 1.22px);
+            --pad-x: calc(22 * var(--u));
+            --pad-top: calc(14 * var(--u));
+            --pad-bottom: calc(12 * var(--u));
+            --wing: calc(140 * var(--u));
+            --face: calc(700 * var(--u));
+            --bezel-pad: calc(10 * var(--u)) calc(24 * var(--u)) calc(6 * var(--u));
+            --dpad: calc(118 * var(--u));
+            --ab: calc(58 * var(--u));
+
+            border-radius:
+                calc(120 * var(--u)) calc(120 * var(--u)) calc(160 * var(--u)) calc(160 * var(--u)) /
+                calc(100 * var(--u)) calc(100 * var(--u)) calc(150 * var(--u)) calc(150 * var(--u));
+        }
+
+        .console__shoulder {
+            display: none;
+        }
+
+        .pad-meta {
+            translate: 0 calc(var(--dpad) / 2 + 34 * var(--u));
+        }
+
+        .console__speaker {
+            translate: calc(-12 * var(--u)) calc(-22 * var(--u));
+        }
+
+        .pad-ab {
+            gap: calc(14 * var(--u));
+            padding: calc(8 * var(--u));
+        }
+    }
+
+    /* ---------------------------------------------------------------------
+       Vertical: móvil en vertical o ventana estrecha. Pantalla arriba y los
+       mandos debajo, con la esquina inferior derecha muy redondeada.
+       --------------------------------------------------------------------- */
+
+    @media (orientation: portrait) {
+        .console {
+            --u: clamp(0.2px, min((100vw - 20px) / 380, (100dvh - 96px) / 580), 1.4px);
+            --pad-x: calc(14 * var(--u));
+            --pad-top: calc(18 * var(--u));
+            --pad-bottom: calc(30 * var(--u));
+            --bezel-pad: calc(12 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u));
+            --dpad: calc(120 * var(--u));
+            --ab: calc(58 * var(--u));
+
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto calc(190 * var(--u)) calc(66 * var(--u));
+            grid-template-areas:
+                "face face"
+                "dpad ab"
+                "meta meta";
+            inline-size: calc(380 * var(--u));
+            border-radius: calc(26 * var(--u)) calc(26 * var(--u)) calc(120 * var(--u)) calc(26 * var(--u));
+        }
+
+        .console__shoulder {
+            display: none;
+        }
+
+        .console__bezel {
+            border-radius: calc(12 * var(--u)) calc(12 * var(--u)) calc(54 * var(--u)) calc(12 * var(--u));
+        }
+
+        .console__brand {
+            font-size: calc(17 * var(--u));
+            text-align: start;
+        }
+
+        .console__bezel-label--model,
+        .console__bezel-rule--end {
+            display: none;
+        }
+
+        .pad-ab {
+            translate: calc(4 * var(--u)) calc(-8 * var(--u));
+        }
+
+        .pad-meta {
+            grid-area: meta;
+            align-self: center;
+            justify-self: center;
+            translate: 0;
+            rotate: -24deg;
+        }
+
+        .console__speaker {
+            grid-area: meta;
+            justify-self: end;
+            align-self: center;
+            inline-size: calc(64 * var(--u));
+            block-size: calc(56 * var(--u));
+            translate: calc(-16 * var(--u)) calc(-4 * var(--u));
+            background: repeating-linear-gradient(90deg, rgba(10, 6, 45, 0.7) 0 calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(11 * var(--u)));
+            -webkit-mask: none;
+            mask: none;
+            border-radius: calc(3 * var(--u));
+            rotate: -24deg;
+        }
+    }
+
+    /* ---------------------------------------------------------------------
+       Entrada de la consola
+       --------------------------------------------------------------------- */
+
+    .overlay[data-open] .console {
+        animation: console-in 560ms var(--ease-spring) both;
+    }
+
+    @keyframes console-in {
+        from {
+            opacity: 0;
+            transform: translateY(28px) scale(0.94);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .overlay[data-open] .console,
+        .overlay[data-open] .console__screen::before,
+        .overlay[data-game-state="loading"] .console__led {
+            animation: none;
+        }
+
+        .pad-dpad__cross,
+        .pad-btn,
+        .pad-pill::before {
+            transition: none;
+        }
     }
 </style>

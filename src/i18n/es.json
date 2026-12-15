@@ -98,6 +98,8 @@
     "game.loading": "Cargando el juego…",
     "game.error": "No se ha podido cargar el juego.",
     "game.retry": "Reintentar",
+    "game.pad.label": "Controles de la consola",
+    "game.pad.dpad": "Cruceta",
     "shortcuts.title": "Atajos de teclado",
     "shortcuts.escape": "Cerrar la capa abierta",
     "shortcuts.game": "Abrir el modo juego",

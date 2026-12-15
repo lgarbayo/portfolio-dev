@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import type { PortfolioWorld } from "../data/portfolioWorlds";
+import { createPadState, PAD_EVENT, type PadButton, type PadState } from "../pad";
 
 export class WorldScene extends Phaser.Scene {
     private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -30,6 +31,12 @@ export class WorldScene extends Phaser.Scene {
     private hintText?: Phaser.GameObjects.Text;
     private pipeSprite?: Phaser.Physics.Arcade.Image;
     private isNearPipe = false;
+    /**
+     * Botones de la carcasa pulsados *desde que arrancó esta escena*. Se lleva
+     * aparte del estado del host a propósito: el A con el que se eligió el mundo
+     * en el menú sigue pulsado al llegar, y no debe contar como un salto.
+     */
+    private padHeld: PadState = createPadState();
 
     constructor() {
         super("WorldScene");
@@ -50,6 +57,34 @@ export class WorldScene extends Phaser.Scene {
         this.setupTouchControls();
         this.createBackButton();
         this.createHintText();
+        this.setupPad();
+    }
+
+    private setupPad() {
+        this.padHeld = createPadState();
+        const onPad = (button: PadButton, pressed: boolean) => {
+            if (!pressed) {
+                this.padHeld[button] = false;
+                return;
+            }
+            this.padHeld[button] = true;
+            if (this.inputLocked) return;
+
+            // START y SELECT hacen lo que Backspace: volver al menú.
+            if (button === "start" || button === "select") {
+                if (!document.querySelector(".portfolio-modal.open")) {
+                    this.scene.start("MenuScene");
+                }
+                return;
+            }
+
+            // B sobre la tubería entra en ella, como la tecla B.
+            if (button === "b" && this.isNearPipe) {
+                this.enterPipe();
+            }
+        };
+        this.game.events.on(PAD_EVENT, onPad);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(PAD_EVENT, onPad));
     }
 
     update() {
@@ -220,21 +255,21 @@ export class WorldScene extends Phaser.Scene {
 
         const background = this.add.graphics();
         background.fillStyle(0x000000, 0.6);
-        background.fillRoundedRect(0, 0, 380, 90, 10);
+        background.fillRoundedRect(0, 0, 450, 100, 10);
         background.lineStyle(1, 0x5CE68E, 0.3);
-        background.strokeRoundedRect(0, 0, 380, 90, 10);
+        background.strokeRoundedRect(0, 0, 450, 100, 10);
 
         if (this.sys.game.device.input.touch) {
-            this.hintText = this.add.text(190, 45, 'Hold on left/right to move • Tap to jump. Hold\ncenter to enter the pipe and return to the menu', {
-                fontSize: '12px',
+            this.hintText = this.add.text(225, 50, 'D-pad to move • A to jump. Press B on\nthe pipe or START to return to the menu', {
+                fontSize: '17px',
                 color: '#ffffff',
                 fontFamily: 'monospace',
                 align: 'right',
                 lineSpacing: 6
             });
         } else {
-            this.hintText = this.add.text(190, 45, '← → Arrows to move ↑ to jump. Hold B to\nenter the pipe and return to the menu', {
-                fontSize: '15px',
+            this.hintText = this.add.text(225, 50, '← → Arrows to move ↑ to jump. Hold B to\nenter the pipe and return to the menu', {
+                fontSize: '17px',
                 color: '#ffffff',
                 fontFamily: 'monospace',
                 align: 'right',
@@ -245,7 +280,7 @@ export class WorldScene extends Phaser.Scene {
         this.hintText.setOrigin(0.5, 0.5);
         this.hintText.setAlpha(0.85);
 
-        const container = this.add.container(width - 400, padding);
+        const container = this.add.container(width - 450 - padding, padding);
         container.add([background, this.hintText]);
         container.setScrollFactor(0);
         container.setDepth(100);
@@ -404,7 +439,9 @@ export class WorldScene extends Phaser.Scene {
             return;
         }
 
-        const meta = this.getPointerMeta(pointer);
+        // Un puntero que no empezó en el lienzo (la carcasa) no mueve al jugador.
+        const meta = this.touchMeta.get(pointer.id);
+        if (!meta) return;
         meta.moved = true;
         const zone = this.getTouchZone(pointer.x);
         const previousZone = meta.zone;
@@ -441,18 +478,22 @@ export class WorldScene extends Phaser.Scene {
             return;
         }
 
+        // Sólo cuentan los toques que empezaron en el lienzo. El dedo que se
+        // levanta de un botón de la carcasa también llega aquí como
+        // `pointerupoutside` (Phaser escucha `touchend` en window) y, sin esta
+        // guarda, cualquier botón hacía saltar al soltarlo.
         const meta = this.touchMeta.get(pointer.id);
-        const zone = meta?.zone;
-        const downTimestamp = meta?.downTimestamp ?? this.time.now;
-        const moved = meta?.moved ?? false;
-        const waveFromPointer = meta?.waveFromPointer ?? false;
-        const duration = this.time.now - downTimestamp;
+        if (!meta) return;
+        const zone = meta.zone;
+        const moved = meta.moved;
+        const waveFromPointer = meta.waveFromPointer;
+        const duration = this.time.now - meta.downTimestamp;
 
         this.cancelPendingWave(pointer);
         if (waveFromPointer) {
             this.touchWaveActive = false;
             this.stopWave();
-            if (meta) meta.waveFromPointer = false;
+            meta.waveFromPointer = false;
         }
 
         if (zone === "left" || zone === "right") {
@@ -463,9 +504,7 @@ export class WorldScene extends Phaser.Scene {
             this.touchJumpQueued = true;
         }
 
-        if (meta) {
-            this.touchMeta.delete(pointer.id);
-        }
+        this.touchMeta.delete(pointer.id);
     }
 
     private scheduleWaveFromPointer(pointer: Phaser.Input.Pointer) {
@@ -537,6 +576,7 @@ export class WorldScene extends Phaser.Scene {
         let direction = 0;
         if (this.cursors.left?.isDown) direction -= 1;
         if (this.cursors.right?.isDown) direction += 1;
+        if (direction === 0) direction = Number(this.padHeld.right) - Number(this.padHeld.left);
         if (direction === 0) direction = this.touchDirection;
 
         if (direction !== 0) {
@@ -549,8 +589,9 @@ export class WorldScene extends Phaser.Scene {
 
         const isGrounded = (this.player.body as Phaser.Physics.Arcade.Body).blocked.down;
         const keyboardJump = Boolean(this.cursors.up?.isDown);
+        const padJump = this.padHeld.a || this.padHeld.up;
         const touchJump = this.touchJumpQueued;
-        const jumpPressed = keyboardJump || touchJump;
+        const jumpPressed = keyboardJump || padJump || touchJump;
         const initiatedJump = jumpPressed && isGrounded;
         if (initiatedJump) {
             this.player.setVelocityY(jumpVelocity);
@@ -558,7 +599,7 @@ export class WorldScene extends Phaser.Scene {
             if (touchJump) {
                 this.touchJumpQueued = false;
             }
-        } else if (touchJump && !keyboardJump) {
+        } else if (touchJump && !keyboardJump && !padJump) {
             this.touchJumpQueued = false;
         }
 
@@ -577,16 +618,17 @@ export class WorldScene extends Phaser.Scene {
     }
 
     private handleWaveInput() {
-        if (!this.waveKey || this.touchWaveActive || this.inputLocked) {
+        if (this.touchWaveActive || this.inputLocked) {
             if (this.inputLocked && this.isWaving) {
                 this.stopWave();
             }
             return;
         }
 
-        if (this.waveKey.isDown && !this.isWaving) {
+        const waveHeld = Boolean(this.waveKey?.isDown) || this.padHeld.b;
+        if (waveHeld && !this.isWaving) {
             this.startWave();
-        } else if (this.waveKey.isUp && this.isWaving) {
+        } else if (!waveHeld && this.isWaving) {
             this.stopWave();
         }
     }

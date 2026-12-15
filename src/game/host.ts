@@ -3,6 +3,7 @@ import { BootScene } from "./scenes/BootScene";
 import { MenuScene } from "./scenes/MenuScene";
 import { WorldScene } from "./scenes/WorldScene";
 import { portfolioWorlds } from "./data/portfolioWorlds";
+import { createPadState, PAD_EVENT, type PadButton } from "./pad";
 
 /**
  * Contrato entre la página y el juego.
@@ -39,6 +40,19 @@ export interface GameHandle {
      */
     returnToMenu(): boolean;
 
+    /**
+     * Un botón de la carcasa de la consola se pulsa o se suelta. Las escenas lo
+     * reciben como evento `PAD_EVENT` de `game.events`.
+     */
+    setPadButton(button: PadButton, pressed: boolean): void;
+
+    /**
+     * Phaser llama a `preventDefault` en las teclas que escucha (flechas,
+     * Enter, espacio…). Mientras hay un cuadro de diálogo abierto eso impide
+     * pulsar sus botones y enlaces con el teclado, así que la página lo apaga.
+     */
+    setKeyboardCapture(enabled: boolean): void;
+
     /** Destruye la instancia y suelta el canvas. */
     destroy(): void;
 }
@@ -70,13 +84,31 @@ export function mountGame(container: HTMLElement, options: MountOptions = {}): G
     game.registry.set("suppressInitialEnter", options.suppressInitialEnter ?? false);
     game.registry.set("inputBlocked", false);
 
+    const pad = createPadState();
+
     return {
         setInputBlocked(blocked: boolean) {
             game.registry.set("inputBlocked", blocked);
         },
 
+        setPadButton(button: PadButton, pressed: boolean) {
+            // Sólo los cambios: un `pointermove` que repite la misma dirección de
+            // la cruceta no debe llegar a las escenas como pulsaciones nuevas.
+            if (pad[button] === pressed) return;
+            pad[button] = pressed;
+            game.events.emit(PAD_EVENT, button, pressed);
+        },
+
+        setKeyboardCapture(enabled: boolean) {
+            if (game.input.keyboard) game.input.keyboard.preventDefault = enabled;
+        },
+
         returnToMenu() {
             if (!game.scene.isActive("WorldScene")) return false;
+            // Desde fuera, `game.scene.start` no para la escena que llama (eso
+            // sólo lo hace el ScenePlugin de la propia escena): sin el `stop`, el
+            // mundo seguía vivo encima del menú y el mando movía los dos.
+            game.scene.stop("WorldScene");
             game.scene.start("MenuScene");
             return true;
         },

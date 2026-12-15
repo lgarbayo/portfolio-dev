@@ -98,6 +98,8 @@
     "game.loading": "Loading game…",
     "game.error": "The game could not be loaded.",
     "game.retry": "Try again",
+    "game.pad.label": "Console controls",
+    "game.pad.dpad": "D-pad",
     "shortcuts.title": "Keyboard shortcuts",
     "shortcuts.escape": "Close the open layer",
     "shortcuts.game": "Open game mode",

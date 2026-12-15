@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import type { PortfolioWorld } from "../data/portfolioWorlds";
+import { PAD_EVENT, type PadButton } from "../pad";
 
 export class MenuScene extends Phaser.Scene {
     private startKey?: Phaser.Input.Keyboard.Key;
@@ -48,6 +49,16 @@ export class MenuScene extends Phaser.Scene {
         this.input.keyboard?.on("keydown-UP", () => this.moveSelection(-1));
         this.input.keyboard?.on("keydown-DOWN", () => this.moveSelection(1));
         this.input.keyboard?.on("keydown-SPACE", () => this.launchWorld());
+
+        // Los botones de la carcasa: la cruceta elige, A o START entran.
+        const onPad = (button: PadButton, pressed: boolean) => {
+            if (!pressed || this.registry.get("inputBlocked")) return;
+            if (button === "up") this.moveSelection(-1);
+            else if (button === "down" || button === "select") this.moveSelection(1);
+            else if (button === "a" || button === "start") this.launchWorld();
+        };
+        this.game.events.on(PAD_EVENT, onPad);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(PAD_EVENT, onPad));
     }
 
     private createBackdrop(width: number, height: number) {
@@ -64,7 +75,7 @@ export class MenuScene extends Phaser.Scene {
         const title = this.add
             .text(width / 2, height * 0.13, "PORTFOLIO QUEST", {
                 fontFamily: "monospace",
-                fontSize: "56px",
+                fontSize: "64px",
                 color: "#5CE68E",
             })
             .setOrigin(0.5);
@@ -80,19 +91,19 @@ export class MenuScene extends Phaser.Scene {
 
     private createWorldList(width: number, height: number) {
         const listX = width * 0.3;
-        const listY = height * 0.30;
-        const spacing = 68;
+        const listY = height * 0.31;
+        const spacing = 76;
 
-        this.cursor = this.add.sprite(listX - 46, listY, "player").setScale(0.09);
+        this.cursor = this.add.sprite(listX - 52, listY, "player").setScale(0.1);
         this.cursor.play("player-run");
 
         this.worlds.forEach((world, index) => {
             const row = this.add.container(listX, listY + index * spacing);
-            const badge = this.add.rectangle(-12, 0, 26, 26, world.color).setOrigin(0.5);
+            const badge = this.add.rectangle(-12, 0, 30, 30, world.color).setOrigin(0.5);
             const name = this.add
-                .text(20, 0, `${index + 1}. ${world.title}`, {
+                .text(22, 0, `${index + 1}. ${world.title}`, {
                     fontFamily: "monospace",
-                    fontSize: "26px",
+                    fontSize: "32px",
                     color: "#F5DEB3",
                 })
                 .setOrigin(0, 0.5);
@@ -117,21 +128,22 @@ export class MenuScene extends Phaser.Scene {
 
     private createHint(width: number, height: number) {
         const isTouchDevice = this.sys.game.device.input.touch;
-        
-        if (!isTouchDevice) {
-            this.add
-                .text(width / 2, height * 0.82, "ENTER/SPACE TO START · BACKSPACE TO RETURN", {
-                    fontFamily: "monospace",
-                    fontSize: "16px",
-                    color: "#8DA0BF",
-                })
-                .setOrigin(0.5);
-        }
+        const hint = isTouchDevice
+            ? "D-PAD TO CHOOSE · A TO START"
+            : "ENTER/SPACE TO START · BACKSPACE TO RETURN";
+
+        this.add
+            .text(width / 2, height * 0.82, hint, {
+                fontFamily: "monospace",
+                fontSize: "20px",
+                color: "#8DA0BF",
+            })
+            .setOrigin(0.5);
 
         this.add
             .text(width / 2, height * 0.9, "© 2026 Luis Garbayo Fernández · MADE WITH PHASER && TS", {
                 fontFamily: "monospace",
-                fontSize: "14px",
+                fontSize: "18px",
                 color: "#5CE68E",
             })
             .setOrigin(0.5);
@@ -150,7 +162,7 @@ export class MenuScene extends Phaser.Scene {
 
         const entry = this.entries[this.selectedIndex];
         if (!entry || !this.cursor) return;
-        this.cursor.setPosition(entry.x - 46, entry.y);
+        this.cursor.setPosition(entry.x - 52, entry.y);
         if (this.cursor.anims.currentAnim?.key !== "player-run") {
             this.cursor.play("player-run");
         }

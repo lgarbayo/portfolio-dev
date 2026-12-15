@@ -98,6 +98,8 @@
     "game.loading": "Cargando o xogo…",
     "game.error": "Non se puido cargar o xogo.",
     "game.retry": "Tentar de novo",
+    "game.pad.label": "Controis da consola",
+    "game.pad.dpad": "Cruceta",
     "shortcuts.title": "Atallos de teclado",
     "shortcuts.escape": "Pechar a capa aberta",
     "shortcuts.game": "Abrir o modo xogo",

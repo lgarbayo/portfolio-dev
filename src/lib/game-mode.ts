@@ -1,6 +1,25 @@
 import { keyboardIsClaimed } from "./shortcuts";
 import { track } from "./analytics";
 import type { GameHandle } from "@/game/host";
+import { isPadButton, type PadButton } from "@/game/pad";
+
+/**
+ * Teclas que, además de mover el juego (eso lo hace Phaser por su cuenta), hunden
+ * en la carcasa el botón equivalente. Es sólo eco visual, y sólo para teclas que
+ * hacen lo mismo que su botón en todas las escenas (Enter, por ejemplo, empieza
+ * en el menú pero no vuelve desde un mundo, como sí hace START).
+ */
+const KEY_TO_PAD: Record<string, PadButton> = {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    b: "b",
+    B: "b",
+};
+
+/** Zona muerta de la cruceta, en fracción del radio. */
+const DPAD_DEADZONE = 0.28;
 
 /**
  * Modo juego: launcher, overlay y ciclo de vida de la instancia.
@@ -30,6 +49,193 @@ export function initGameMode(): void {
 
     const isOpen = () => overlay.hasAttribute("data-open");
 
+    // --- Mando de la carcasa ---
+
+    const dpad = overlay.querySelector<HTMLElement>("[data-pad-dpad]");
+    const padButtons = new Map<PadButton, HTMLElement>();
+    overlay.querySelectorAll<HTMLElement>("[data-pad]").forEach((element) => {
+        const button = element.dataset.pad;
+        if (isPadButton(button)) padButtons.set(button, element);
+    });
+
+    // Qué fuentes mantienen pulsado cada botón: un puntero, una tecla o ambos.
+    // Hay dos cuentas: `holders` decide lo que se ve hundido en la carcasa y
+    // `gameHolders` lo que recibe el juego (sólo punteros; el teclado ya llega a
+    // Phaser por su lado). Mezcladas en una sola, soltar un ratón mientras la
+    // tecla seguía pulsada dejaba el botón pegado dentro del juego.
+    const holders = new Map<PadButton, Set<string>>();
+    const gameHolders = new Map<PadButton, Set<string>>();
+
+    const sourcesOf = (map: Map<PadButton, Set<string>>, button: PadButton) => {
+        let set = map.get(button);
+        if (!set) map.set(button, (set = new Set()));
+        return set;
+    };
+
+    const renderDpad = () => {
+        if (!dpad) return;
+        const held = (button: PadButton) => (holders.get(button)?.size ?? 0) > 0;
+        const h = held("left") ? "left" : held("right") ? "right" : "";
+        const v = held("up") ? "up" : held("down") ? "down" : "";
+        h ? dpad.setAttribute("data-h", h) : dpad.removeAttribute("data-h");
+        v ? dpad.setAttribute("data-v", v) : dpad.removeAttribute("data-v");
+    };
+
+    const setHeld = (button: PadButton, source: string, held: boolean, { toGame = true } = {}) => {
+        const shown = sourcesOf(holders, button);
+        const wasShown = shown.size > 0;
+        held ? shown.add(source) : shown.delete(source);
+        if (wasShown !== shown.size > 0) {
+            padButtons.get(button)?.toggleAttribute("data-pressed", shown.size > 0);
+            renderDpad();
+        }
+
+        const sent = sourcesOf(gameHolders, button);
+        const wasSent = sent.size > 0;
+        if (held && toGame) sent.add(source);
+        else if (!held) sent.delete(source);
+        if (wasSent !== sent.size > 0) handle?.setPadButton(button, sent.size > 0);
+    };
+
+    const releaseAll = () => {
+        holders.forEach((sources, button) => {
+            sources.clear();
+            padButtons.get(button)?.removeAttribute("data-pressed");
+        });
+        gameHolders.forEach((sources, button) => {
+            if (sources.size > 0) handle?.setPadButton(button, false);
+            sources.clear();
+        });
+        renderDpad();
+    };
+
+    // Capturar el puntero hace que soltar fuera del botón también lo suelte. Si
+    // el puntero ya no está activo (se levantó en el mismo frame), no pasa nada.
+    const capture = (element: HTMLElement, event: PointerEvent) => {
+        try {
+            element.setPointerCapture(event.pointerId);
+        } catch {
+            /* puntero ya inactivo */
+        }
+    };
+
+    const buzz = (event: PointerEvent) => {
+        if (event.pointerType === "touch") navigator.vibrate?.(8);
+    };
+
+    // --- Cuadros de diálogo de cada mundo (GameModals) ---
+
+    const openModal = () => document.querySelector<HTMLElement>(".portfolio-modal.open");
+
+    /** Cierra el cuadro y, si el foco estaba dentro, lo devuelve a la consola. */
+    const closeModal = (modal: HTMLElement | null) => {
+        if (!modal) return;
+        const hadFocus = modal.contains(document.activeElement);
+        modal.classList.remove("open");
+        if (hadFocus && isOpen()) closeButton.focus({ preventScroll: true });
+    };
+
+    // El juego abre los cuadros añadiendo `.open` desde la escena; aquí se
+    // observa para llevar el foco dentro (lector de pantalla, y Enter cierra).
+    const modalObserver = new MutationObserver((records) => {
+        handle?.setKeyboardCapture(!openModal());
+        for (const record of records) {
+            const modal = record.target as HTMLElement;
+            const opened = modal.classList.contains("open") && !(record.oldValue ?? "").split(" ").includes("open");
+            if (opened) modal.querySelector<HTMLElement>("[data-close]")?.focus({ preventScroll: true });
+        }
+    });
+    overlay.querySelectorAll(".portfolio-modal").forEach((modal) =>
+        modalObserver.observe(modal, { attributes: true, attributeFilter: ["class"], attributeOldValue: true }),
+    );
+
+    // Botones sueltos (A, B, START, SELECT): el puntero se captura al pulsar, de
+    // modo que soltar fuera del botón también lo suelta.
+    const onButtonDown = (event: PointerEvent) => {
+        const element = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-pad]");
+        const button = element?.dataset.pad;
+        if (!element || !isPadButton(button) || element.closest("[data-pad-dpad]")) return;
+        event.preventDefault();
+        capture(element, event);
+        buzz(event);
+
+        const modal = openModal();
+        if (modal && (button === "a" || button === "b" || button === "start")) {
+            // Se hunde en la carcasa, pero la pulsación es del cuadro, no del
+            // juego: si no, el A que lo cierra haría además saltar al personaje.
+            setHeld(button, `pointer:${event.pointerId}`, true, { toGame: false });
+            closeModal(modal);
+            return;
+        }
+
+        setHeld(button, `pointer:${event.pointerId}`, true);
+    };
+
+    const onButtonUp = (event: PointerEvent) => {
+        const element = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-pad]");
+        const button = element?.dataset.pad;
+        if (!element || !isPadButton(button) || element.closest("[data-pad-dpad]")) return;
+        setHeld(button, `pointer:${event.pointerId}`, false);
+    };
+
+    // Cruceta: una sola superficie. La dirección sale de dónde está el dedo
+    // respecto al centro, así se puede deslizar de un lado a otro sin levantarlo
+    // y las diagonales (correr y saltar) funcionan.
+    const dpadPointers = new Set<number>();
+
+    const dpadDirections = (event: PointerEvent): PadButton[] => {
+        if (!dpad) return [];
+        const rect = dpad.getBoundingClientRect();
+        const radius = rect.width / 2;
+        const x = (event.clientX - rect.left - radius) / radius;
+        const y = (event.clientY - rect.top - rect.height / 2) / radius;
+        const directions: PadButton[] = [];
+        if (Math.abs(x) > DPAD_DEADZONE && Math.abs(x) > Math.abs(y) * 0.45) directions.push(x < 0 ? "left" : "right");
+        if (Math.abs(y) > DPAD_DEADZONE && Math.abs(y) > Math.abs(x) * 0.45) directions.push(y < 0 ? "up" : "down");
+        return directions;
+    };
+
+    const applyDpad = (event: PointerEvent) => {
+        const source = `pointer:${event.pointerId}`;
+        const active = dpadPointers.has(event.pointerId) ? dpadDirections(event) : [];
+        (["up", "down", "left", "right"] as const).forEach((direction) =>
+            setHeld(direction, source, active.includes(direction)),
+        );
+    };
+
+    const onDpadDown = (event: PointerEvent) => {
+        if (!dpad) return;
+        event.preventDefault();
+        capture(dpad, event);
+        dpadPointers.add(event.pointerId);
+        buzz(event);
+        applyDpad(event);
+    };
+
+    const onDpadMove = (event: PointerEvent) => {
+        if (dpadPointers.has(event.pointerId)) applyDpad(event);
+    };
+
+    const onDpadUp = (event: PointerEvent) => {
+        if (!dpadPointers.delete(event.pointerId)) return;
+        applyDpad(event);
+    };
+
+    // Una pulsación larga en móvil no debe abrir el menú contextual ni
+    // seleccionar texto de la carcasa.
+    const onContextMenu = (event: Event) => {
+        if ((event.target as HTMLElement | null)?.closest("[data-console]")) event.preventDefault();
+    };
+
+    // Eco del teclado en la carcasa.
+    const onKeyEcho = (event: KeyboardEvent) => {
+        const button = KEY_TO_PAD[event.key];
+        if (!button) return;
+        const pressed = event.type === "keydown" && isOpen();
+        if (pressed && openModal()) return;
+        setHeld(button, `key:${event.key.toLowerCase()}`, pressed, { toGame: false });
+    };
+
     const showOverlay = () => {
         overlay.setAttribute("data-open", "");
         overlay.setAttribute("aria-hidden", "false");
@@ -37,11 +243,13 @@ export function initGameMode(): void {
         closeButton.focus();
     };
 
-    const hideOverlay = () => {
+    const hideOverlay = ({ restoreFocus = true } = {}) => {
         overlay.removeAttribute("data-open");
         overlay.setAttribute("aria-hidden", "true");
         document.body.removeAttribute("data-scroll-locked");
 
+        releaseAll();
+        overlay.removeAttribute("data-game-state");
         handle?.destroy();
         handle = null;
         track("game_close");
@@ -53,7 +261,7 @@ export function initGameMode(): void {
 
         // El foco vuelve a donde estaba: quien abrió con teclado no debe
         // aparecer al principio del documento al cerrar.
-        lastFocused?.focus();
+        if (restoreFocus) lastFocused?.focus();
         lastFocused = null;
     };
 
@@ -70,15 +278,18 @@ export function initGameMode(): void {
         loading = true;
         errorEl && (errorEl.hidden = true);
         loadingEl && (loadingEl.hidden = false);
+        overlay.setAttribute("data-game-state", "loading");
         showOverlay();
 
         try {
             const { mountGame } = await import("@/game/host");
             handle = mountGame(stage, { suppressInitialEnter });
+            overlay.setAttribute("data-game-state", "ready");
             track("game_ready", { load_ms: Math.round(performance.now() - started) });
         } catch (error) {
             console.error("No se pudo cargar el juego:", error);
             track("game_error");
+            overlay.setAttribute("data-game-state", "error");
             // La página de debajo sigue entera: sólo falló esta capa.
             errorEl && (errorEl.hidden = false);
         } finally {
@@ -110,9 +321,9 @@ export function initGameMode(): void {
             if (event.key === "Escape") {
                 // Si hay un panel de información abierto, Escape lo cierra a él
                 // primero: siempre se cierra la capa de más arriba.
-                const openModal = document.querySelector(".portfolio-modal.open");
-                if (openModal) {
-                    openModal.classList.remove("open");
+                const modal = openModal();
+                if (modal) {
+                    closeModal(modal);
                     return;
                 }
                 event.preventDefault();
@@ -159,7 +370,9 @@ export function initGameMode(): void {
 
     const onCloseClick = (event: Event) => {
         event.stopPropagation();
-        closeOrReturn();
+        const modal = openModal();
+        if (modal) closeModal(modal);
+        else closeOrReturn();
         setTimeout(() => handle?.setInputBlocked(false), 50);
     };
 
@@ -172,11 +385,20 @@ export function initGameMode(): void {
     // --- Panel de información: cerrar ---
 
     const onModalClose = (event: Event) => {
-        const button = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-close]");
+        const target = event.target as HTMLElement | null;
+
+        // «Ver la sección en la web»: se sale del juego y el enlace sigue su
+        // curso hasta el ancla de la sección.
+        if (target?.closest("[data-game-exit]")) {
+            hideOverlay({ restoreFocus: false });
+            return;
+        }
+
+        const button = target?.closest<HTMLElement>("[data-close]");
         if (!button) return;
         event.preventDefault();
         event.stopPropagation();
-        document.getElementById(button.dataset.close!)?.classList.remove("open");
+        closeModal(document.getElementById(button.dataset.close!));
     };
 
     document.addEventListener("click", onOpenClick);
@@ -188,7 +410,17 @@ export function initGameMode(): void {
     closeButton.addEventListener("click", onCloseClick);
     retryButton?.addEventListener("click", onRetry);
     overlay.addEventListener("click", onModalClose);
-
+    overlay.addEventListener("pointerdown", onButtonDown);
+    overlay.addEventListener("pointerup", onButtonUp);
+    overlay.addEventListener("pointercancel", onButtonUp);
+    overlay.addEventListener("contextmenu", onContextMenu);
+    dpad?.addEventListener("pointerdown", onDpadDown);
+    dpad?.addEventListener("pointermove", onDpadMove);
+    dpad?.addEventListener("pointerup", onDpadUp);
+    dpad?.addEventListener("pointercancel", onDpadUp);
+    document.addEventListener("keydown", onKeyEcho);
+    document.addEventListener("keyup", onKeyEcho);
+    window.addEventListener("blur", releaseAll);
 
     cleanup = () => {
         document.removeEventListener("click", onOpenClick);
@@ -200,6 +432,18 @@ export function initGameMode(): void {
         closeButton.removeEventListener("click", onCloseClick);
         retryButton?.removeEventListener("click", onRetry);
         overlay.removeEventListener("click", onModalClose);
+        overlay.removeEventListener("pointerdown", onButtonDown);
+        overlay.removeEventListener("pointerup", onButtonUp);
+        overlay.removeEventListener("pointercancel", onButtonUp);
+        overlay.removeEventListener("contextmenu", onContextMenu);
+        dpad?.removeEventListener("pointerdown", onDpadDown);
+        dpad?.removeEventListener("pointermove", onDpadMove);
+        dpad?.removeEventListener("pointerup", onDpadUp);
+        dpad?.removeEventListener("pointercancel", onDpadUp);
+        document.removeEventListener("keydown", onKeyEcho);
+        document.removeEventListener("keyup", onKeyEcho);
+        window.removeEventListener("blur", releaseAll);
+        modalObserver.disconnect();
         handle?.destroy();
         handle = null;
         cleanup = null;

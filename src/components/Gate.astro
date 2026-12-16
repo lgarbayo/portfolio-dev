@@ -1,7 +1,7 @@
 ---
 import EcIcon from "./EcIcon.astro";
 import ThemeSwitch from "./ThemeSwitch.astro";
-import { useTranslations, type Locale } from "@/i18n/index";
+import type { Locale } from "@/i18n/index";
 import "@/styles/ec.css";
 
 interface Props {
@@ -9,8 +9,13 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const t = useTranslations(locale);
-const phrase = t("gate.phrase");
+
+/* En inglés en los tres idiomas, a propósito: es la portada, con su voz, como
+   la firma de arriba. Por eso llevan `lang="en"`, para que un lector de
+   pantalla no las lea con la fonética de la página. Lo que no es voz sino
+   manejo —el nombre del interruptor de tema— sí va traducido. */
+const phrase = "work in progress...";
+const enter = "Let’s see";
 ---
 
 {/*
@@ -42,7 +47,7 @@ const phrase = t("gate.phrase");
     <div class="gate__center">
         <div class="ec-dialog gate__glass" data-gate-glass>
             <div class="ec-stack ec-loose">
-                <h2 class="gate__title" id="gate-title">
+                <h2 class="gate__title" id="gate-title" lang="en">
                     <span class="visually-hidden">{phrase}</span>
                     {/* La frase entera, invisible, debajo de la que se teclea: el
                         panel nace con su tamaño final y no crece letra a letra. */}
@@ -55,8 +60,8 @@ const phrase = t("gate.phrase");
         </div>
 
         <div class="ec-row gate__actions">
-            <button type="button" class="ec-btn ec-primary" data-gate-enter>
-                {t("gate.continue")} <EcIcon name="arrow-right" />
+            <button type="button" class="ec-btn ec-primary" data-gate-enter lang="en">
+                {enter} <EcIcon name="arrow-right" />
             </button>
         </div>
     </div>

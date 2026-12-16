@@ -114,6 +114,7 @@ const pageLabel = onHome
             import { initSkeletons, destroySkeletons } from "@/lib/skeleton";
             import { initGate } from "@/lib/gate";
             import { initTheme } from "@/lib/theme";
+            import { initFavicon } from "@/lib/favicon";
 
             /*
              * En la primera carga esto corría dos veces: una al evaluarse el
@@ -134,6 +135,8 @@ const pageLabel = onHome
                 // La bienvenida y el tema, antes que nada que se pueda ver.
                 initGate();
                 initTheme();
+                // Una vez por sesión: el ciclo sigue de una página a otra.
+                initFavicon();
                 void initReveal();
                 initGameMode();
                 initShortcuts();

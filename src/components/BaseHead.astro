@@ -184,11 +184,13 @@ const defaultHref =
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageUrl} />
 
-{/* El memoji recortado a cuadrado. Se dan las dos medidas en vez de una sola
-    imagen grande: a 16 px el navegador reduce por su cuenta y la cara se
-    empasta, mientras que un 16 hecho aparte conserva algo de contraste. */}
+{/* La L sobre cristal oscuro, quieta: el SVG, los PNG para quien no lee SVG y
+    el de 180, a sangre, para la pantalla de inicio de iOS. El eclipse lo pone
+    `lib/favicon.ts` al arrancar, cambiando estos por el suyo: ningún navegador
+    anima un favicon de imagen, así que se pinta fotograma a fotograma. */}
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/favicon-180.png" />
 
 {/* Las fuentes se sirven desde aquí —ver `scripts/fetch-fonts.mjs`— y sus

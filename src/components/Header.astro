@@ -1,6 +1,7 @@
 ---
 import LanguageSelector from "./LanguageSelector.astro";
 import QrButton from "./QrButton.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
 import { homeSections } from "@/lib/sections";
 import { localizedPath, useTranslations, type Locale } from "@/i18n/index";
 
@@ -28,7 +29,7 @@ const onBlog = Astro.url.pathname.includes("/blog");
 
 {/*
   Cabecera de pantalla: el nombre a un lado y, al otro, los idiomas, el QR, el
-  contacto y el menú, en la pixelada. Va fija y transparente por encima de todo,
+  tema, el contacto y el menú, en la pixelada. Va fija y transparente por encima de todo,
   como el marco de un monitor. El menú es un desplegable como los de la barra de
   menús de macOS, con la sección actual marcada y su atajo de teclado.
 */}
@@ -40,6 +41,7 @@ const onBlog = Astro.url.pathname.includes("/blog");
             <LanguageSelector locale={locale} counterpartPaths={counterpartPaths} />
         </div>
         <QrButton locale={locale} />
+        <ThemeSwitch locale={locale} size={26} />
         <a class="header__contact" href={anchor("contact")} data-track="nav_click" data-track-nav-target="contact">
             {t("nav.contact")}
             <span class="header__dot" aria-hidden="true"></span>
@@ -338,6 +340,16 @@ const onBlog = Astro.url.pathname.includes("/blog");
         .menu__item {
             min-block-size: 2.6rem;
             font-size: 1rem;
+        }
+    }
+
+    /* Con el interruptor de tema en la fila, en los móviles más estrechos
+       (360 px) ya no cabía todo y el nombre se partía en dos líneas. Se recorta
+       el aire entre las herramientas antes que tocar el nombre: el QR y el menú
+       siguen con su área táctil de 44 px, que ya los separa de sobra. */
+    @media (max-width: 24rem) {
+        .header__actions {
+            gap: var(--space-2);
         }
     }
 </style>

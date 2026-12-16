@@ -80,10 +80,41 @@ const defaultHref =
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 {/* Tiñe la barra del navegador en móvil con el fondo de la página, para que
-    el borde superior no corte en seco. Mismo valor que `--color-bg`. */}
+    el borde superior no corte en seco. Mismo valor que `--color-bg`; en el
+    tema claro lo cambian el guion de abajo y `lib/theme.ts`. */}
 <meta name="theme-color" content="#000000" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="dark light" />
 <meta name="generator" content={Astro.generator} />
+
+{/*
+  Antes del primer pintado, y por eso inline y aquí arriba: lo que se decida
+  más tarde se ve parpadear. El tema: el que se eligió con el interruptor
+  (`lib/theme.ts`); sin elección, el oscuro, que es como está pensada la web.
+*/}
+<script is:inline>
+    (() => {
+        const root = document.documentElement;
+        // Los mismos valores que `lib/theme.ts`.
+        const chrome = (theme) => (theme !== "light" ? "#000000" : "#f2f2f2");
+        const paint = (doc) =>
+            doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", chrome(root.dataset.theme));
+
+        let stored = null;
+        try {
+            stored = localStorage.getItem("theme");
+        } catch {}
+        root.dataset.theme = stored === "light" ? "light" : "dark";
+        paint(document);
+
+        // El ClientRouter copia los atributos del `<html>` de la página nueva,
+        // que viene sin tema: se le pasa el de ahora antes del cambio.
+        document.addEventListener("astro:before-swap", (event) => {
+            const next = event.newDocument;
+            next.documentElement.dataset.theme = root.dataset.theme;
+            paint(next);
+        });
+    })();
+</script>
 
 <title>{title}</title>
 <meta name="description" content={description} />

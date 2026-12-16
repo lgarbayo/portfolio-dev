@@ -1,0 +1,93 @@
+---
+import EcIcon from "./EcIcon.astro";
+import { useTranslations, type Locale } from "@/i18n/index";
+import "@/styles/ec.css";
+
+interface Props {
+    locale: Locale;
+    /** Alto en píxeles; el ancho sale de la proporción de la referencia. */
+    size?: number;
+    class?: string;
+}
+
+const { locale, size = 44, class: className } = Astro.props;
+const t = useTranslations(locale);
+// La máscara del eclipse necesita un id propio: hay dos interruptores en la
+// misma página (la cabecera y la bienvenida).
+const mask = `ec-eclipse-${Math.random().toString(36).slice(2, 8)}`;
+
+/*
+ * El interruptor de tema de la referencia (`<ec-theme-switch>`): una píldora de
+ * cristal ahumado con el sol y la luna, y un bloque de cristal que va de uno a
+ * otro. Los estilos están en `styles/ec.css`.
+ *
+ * El astro del tema activo va dentro del bloque y, al cambiar, pasa por un
+ * eclipse: la sombra cruza el disco, lo tapa entero y se enciende la corona
+ * (ver `.ec-orb` en `ec.css`).
+ *
+ * Es un `role="switch"` cuyo «encendido» es el modo claro. `lib/theme.ts` lo
+ * engancha por `data-theme-switch` (puede haber varios a la vez: la cabecera y
+ * la pantalla de bienvenida), mantiene `aria-checked` al día y marca
+ * `data-ready` cuando ya puede animarse. El HTML sale con el tema oscuro; lo
+ * corrige el guion de al lado antes del primer pintado y, en los cambios de
+ * página del ClientRouter (que no repite ese guion), `lib/theme.ts`.
+ */
+---
+
+<ec-theme-switch class={className} style={`--ec-ts-h: ${size}px`}>
+    <button
+        type="button"
+        class="ec-theme-switch"
+        role="switch"
+        aria-checked="false"
+        aria-label={t("theme.light")}
+        title={t("theme.light")}
+        data-theme-switch
+    >
+        <span class="ec-theme-switch__track" aria-hidden="true">
+            <span class="ec-theme-switch__day"></span>
+            <span class="ec-theme-switch__slot ec-theme-switch__slot--sun"><EcIcon name="sun" /></span>
+            <span class="ec-theme-switch__slot ec-theme-switch__slot--moon"><EcIcon name="moon" /></span>
+            <span class="ec-theme-switch__knob">
+                <svg class="ec-orb" viewBox="0 0 24 24">
+                    <defs>
+                        <mask id={mask} maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72">
+                            <rect x="-24" y="-24" width="72" height="72" fill="white" />
+                            <circle class="ec-orb__shadow" cx="12" cy="12" r="7.3" fill="black" />
+                        </mask>
+                    </defs>
+                    <circle class="ec-orb__corona" cx="12" cy="12" r="7" />
+                    <g class="ec-orb__rays" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M12 1.5v2.5" />
+                        <path d="M12 20v2.5" />
+                        <path d="m4.6 4.6 1.8 1.8" />
+                        <path d="m17.6 17.6 1.8 1.8" />
+                        <path d="M1.5 12h2.5" />
+                        <path d="M20 12h2.5" />
+                        <path d="m6.4 17.6-1.8 1.8" />
+                        <path d="m19.4 4.6-1.8 1.8" />
+                    </g>
+                    <circle class="ec-orb__body" cx="12" cy="12" r="7" mask={`url(#${mask})`} />
+                </svg>
+            </span>
+        </span>
+    </button>
+    {/* Inline y justo detrás del botón: el módulo de `lib/theme.ts` llega
+        después del primer pintado, y con el tema claro el bloque se vería un
+        momento del lado de la luna antes de saltar al del sol. */}
+    <script is:inline>
+        document.currentScript.previousElementSibling.setAttribute(
+            "aria-checked",
+            String(document.documentElement.dataset.theme === "light"),
+        );
+    </script>
+</ec-theme-switch>
+
+<style>
+    /* Sin JS no hay quien lo cambie: un interruptor muerto, mejor no ponerlo. */
+    @media (scripting: none) {
+        ec-theme-switch {
+            display: none;
+        }
+    }
+</style>

@@ -103,6 +103,7 @@ const pageLabel = onHome
             import { initSectionFx, destroySectionFx } from "@/lib/section-fx";
             import { initSectionSeams, destroySectionSeams } from "@/lib/section-seams";
             import { initSkeletons, destroySkeletons } from "@/lib/skeleton";
+            import { initTheme } from "@/lib/theme";
 
             /*
              * En la primera carga esto corría dos veces: una al evaluarse el
@@ -120,6 +121,8 @@ const pageLabel = onHome
                 // Lo primero: cuanto antes se marquen las imágenes que faltan,
                 // menos tiempo se ve un hueco vacío antes de la placa.
                 initSkeletons();
+                // El tema, antes que nada que se pueda ver.
+                initTheme();
                 void initReveal();
                 initGameMode();
                 initShortcuts();

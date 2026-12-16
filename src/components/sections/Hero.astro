@@ -209,8 +209,17 @@ const SILHOUETTE = portraitMeta.silhouette;
         color: var(--color-text);
     }
 
+    /* La flecha va en el amarillo del semáforo. Sobre la ventana clara ese
+       amarillo se queda en 1.6:1 y la flecha desaparece: en claro se mezcla con
+       la tinta hasta un ocre de 5:1 —la flecha es de trazo fino y el suavizado
+       se come parte— sin dejar de ser el mismo tono. */
     .term__arrow {
-        color: var(--mac-yellow);
+        --term-arrow: var(--mac-yellow);
+        color: var(--term-arrow);
+    }
+
+    :global(:root[data-theme="light"]) .term__arrow {
+        --term-arrow: color-mix(in srgb, var(--mac-yellow) 50%, var(--color-text));
     }
 
     .term__cursor {
@@ -252,13 +261,29 @@ const SILHOUETTE = portraitMeta.silhouette;
         justify-content: center;
         align-items: flex-end;
         min-block-size: 0;
+        --portrait-fade: linear-gradient(to top, transparent, #000 16%);
+    }
+
+    /* En claro, la camiseta negra fundida en lineal contra el papel pasaba por
+       una franja gris espesa, como de humo, con los cortes del recorte a los
+       lados. Más largo y con la curva hecha para que lo oscuro se aclare pronto,
+       la foto se disuelve en el papel. */
+    :global(:root[data-theme="light"]) .hero__portrait {
+        --portrait-fade: linear-gradient(
+            to top,
+            transparent,
+            rgba(0, 0, 0, 0.1) 6%,
+            rgba(0, 0, 0, 0.35) 14%,
+            rgba(0, 0, 0, 0.7) 22%,
+            #000 30%
+        );
     }
 
     /* La foto se funde con el fondo por abajo: el recorte acaba en la camiseta
        y un corte recto quedaría pegado. */
     .hero__portrait-still,
     .hero__portrait :global(.hero__portrait-canvas) {
-        mask-image: linear-gradient(to top, transparent, #000 16%);
+        mask-image: var(--portrait-fade);
     }
 
     .hero__portrait-still {
@@ -303,7 +328,7 @@ const SILHOUETTE = portraitMeta.silhouette;
         block-size: 100%;
         max-inline-size: 900px;
         max-block-size: 1076px;
-        mask-image: linear-gradient(to top, transparent, #000 16%);
+        mask-image: var(--portrait-fade);
         pointer-events: none;
         visibility: hidden;
     }

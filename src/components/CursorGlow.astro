@@ -128,14 +128,27 @@
         .cursor-mark__ring { transition: none; }
     }
 
+    /* El resplandor es el acento más fuerte —blanco en oscuro— sumado con
+       `screen`. Sobre el papel del tema claro esa luz no tiene qué aclarar y
+       desaparece: ahí el acento es negro, el resplandor es sombra y se
+       multiplica, como la franja de barrido (`--fx-roll-blend`), y a la mitad,
+       porque una mancha oscura pesa más que una clara. */
     .cursor-glow {
+        --glow-blend: screen;
+        --glow-strength: 1;
         position: fixed;
         inset: 0 auto auto 0;
         inline-size: 200px;
         block-size: 200px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 28%, rgba(255, 255, 255, 0.03) 50%, transparent 72%);
-        mix-blend-mode: screen;
+        background: radial-gradient(
+            circle,
+            color-mix(in srgb, var(--color-accent-strong) calc(22% * var(--glow-strength)), transparent) 0%,
+            color-mix(in srgb, var(--color-accent-strong) calc(9% * var(--glow-strength)), transparent) 28%,
+            color-mix(in srgb, var(--color-accent-strong) calc(3% * var(--glow-strength)), transparent) 50%,
+            transparent 72%
+        );
+        mix-blend-mode: var(--glow-blend);
         z-index: var(--z-overlay);
         pointer-events: none;
         opacity: 0;
@@ -143,6 +156,11 @@
     }
 
     .cursor-glow[data-visible] { opacity: 0.65; }
+
+    :global(:root[data-theme="light"]) .cursor-glow {
+        --glow-blend: multiply;
+        --glow-strength: 0.5;
+    }
 
 
     @media (hover: none) and (any-pointer: coarse) {

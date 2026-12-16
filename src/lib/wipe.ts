@@ -6,11 +6,12 @@ import { prefersReducedMotion } from "./reduced-motion";
  *
  * La pantalla se parte en bloques del tamaño de la rejilla de píxeles del
  * fondo. `cover()` los va encendiendo en orden aleatorio —cada uno destella un
- * fotograma antes de quedarse negro— hasta tapar todo; `reveal()` los apaga en
- * otro orden, y la página de debajo tiembla un instante como un CRT al volver la
- * imagen. Va partido en dos mitades porque los dos usos las necesitan separadas:
- * entre páginas hay que esperar al swap del router en medio, y entre secciones
- * hay que hacer el salto de scroll.
+ * fotograma antes de quedarse del color del fondo— hasta tapar todo;
+ * `reveal()` los apaga en otro orden, y la página de debajo tiembla un instante
+ * como un CRT al volver la imagen. Va partido en dos mitades porque los usos
+ * las necesitan separadas: entre páginas hay que esperar al swap del router en
+ * medio, entre secciones hay que hacer el salto de scroll, y al cambiar de tema
+ * o al entrar desde la pantalla de bienvenida se cambia lo de debajo a cubierto.
  *
  * Regla que manda sobre todo lo demás: **la animación puede fallar, la
  * navegación no**. Si la cortina revienta a mitad, quien la llamó sigue
@@ -24,8 +25,27 @@ const REVEAL_MS = 420;
 const BLOCK = 24;
 /** Margen tras el cual la capa se retira sola aunque nadie la haya retirado. */
 const SAFETY_MS = COVER_MS + REVEAL_MS + 1200;
-/** El color de los bloques al encenderse, antes de quedarse en negro. */
-const SPARK = ["#ebebeb", "#9a9a9a", "#bf5af2", "#0a84ff"];
+/** Si los tokens no se pueden leer: los del tema oscuro. */
+const FALLBACK_SPARK = ["#ebebeb", "#9a9a9a", "#bf5af2", "#0a84ff"];
+const FALLBACK_FILL = "#000";
+
+/**
+ * Los colores salen de los tokens (`--wipe-spark`, `--color-bg`) y se leen cada
+ * vez que se corre la cortina: el tema puede haber cambiado entre una y otra, y
+ * el propio cambio de tema tapa con el fondo de un tema y destapa el del otro.
+ */
+function palette(): { spark: string[]; fill: string } {
+    const styles = getComputedStyle(document.documentElement);
+    const spark = styles
+        .getPropertyValue("--wipe-spark")
+        .split(",")
+        .map((color) => color.trim())
+        .filter(Boolean);
+    return {
+        spark: spark.length > 0 ? spark : FALLBACK_SPARK,
+        fill: styles.getPropertyValue("--color-bg").trim() || FALLBACK_FILL,
+    };
+}
 
 export interface Wipe {
     /** Hay cortina echada o a medio echar. */
@@ -146,10 +166,11 @@ async function create(): Promise<Wipe | null> {
             size();
             overlay.setAttribute("data-active", "");
 
+            const { spark, fill } = palette();
             try {
                 await run(COVER_MS, (index, front) => {
                     const [x, y] = block(index);
-                    ctx.fillStyle = front ? SPARK[index % SPARK.length]! : "#000";
+                    ctx.fillStyle = front ? spark[index % spark.length]! : fill;
                     ctx.fillRect(x, y, BLOCK, BLOCK);
                 });
             } catch {
@@ -164,11 +185,12 @@ async function create(): Promise<Wipe | null> {
 
             // La imagen vuelve temblando, como un CRT al encenderse.
             document.documentElement.setAttribute("data-crt", "");
+            const { spark } = palette();
             try {
                 await run(REVEAL_MS, (index, front) => {
                     const [x, y] = block(index);
                     if (front) {
-                        ctx.fillStyle = SPARK[(index * 7) % SPARK.length]!;
+                        ctx.fillStyle = spark[(index * 7) % spark.length]!;
                         ctx.fillRect(x, y, BLOCK, BLOCK);
                     } else {
                         ctx.clearRect(x, y, BLOCK, BLOCK);

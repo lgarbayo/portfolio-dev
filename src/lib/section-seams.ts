@@ -6,11 +6,11 @@ import { prefersReducedMotion } from "./reduced-motion";
  *
  * Sin esto cada sección empezaba con un borde recto —del negro del inicio se
  * pasaba de golpe a la foto de Ourense—. Aquí, alrededor de cada frontera, se
- * pintan bloques negros del paso de la rejilla del fondo: densos en la propia
- * frontera y cada vez menos al alejarse. La sección que sale se deshace en
- * píxeles hacia negro y la que entra se materializa desde él; en el frente,
- * algún bloque se enciende. Cuando la frontera llega arriba, la juntura ya se ha
- * disuelto: una sección asentada en pantalla no tiene nada encima.
+ * pintan bloques del color del fondo, del paso de su rejilla: densos en la
+ * propia frontera y cada vez menos al alejarse. La sección que sale se deshace
+ * en píxeles hacia el fondo y la que entra se materializa desde él; en el
+ * frente, algún bloque se enciende. Cuando la frontera llega arriba, la juntura
+ * ya se ha disuelto: una sección asentada en pantalla no tiene nada encima.
  *
  * Cada bloque está pegado al contenido y se decide con un hash fijo de su
  * posición, así que se mueve exactamente con la rueda. Lo que lo hace una
@@ -24,7 +24,13 @@ import { prefersReducedMotion } from "./reduced-motion";
 const BLOCK = 24;
 /** Alto de la franja a cada lado de la frontera, en fracción de pantalla. */
 const BAND = 0.22;
-const SPARK = ["rgba(235, 235, 235, 0.55)", "rgba(191, 90, 242, 0.75)"];
+/**
+ * Los destellos: la primera luz de la cortina entre páginas (`--wipe-spark`) y
+ * el morado de `--color-live`, cada uno con su opacidad. Si los tokens no se
+ * pueden leer, los del tema oscuro.
+ */
+const SPARK_ALPHA = [0.55, 0.75];
+const FALLBACK = { fill: "#000", spark: ["#ebebeb", "#bf5af2"] };
 /** Tras el último evento de scroll, cuánto aguanta entera y cuánto tarda en irse. */
 const HOLD_MS = 140;
 const FADE_MS = 420;
@@ -37,6 +43,22 @@ let teardown: (() => void) | null = null;
 function hash(col: number, row: number): number {
     const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453;
     return n - Math.floor(n);
+}
+
+/**
+ * Los colores salen de los tokens y se leen en cada fotograma que pinta: el
+ * tema se puede cambiar con la juntura a medio apagar, y los bloques tienen que
+ * ser siempre del fondo que hay debajo —negro en oscuro, papel en claro—. No
+ * cuesta nada: el mismo fotograma ya mide las secciones.
+ */
+function palette(): { fill: string; spark: string[] } {
+    const styles = getComputedStyle(document.documentElement);
+    const light = styles.getPropertyValue("--wipe-spark").split(",")[0]?.trim();
+    const live = styles.getPropertyValue("--color-live").trim();
+    return {
+        fill: styles.getPropertyValue("--color-bg").trim() || FALLBACK.fill,
+        spark: [light || FALLBACK.spark[0]!, live || FALLBACK.spark[1]!],
+    };
 }
 
 export function initSectionSeams(): void {
@@ -87,6 +109,7 @@ export function initSectionSeams(): void {
         frame = requestAnimationFrame(draw);
         const band = height * BAND;
         const cols = Math.ceil(width / BLOCK);
+        const { fill, spark } = palette();
 
         for (const section of edges) {
             const edge = section.getBoundingClientRect().top;
@@ -116,11 +139,14 @@ export function initSectionSeams(): void {
                 for (let col = 0; col < cols; col++) {
                     const h = hash(col, row);
                     if (h < cover) {
-                        ctx.fillStyle = "#000";
+                        ctx.fillStyle = fill;
                         ctx.fillRect(col * BLOCK, y, BLOCK, BLOCK);
                     } else if (h < cover + 0.025 * strength) {
-                        ctx.fillStyle = SPARK[(col + row) % SPARK.length]!;
+                        const which = (col + row) % spark.length;
+                        ctx.fillStyle = spark[which]!;
+                        ctx.globalAlpha = SPARK_ALPHA[which]!;
                         ctx.fillRect(col * BLOCK + 9, y + 9, 6, 6);
+                        ctx.globalAlpha = 1;
                     }
                 }
             }

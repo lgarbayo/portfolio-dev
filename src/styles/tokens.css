@@ -3,9 +3,12 @@
  * tocar ni un componente — si algún componente necesita un literal, es que
  * falta un token.
  *
- * La web es oscura, sin tema claro: negro puro de fondo con una rejilla de
- * píxeles —toda la web, la página de enlaces incluida— y blancos rotos para el
- * texto. Va en escala de grises —los
+ * La web nace oscura: negro puro de fondo con una rejilla de píxeles —toda la
+ * web, la página de enlaces incluida— y blancos rotos para el texto. El tema
+ * claro (`:root[data-theme="light"]`, más abajo) es el mismo sistema en
+ * negativo: papel gris claro, rejilla de puntos oscuros y tinta casi negra; sólo
+ * redefine tokens, así que un componente que no use literales no tiene que
+ * saber en qué tema está. Va en escala de grises —los
  * canales R, G y B valen lo mismo en cada tono—, porque un gris con una pizca
  * de azul deja de leerse como neutro al lado de uno que no la tiene. El color
  * lo ponen las fotos de las ciudades y nada más; la única excepción es
@@ -117,6 +120,24 @@
     --mac-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.9), 0 22px 70px rgba(0, 0, 0, 0.65);
     --mac-radius: 12px;
     --mac-blur: blur(28px) saturate(170%);
+    /* La raya bajo la barra de título y el título de la ventana. */
+    --mac-titlebar-border: rgba(0, 0, 0, 0.6);
+    --mac-title-ink: rgba(255, 255, 255, 0.55);
+    /* El desplegable de la barra de menús (Header.astro). */
+    --mac-menu: rgba(40, 40, 42, 0.72);
+    --mac-menu-ink: rgba(255, 255, 255, 0.9);
+    --mac-menu-key: rgba(255, 255, 255, 0.4);
+    --mac-menu-sep: rgba(255, 255, 255, 0.14);
+
+    /* --- Franja de barrido al cambiar de sección (global.css) ---
+       Luz sobre negro: se suma con `screen`. En claro es sombra y se multiplica. */
+    --fx-roll-lines: rgba(255, 255, 255, 0.07);
+    --fx-roll-band: 235, 235, 235;
+    --fx-roll-blend: screen;
+
+    /* --- Cortina de píxeles (`lib/wipe.ts`) ---
+       Los destellos de cada bloque antes de asentarse en `--color-bg`. */
+    --wipe-spark: #ebebeb, #9a9a9a, #bf5af2, #0a84ff;
 
     /* Escala fluida: cada paso interpola entre móvil y escritorio, así que no
        hacen falta breakpoints tipográficos. */
@@ -216,5 +237,84 @@
        44px es el mínimo accesible; los componentes lo aplican vía min-block-size
        en vez de repetir el número. */
     --tap-target: 44px;
+}
+
+/*
+ * Tema claro. Lo pone el guion de `BaseHead.astro` antes del primer pintado, a
+ * partir de lo que el visitante eligió con el interruptor (`lib/theme.ts`).
+ *
+ * Mismas reglas que el oscuro, en negativo: grises con R = G = B, la jerarquía
+ * la marca el contraste —el acento es lo más oscuro, el texto corriente un
+ * escalón por encima— y el único color es `--color-live`, el morado de sistema
+ * de macOS en modo claro, oscurecido lo justo para pasar 4.5:1 sobre el papel.
+ * Las ventanas pasan a ser las de macOS en claro.
+ */
+:root[data-theme="light"] {
+    --color-scheme: light;
+
+    --color-bg: #f2f2f2;
+    --color-surface: #fafafa;
+    --color-surface-raised: #ffffff;
+    --color-border: rgba(22, 22, 22, 0.12);
+    --color-border-strong: rgba(22, 22, 22, 0.28);
+    --color-glass-surface: rgba(250, 250, 250, 0.76);
+    --color-glass-border: rgba(22, 22, 22, 0.12);
+    --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 40px rgba(0, 0, 0, 0.1);
+
+    --color-text: #161616;
+    --color-text-muted: rgba(22, 22, 22, 0.76);
+    --color-text-subtle: rgba(22, 22, 22, 0.62);
+
+    --color-accent: #111111;
+    --color-accent-strong: #000000;
+    --color-accent-dim: rgba(17, 17, 17, 0.06);
+    --color-accent-border: rgba(17, 17, 17, 0.3);
+    --color-live: #9440c9;
+
+    --pixel-grid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><rect width='2' height='2' fill='%23161616' fill-opacity='.11'/></svg>");
+    --pixel-lit: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='264' height='264'><rect x='120' y='48' width='2' height='2' fill='%23161616' fill-opacity='.3'/><rect x='240' y='0' width='2' height='2' fill='%23161616' fill-opacity='.22'/><rect x='192' y='24' width='2' height='2' fill='%23161616' fill-opacity='.3'/><rect x='216' y='0' width='2' height='2' fill='%23161616' fill-opacity='.4'/><rect x='72' y='0' width='2' height='2' fill='%23161616' fill-opacity='.22'/><rect x='144' y='144' width='2' height='2' fill='%23161616' fill-opacity='.22'/><rect x='72' y='24' width='2' height='2' fill='%23161616' fill-opacity='.4'/></svg>");
+
+    --skeleton-base: #e4e3e6;
+    --skeleton-lit: #d2ced8;
+    --skeleton-sweep: linear-gradient(
+        100deg,
+        transparent 42%,
+        rgba(148, 64, 201, 0.1) 47%,
+        rgba(255, 255, 255, 0.55) 50%,
+        rgba(148, 64, 201, 0.1) 53%,
+        transparent 58%
+    );
+
+    --color-scrim: rgba(242, 242, 242, 0.85);
+    --color-scrim-strong: rgba(242, 242, 242, 0.95);
+
+    --color-world-about: #3a3a3a;
+    --color-world-projects: #505050;
+    --color-world-experience: #666666;
+    --color-world-contact: #7c7c7c;
+    --color-focus: #111111;
+
+    --mac-blue: #007aff;
+    --mac-window: rgba(246, 246, 246, 0.82);
+    --mac-titlebar: rgba(232, 232, 232, 0.8);
+    --mac-border: rgba(0, 0, 0, 0.14);
+    --mac-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
+    --mac-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 22px 70px rgba(0, 0, 0, 0.16);
+    --mac-titlebar-border: rgba(0, 0, 0, 0.1);
+    --mac-title-ink: rgba(0, 0, 0, 0.5);
+    --mac-menu: rgba(246, 246, 246, 0.8);
+    --mac-menu-ink: rgba(0, 0, 0, 0.86);
+    --mac-menu-key: rgba(0, 0, 0, 0.36);
+    --mac-menu-sep: rgba(0, 0, 0, 0.1);
+
+    --fx-roll-lines: rgba(0, 0, 0, 0.05);
+    --fx-roll-band: 22, 22, 22;
+    --fx-roll-blend: multiply;
+
+    --wipe-spark: #161616, #6b6b6b, #9440c9, #007aff;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.14);
 }
 

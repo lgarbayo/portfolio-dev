@@ -301,13 +301,23 @@ const last = places[places.length - 1]!;
         z-index: -1;
     }
 
+    /* La foto se funde arriba y abajo con el fondo de la página, y un velo del
+       mismo fondo la apaga un poco entera. Es el fondo y no negro para que en
+       claro se funda con el papel: con negro, la ciudad, el crédito y la cabecera
+       quedaban en tinta oscura sobre una franja negra. */
     .overview__backdrops::after {
         content: "";
         position: absolute;
         inset: 0;
         background:
-            linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent 30%, transparent 65%, rgba(0, 0, 0, 0.85)),
-            rgba(0, 0, 0, 0.15);
+            linear-gradient(
+                to bottom,
+                color-mix(in srgb, var(--color-bg) 75%, transparent),
+                transparent 30%,
+                transparent 65%,
+                color-mix(in srgb, var(--color-bg) 85%, transparent)
+            ),
+            color-mix(in srgb, var(--color-bg) 15%, transparent);
     }
 
     .overview__photo,
@@ -342,6 +352,18 @@ const last = places[places.length - 1]!;
 
     /* --- Paneles --- */
 
+    /* El cristal de los paneles. En claro, con el del token la foto oscura se
+       transparentaba hasta dejar el panel en un gris medio, y el texto apagado de
+       las filas (12 px) se quedaba en 4:1. Algo más opaco, vuelve a ser papel y
+       pasa de 4.5:1 sobre la noche más negra, también con la fila resaltada. */
+    .overview {
+        --panel-glass: var(--color-glass-surface);
+    }
+
+    :global(:root[data-theme="light"]) .overview {
+        --panel-glass: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    }
+
     .overview__panels {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -357,7 +379,7 @@ const last = places[places.length - 1]!;
         min-inline-size: 0;
         max-block-size: calc(100svh - var(--header-height) - var(--hud-height) - 9rem);
         padding: var(--space-5);
-        background: var(--color-glass-surface);
+        background: var(--panel-glass);
         border: 1px solid var(--color-glass-border);
         box-shadow: var(--shadow-glass);
         backdrop-filter: blur(14px) saturate(110%);
@@ -461,13 +483,27 @@ const last = places[places.length - 1]!;
         background: var(--color-accent-dim);
     }
 
+    /* La placa del logo es clara en los dos temas: los logos están hechos para
+       ir sobre blanco. En claro, sobre el cristal también claro, un filo la
+       recorta, y la inicial de los que no tienen logo pasa a la tinta (con el
+       color del fondo, que en claro es el de la placa, no se veía). */
     .row__logo {
+        --logo-plate: var(--color-accent);
+        --logo-ink: var(--color-bg);
+        --logo-edge: none;
         display: grid;
         place-items: center;
         inline-size: 28px;
         block-size: 28px;
-        background: #f2f2f2;
+        background: var(--logo-plate);
+        box-shadow: var(--logo-edge);
         overflow: hidden;
+    }
+
+    :global(:root[data-theme="light"]) .row__logo {
+        --logo-plate: var(--color-surface-raised);
+        --logo-ink: var(--color-text);
+        --logo-edge: inset 0 0 0 1px var(--color-border);
     }
 
     .row__logo img {
@@ -479,7 +515,7 @@ const last = places[places.length - 1]!;
 
     .row__logo span {
         font-family: var(--font-pixel);
-        color: var(--color-bg);
+        color: var(--logo-ink);
     }
 
     .row__main {
@@ -525,6 +561,18 @@ const last = places[places.length - 1]!;
 
     /* --- Ciudad y créditos --- */
 
+    /* El rótulo pequeño de la ciudad y el crédito de la foto van sobre la foto,
+       no sobre un panel. En oscuro el gris apagado basta; en claro, con la foto
+       fundida en papel por encima de una noche, el fondo se queda en un gris
+       medio y ese gris no llegaba a 4:1: pasan al tono del texto secundario. */
+    .overview {
+        --caption-ink: var(--color-text-subtle);
+    }
+
+    :global(:root[data-theme="light"]) .overview {
+        --caption-ink: var(--color-text-muted);
+    }
+
     .overview__captions {
         position: relative;
         align-self: end;
@@ -532,7 +580,9 @@ const last = places[places.length - 1]!;
         text-align: end;
         min-block-size: 5rem;
         min-inline-size: 20rem;
-        text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+        /* Un halo del color del fondo, para que la ciudad se despegue de la foto
+           en los dos temas: sombra en oscuro, luz en claro. */
+        text-shadow: 0 2px 20px color-mix(in srgb, var(--color-bg) 80%, transparent);
     }
 
     .overview__caption {
@@ -547,6 +597,10 @@ const last = places[places.length - 1]!;
         line-height: 1;
         text-transform: uppercase;
         color: var(--color-accent-strong);
+    }
+
+    .overview__caption .label {
+        color: var(--caption-ink);
     }
 
     .overview__credits {
@@ -570,7 +624,7 @@ const last = places[places.length - 1]!;
     }
 
     .overview__credits a {
-        color: var(--color-text-subtle);
+        color: var(--caption-ink);
         text-decoration: none;
     }
 

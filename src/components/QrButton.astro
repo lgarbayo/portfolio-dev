@@ -98,10 +98,20 @@ const LINKS = "/links/";
     }
 
     .qr__dialog {
+        /* La ventana es más opaca que las de `--mac-window`: el QR tiene que
+           destacar entero sobre la página, y sin nada que se transparente
+           detrás. Cada tema tiene la suya, igual que el relleno del botón. */
+        --qr-window: rgba(28, 28, 30, 0.92);
+        --qr-button: rgba(255, 255, 255, 0.12);
         margin: auto;
         padding: 0;
         background: none;
         border: 0;
+    }
+
+    :global(:root[data-theme="light"]) .qr__dialog {
+        --qr-window: rgba(246, 246, 246, 0.94);
+        --qr-button: rgba(0, 0, 0, 0.06);
     }
 
     .qr__dialog::backdrop {
@@ -109,9 +119,17 @@ const LINKS = "/links/";
         backdrop-filter: blur(4px);
     }
 
+    /* En claro el velo oscurece lo justo para que la ventana se despegue: el
+       negro del oscuro dejaría la página como un agujero alrededor del papel.
+       Va aquí y no en una variable porque `::backdrop` no hereda en todos los
+       navegadores. */
+    :global(:root[data-theme="light"]) .qr__dialog::backdrop {
+        background: rgba(22, 22, 22, 0.3);
+    }
+
     .qr__window {
         min-inline-size: 18rem;
-        background: rgba(28, 28, 30, 0.92);
+        background: var(--qr-window);
     }
 
     .qr__panel {
@@ -142,7 +160,7 @@ const LINKS = "/links/";
         padding-inline: var(--space-5);
         border: 0;
         border-radius: 6px;
-        background: rgba(255, 255, 255, 0.12);
+        background: var(--qr-button);
         color: var(--color-text);
         font-family: var(--font-system);
         font-size: 0.875rem;

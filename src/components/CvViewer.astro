@@ -270,6 +270,12 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         backdrop-filter: blur(4px);
     }
 
+    /* El mismo velo que las fichas y el QR en claro: los tres diálogos se
+       abren igual sobre el papel. */
+    :global(:root[data-theme="light"]) .cv__dialog::backdrop {
+        background: rgba(22, 22, 22, 0.3);
+    }
+
     .cv__dialog-bar {
         display: flex;
         flex-wrap: wrap;

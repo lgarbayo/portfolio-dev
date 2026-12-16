@@ -213,6 +213,30 @@ const meta = (data: Project["data"]) =>
 </script>
 
 <style>
+    /*
+     * La ventana de Safari, con los grises de macOS de cada tema. Va opaca,
+     * no con el cristal de `--mac-window`, y la barra de direcciones es una
+     * píldora dentro de la barra de título: ninguno de los dos tiene token. En
+     * claro, con los valores del oscuro la dirección era blanco sobre gris
+     * claro —no se leía— y la ventana casi negra asomaba por debajo de la
+     * barra de título translúcida y la dejaba sucia.
+     */
+    .work {
+        --slide-window: #1c1c1e;
+        --slide-address-fill: rgba(255, 255, 255, 0.08);
+        --slide-address-ink: rgba(255, 255, 255, 0.7);
+        --slide-address-glyph: rgba(255, 255, 255, 0.35);
+        --slide-vignette: rgba(0, 0, 0, 0.55);
+    }
+
+    :global(:root[data-theme="light"]) .work {
+        --slide-window: #f6f6f6;
+        --slide-address-fill: rgba(0, 0, 0, 0.06);
+        --slide-address-ink: rgba(0, 0, 0, 0.7);
+        --slide-address-glyph: rgba(0, 0, 0, 0.45);
+        --slide-vignette: rgba(0, 0, 0, 0.22);
+    }
+
     /* --- Clavado: una franja de scroll por proyecto destacado --- */
 
     .work__pin {
@@ -327,35 +351,37 @@ const meta = (data: Project["data"]) =>
         margin-inline: auto;
         padding: 0.2rem 0.9rem;
         overflow: hidden;
-        background: rgba(255, 255, 255, 0.08);
+        background: var(--slide-address-fill);
         border-radius: 6px;
         font-weight: 400;
         text-align: center;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: rgba(255, 255, 255, 0.7);
+        color: var(--slide-address-ink);
     }
 
     .slide__address::before {
         content: "⌕ ";
-        color: rgba(255, 255, 255, 0.35);
+        color: var(--slide-address-glyph);
     }
 
     /* La captura en 16:9 y la ventana a su medida: el ancho sale del alto que
        cabe, para que no quede ventana vacía al lado de la captura. (Con
        `max-block-size` sobre la captura, Firefox estrechaba la imagen y la
-       ventana se quedaba ancha.) */
+       ventana se quedaba ancha.) Lo que asoma alrededor de una captura entera
+       (`--contain`) es la página que enseña el navegador: el fondo de la web,
+       negro o papel según el tema. */
     .slide__view {
         position: relative;
         aspect-ratio: 16 / 9;
         overflow: hidden;
-        background: #000;
+        background: var(--color-bg);
     }
 
     .slide__screen {
         position: relative;
         inline-size: min(100%, calc(var(--view-height, 50svh) * 16 / 9));
-        background: #1c1c1e;
+        background: var(--slide-window);
         transform: rotateY(-10deg) rotateX(2deg);
         transform-origin: left center;
         transition: transform var(--duration-slower) var(--ease-out);
@@ -365,14 +391,29 @@ const meta = (data: Project["data"]) =>
         transform: rotateY(-4deg) rotateX(1deg);
     }
 
-    .slide__screen::after {
+    .slide__screen::after,
+    .slide__view::after {
         content: "";
         position: absolute;
         inset: 0;
         background:
             repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
-            radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+            radial-gradient(ellipse at center, transparent 55%, var(--slide-vignette) 100%);
         pointer-events: none;
+    }
+
+    /* En oscuro el tubo es la ventana entera: la barra de título es casi negra
+       y la viñeta apenas la toca. En claro le ennegrecía las esquinas, así que
+       las líneas y la viñeta se quedan en la página y el cromo sale limpio; y
+       la viñeta es más suave, como las sombras del tema, porque sobre el papel
+       que rodea una captura entera se veía como una mancha gris. */
+    .slide__view::after,
+    :global(:root[data-theme="light"]) .slide__screen::after {
+        display: none;
+    }
+
+    :global(:root[data-theme="light"]) .slide__view::after {
+        display: block;
     }
 
     .slide__image {

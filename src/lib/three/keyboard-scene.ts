@@ -79,6 +79,18 @@ const PITCH_MAX = 1.35;
 /** Lo rápido que se frena el giro al soltar. */
 const SPIN_DECAY = 4;
 
+// --- Suelo de la hemisférica, por tema ---
+// Las caras que miran hacia abajo —los cantos de la placa, con la pose
+// inclinada— no ven la direccional y viven de este suelo. Sobre negro da igual
+// lo oscuras que salgan; sobre el papel del tema claro salían casi negras y se
+// leían como un marco de tinta alrededor del teclado. En claro el suelo es
+// blanco y más fuerte, y los cantos se quedan en gris oscuro; las caras de
+// arriba apenas cambian, porque las lleva la direccional.
+const GROUND = {
+    dark: { color: 0x9a9a9a, intensity: 0.25 },
+    light: { color: 0xffffff, intensity: 1 },
+} as const;
+
 interface KeyState {
     /** La tecla entera: cuerpo y logo se mueven juntos. */
     group: THREE.Group;
@@ -124,7 +136,21 @@ export function createKeyboardScene(container: HTMLElement, keycaps: Keycap[]): 
     // El suelo va claro porque el renderer es transparente y debajo está la
     // página: con el suelo casi negro que pedía el fondo oscuro, sobre
     // `--color-bg` las caras en sombra se leían como agujeros recortados.
-    scene.add(new THREE.HemisphereLight(0xf2f2f2, 0x9a9a9a, 0.25));
+    const hemisphere = new THREE.HemisphereLight(0xf2f2f2, GROUND.dark.color, GROUND.dark.intensity);
+    scene.add(hemisphere);
+
+    // El suelo sigue al tema. La escena pinta en cada frame, así que basta con
+    // cambiar la luz cuando cambia el atributo: el frame siguiente ya sale con
+    // la del tema nuevo, también a mitad del círculo del interruptor.
+    const applyTheme = () => {
+        const theme = getComputedStyle(document.documentElement).getPropertyValue("--color-scheme").trim();
+        const ground = theme === "light" ? GROUND.light : GROUND.dark;
+        hemisphere.groundColor.set(ground.color);
+        hemisphere.intensity = ground.intensity;
+    };
+    applyTheme();
+    const themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     // Reflejos del plástico. Se genera aquí, sin descargar ningún HDR: son
     // cuatro paneles blancos alrededor, que es de donde salen los brillos
@@ -552,6 +578,7 @@ export function createKeyboardScene(container: HTMLElement, keycaps: Keycap[]): 
 
     handle.destroy = () => {
         stopRendering(handle);
+        themeObserver.disconnect();
         renderer.domElement.removeEventListener("pointermove", onPointerMove);
         renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
         renderer.domElement.removeEventListener("pointerdown", onPointerDown);

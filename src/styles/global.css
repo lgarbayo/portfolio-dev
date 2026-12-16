@@ -212,9 +212,15 @@ samp {
     pointer-events: none;
     opacity: 0;
     background:
-        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
-        linear-gradient(to bottom, transparent, rgba(235, 235, 235, 0.07) 45%, rgba(235, 235, 235, 0.12) 50%, transparent);
-    mix-blend-mode: screen;
+        repeating-linear-gradient(to bottom, var(--fx-roll-lines) 0 1px, transparent 1px 3px),
+        linear-gradient(
+            to bottom,
+            transparent,
+            rgba(var(--fx-roll-band), 0.07) 45%,
+            rgba(var(--fx-roll-band), 0.12) 50%,
+            transparent
+        );
+    mix-blend-mode: var(--fx-roll-blend);
 }
 
 .fx-roll[data-run] {
@@ -357,13 +363,13 @@ img[data-loaded] {
     min-block-size: 2.25rem;
     padding-inline: 0.85rem;
     background: var(--mac-titlebar);
-    border-block-end: 0.5px solid rgba(0, 0, 0, 0.6);
+    border-block-end: 0.5px solid var(--mac-titlebar-border);
     font-family: var(--font-system);
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--mac-title-ink);
     user-select: none;
 }
 

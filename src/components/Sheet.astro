@@ -49,6 +49,10 @@ const t = useTranslations(locale);
         /* El reset global quita los márgenes, y son los que centran un
            `<dialog>` modal: sin esto se abre pegado arriba a la izquierda. */
         margin: auto;
+        /* La ventana es más opaca que las de `--mac-window`: aquí se lee texto
+           largo, y no debe transparentarse nada de la página. Cada tema tiene
+           la suya. */
+        --sheet-window: rgba(28, 28, 30, 0.92);
         inline-size: min(100% - 2rem, 46rem);
         max-block-size: min(100% - 4rem, 52rem);
         padding: 0;
@@ -59,9 +63,21 @@ const t = useTranslations(locale);
         overflow: visible;
     }
 
+    :global(:root[data-theme="light"]) .sheet {
+        --sheet-window: rgba(246, 246, 246, 0.94);
+    }
+
     .sheet::backdrop {
         background: rgba(0, 0, 0, 0.72);
         backdrop-filter: blur(4px);
+    }
+
+    /* En claro el velo oscurece lo justo para que la ventana se despegue: el
+       negro del oscuro dejaría la página como un agujero alrededor del papel.
+       Va aquí y no en una variable porque `::backdrop` no hereda en todos los
+       navegadores. */
+    :global(:root[data-theme="light"]) .sheet::backdrop {
+        background: rgba(22, 22, 22, 0.3);
     }
 
     .sheet[open] {
@@ -77,7 +93,7 @@ const t = useTranslations(locale);
 
     .sheet__frame {
         max-block-size: min(100svh - 4rem, 52rem);
-        background: rgba(28, 28, 30, 0.92);
+        background: var(--sheet-window);
     }
 
     .sheet__head {

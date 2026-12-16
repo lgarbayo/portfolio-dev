@@ -18,7 +18,21 @@ import { prefersReducedMotion } from "./reduced-motion";
  * instantáneo.
  */
 
-const SPARK = ["rgba(235, 235, 235, 0.8)", "rgba(191, 90, 242, 0.85)"];
+/**
+ * Los destellos, con los colores de la cortina: su primera luz
+ * (`--wipe-spark`) y el morado de `--color-live`, cada uno con su opacidad. Se
+ * leen al empezar cada cambio, así que siguen al tema; si los tokens no se
+ * pueden leer, los del tema oscuro.
+ */
+const SPARK_ALPHA = [0.8, 0.85];
+const FALLBACK_SPARK = ["#ebebeb", "#bf5af2"];
+
+function sparks(): string[] {
+    const styles = getComputedStyle(document.documentElement);
+    const light = styles.getPropertyValue("--wipe-spark").split(",")[0]?.trim();
+    const live = styles.getPropertyValue("--color-live").trim();
+    return [light || FALLBACK_SPARK[0]!, live || FALLBACK_SPARK[1]!];
+}
 
 interface Options {
     /** Lado del bloque, en px CSS. */
@@ -94,6 +108,7 @@ export function pixelDissolve(
         [order[i], order[j]] = [order[j]!, order[i]!];
     }
 
+    const spark = sparks();
     let cleared = 0;
     let frame = 0;
     const start = performance.now();
@@ -113,11 +128,14 @@ export function pixelDissolve(
             ctx.clearRect((index % cols) * block, Math.floor(index / cols) * block, block, block);
         }
         // Los siguientes en apagarse, encendidos un instante.
-        const sparks = Math.min(order.length, cleared + Math.max(2, Math.round(order.length * 0.012)));
-        for (let k = cleared; k < sparks; k++) {
+        const lit = Math.min(order.length, cleared + Math.max(2, Math.round(order.length * 0.012)));
+        for (let k = cleared; k < lit; k++) {
             const index = order[k]!;
-            ctx.fillStyle = SPARK[k % SPARK.length]!;
+            const which = k % spark.length;
+            ctx.fillStyle = spark[which]!;
+            ctx.globalAlpha = SPARK_ALPHA[which]!;
             ctx.fillRect((index % cols) * block, Math.floor(index / cols) * block, block, block);
+            ctx.globalAlpha = 1;
         }
         if (p < 1) frame = requestAnimationFrame(tick);
         else finish();

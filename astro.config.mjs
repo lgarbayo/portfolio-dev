@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import react from "@astrojs/react";
 import { heavyChunksPlugin } from "./scripts/heavy-chunks-plugin.mjs";
 import { keycapIconsPlugin } from "./scripts/keycap-icons-plugin.mjs";
 
@@ -28,6 +29,10 @@ export default defineConfig({
 
     integrations: [
         mdx(),
+        // React sólo para Glisse (el Liquid Glass de Apple para la web, que no
+        // existe fuera de React), de cara al rediseño. Va en islas: una página
+        // que no use ningún componente de React no carga React.
+        react(),
         sitemap({
             // `/` sólo redirige y `/404` no es contenido: ninguna de las dos es
             // una página que deba indexarse.

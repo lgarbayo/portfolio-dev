@@ -92,11 +92,11 @@ const defaultHref =
 
   - Tema: el que se eligió con el interruptor (`lib/theme.ts`); sin elección,
     el oscuro, que es como está pensada la web.
-  - Bienvenida (`Gate.astro`, `lib/gate.ts`): sólo en la primera página de la
-    sesión, sólo en las páginas que la llevan (`data-gate-page`) y nunca a un
+  - Bienvenida (`Gate.astro`, `lib/gate.ts`): siempre al entrar, también al
+    recargar, en las páginas que la llevan (`data-gate-page`), y nunca a un
     rastreador, que no sabe pulsar botones. La bandera en `window` es para el
-    ClientRouter: dentro de una visita no vuelve a salir aunque no haya
-    `sessionStorage`.
+    ClientRouter: dura lo que la carga completa, así que navegar dentro de la
+    web no la vuelve a sacar.
 */}
 <script is:inline>
     (() => {
@@ -123,7 +123,6 @@ const defaultHref =
 
         if (
             root.hasAttribute("data-gate-page") &&
-            read("sessionStorage", "gate-entered") !== "1" &&
             !/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)
         ) {
             root.setAttribute("data-gate", "");
@@ -145,9 +144,6 @@ const defaultHref =
             const target = event.target;
             if (!(target instanceof Element) || !target.closest("[data-gate-enter]")) return;
             if (document.querySelector("[data-gate-running]")) return;
-            try {
-                sessionStorage.setItem("gate-entered", "1");
-            } catch {}
             root.removeAttribute("data-gate");
             paint(document);
         });

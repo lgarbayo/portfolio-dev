@@ -14,8 +14,9 @@ const phrase = t("gate.phrase");
 ---
 
 {/*
-  Pantalla de bienvenida: la primera página de cada sesión sale tapada por esto
-  hasta que se pulsa «Continuar». Sólo se ve con `<html data-gate>`, que pone el
+  Pantalla de bienvenida: es lo primero que se ve al entrar en la web (también
+  al recargar), hasta que se pulsa «Continuar». Navegar dentro de la web ya no
+  la vuelve a sacar. Sólo se ve con `<html data-gate>`, que pone el
   guion inline de `BaseHead.astro`; el comportamiento está en `lib/gate.ts`.
 
   No lleva el estilo de la web: fondo blanco o negro, liso, y encima los

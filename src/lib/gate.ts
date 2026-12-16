@@ -6,8 +6,8 @@ import { paintChrome } from "./theme";
  * teclea «work in progress...» y, debajo, el botón para entrar.
  *
  * Quién la enseña: el guion inline de `BaseHead.astro`, antes del primer
- * pintado, marcando `<html data-gate>`. La marca sólo se pone en la primera
- * página de la sesión, en las páginas que la llevan y nunca a un buscador; sin
+ * pintado, marcando `<html data-gate>`. La marca se pone en cada carga completa
+ * (entrar o recargar), en las páginas que la llevan y nunca a un buscador; sin
  * JS no se pone nunca, así que la web no queda tapada para nadie que no pueda
  * pulsar el botón. Este módulo hace el resto: el tecleo, el reflejo del cristal
  * que sigue al puntero, el bloqueo de lo de debajo mientras dura y la salida
@@ -17,8 +17,6 @@ import { paintChrome } from "./theme";
  * con `gateOpened()`: animarlo a escondidas sería gastarlo.
  */
 
-/** La misma clave que lee el guion inline de `BaseHead.astro`. */
-const ENTERED_KEY = "gate-entered";
 const OPEN_EVENT = "gate:open";
 /**
  * Lo que dura la salida en `Gate.astro` (`gate-out`, 700 ms), con margen: la
@@ -57,7 +55,7 @@ export function initGate(): void {
     const gate = document.querySelector<HTMLElement>("[data-gate-screen]");
     if (!gate) return;
     if (!isGated()) {
-        // Ya se entró en esta sesión: el marcado sobra.
+        // Ya se entró (o es un rastreador): el marcado sobra.
         gate.remove();
         return;
     }
@@ -191,11 +189,6 @@ async function type(gate: HTMLElement, shown = false): Promise<void> {
 async function open(gate: HTMLElement): Promise<void> {
     if (entering) return;
     entering = true;
-    try {
-        sessionStorage.setItem(ENTERED_KEY, "1");
-    } catch {
-        // Sin almacenamiento la bienvenida vuelve en la próxima carga completa.
-    }
 
     timers.forEach((id) => window.clearTimeout(id));
     timers = [];

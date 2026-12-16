@@ -54,7 +54,10 @@
             // Sin popover, encima de un diálogo abierto el cursor propio no se
             // vería: se deja el del sistema.
             const covered = !canPopover && Boolean(document.querySelector("dialog[open]"));
-            const editing = covered || Boolean(target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
+            // La pantalla de bienvenida va con su propio estilo, sin el cursor
+            // de la web: ahí se queda el del sistema.
+            const gated = document.documentElement.hasAttribute("data-gate");
+            const editing = covered || gated || Boolean(target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
             mark.toggleAttribute("data-interactive", Boolean(target?.closest('a, button, [role="button"], summary, canvas')));
             mark.toggleAttribute("data-pressed", event.buttons > 0);
             mark.toggleAttribute("data-visible", !editing);

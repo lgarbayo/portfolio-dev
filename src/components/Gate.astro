@@ -1,0 +1,281 @@
+---
+import EcIcon from "./EcIcon.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+import { useTranslations, type Locale } from "@/i18n/index";
+import "@/styles/ec.css";
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const phrase = t("gate.phrase");
+---
+
+{/*
+  Pantalla de bienvenida: la primera página de cada sesión sale tapada por esto
+  hasta que se pulsa «Continuar». Sólo se ve con `<html data-gate>`, que pone el
+  guion inline de `BaseHead.astro`; el comportamiento está en `lib/gate.ts`.
+
+  No lleva el estilo de la web: fondo blanco o negro, liso, y encima los
+  componentes de cristal de `styles/ec.css` con su marcado de referencia —el
+  panel (`ec-dialog`) donde se teclea la frase, el botón principal debajo y el
+  interruptor de tema arriba—.
+*/}
+<div
+    class="gate"
+    data-gate-screen
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="gate-title"
+    aria-describedby="gate-note"
+    tabindex="-1"
+>
+    <div class="gate__bar">
+        <span class="gate__brand" aria-hidden="true">Luis Garbayo</span>
+        <ThemeSwitch locale={locale} size={46} />
+    </div>
+
+    <div class="gate__center">
+        <div class="ec-dialog gate__glass" data-gate-glass>
+            <div class="ec-stack ec-loose">
+                <h2 class="gate__title" id="gate-title">
+                    <span class="visually-hidden">{phrase}</span>
+                    {/* La frase entera, invisible, debajo de la que se teclea: el
+                        panel nace con su tamaño final y no crece letra a letra. */}
+                    <span class="gate__typed" aria-hidden="true">
+                        <span class="gate__ghost">{phrase}</span>
+                        <span class="gate__live"><span data-gate-type data-text={phrase}>{phrase}</span><span class="gate__caret"></span></span>
+                    </span>
+                </h2>
+                <p class="ec-muted gate__note" id="gate-note">{t("gate.note")}</p>
+            </div>
+        </div>
+
+        <div class="ec-row gate__actions">
+            <button type="button" class="ec-btn ec-primary" data-gate-enter>
+                {t("gate.continue")} <EcIcon name="arrow-right" />
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gate {
+        display: none;
+    }
+
+    :global(html[data-gate]) .gate {
+        position: fixed;
+        inset: 0;
+        /* Por encima de todo lo de la web. */
+        z-index: calc(var(--z-transition) - 1);
+        display: grid;
+        grid-template-rows: auto 1fr;
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: var(--ec-bg);
+        color: var(--ec-ink);
+        font-family: var(--ec-font);
+        outline: none;
+    }
+
+    .gate__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px clamp(18px, 4vw, 40px);
+    }
+
+    .gate__brand {
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--ec-ink-muted);
+    }
+
+    .gate__center {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 22px;
+        /* Lo que ocupa la barra, también abajo: así el panel queda centrado en
+           la pantalla y no en el hueco que deja la barra. */
+        padding: 24px clamp(18px, 4vw, 40px) calc(82px + 24px);
+    }
+
+    /* En un móvil apaisado ese hueco de abajo no cabe: la pantalla se podía
+       desplazar unos píxeles sin nada que ver. Ahí se centra bajo la barra. */
+    @media (max-height: 500px) {
+        .gate__center {
+            padding-block: 8px 24px;
+        }
+    }
+
+    .gate__glass {
+        inline-size: min(34rem, 100%);
+        animation: gate-glass-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes gate-glass-in {
+        from {
+            opacity: 0;
+            scale: 0.94;
+            filter: blur(10px);
+        }
+    }
+
+    .gate__title {
+        margin: 0;
+        font-family: inherit;
+        font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.6rem);
+        font-weight: 500;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        text-transform: none;
+        /* Corte normal y no equilibrado: así lo que se teclea parte las líneas
+           por el mismo sitio que la frase entera de debajo. */
+        text-wrap: wrap;
+        color: var(--ec-ink);
+    }
+
+    .gate__typed {
+        display: grid;
+    }
+
+    .gate__typed > * {
+        grid-area: 1 / 1;
+    }
+
+    .gate__ghost {
+        visibility: hidden;
+    }
+
+    /* Hasta que el guion toma el control, la frase no se ve: si no, saldría
+       entera un instante y luego se borraría para teclearla. Si el guion no
+       llega nunca, aparece igual pasado un momento. */
+    .gate__live {
+        visibility: hidden;
+        animation: gate-fallback 0s 1.6s forwards;
+    }
+
+    .gate[data-gate-running] .gate__live {
+        visibility: visible;
+        animation: none;
+    }
+
+    /* El cursor de texto: una barra fina, no el bloque de la terminal. */
+    .gate__caret {
+        display: inline-block;
+        inline-size: 0.06em;
+        min-inline-size: 2px;
+        block-size: 0.95em;
+        margin-inline-start: 0.06em;
+        vertical-align: -0.1em;
+        border-radius: 1px;
+        background: currentColor;
+        animation: gate-caret 1.05s steps(1) infinite;
+    }
+
+    @keyframes gate-caret {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    .gate__note {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.55;
+        text-wrap: pretty;
+    }
+
+    /* --- El botón: aparece cuando acaba de teclearse la frase --- */
+
+    .gate__actions {
+        justify-content: center;
+        visibility: hidden;
+        opacity: 0;
+        animation: gate-fallback 0s 1.6s forwards;
+    }
+
+    .gate[data-gate-running] .gate__actions {
+        animation: none;
+    }
+
+    .gate[data-gate-ready] .gate__actions {
+        visibility: visible;
+        opacity: 1;
+        animation: gate-rise 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* El módulo llegó cuando el respaldo ya había sacado el botón: no se le
+       hace aparecer otra vez. */
+    .gate[data-gate-late] .gate__actions {
+        animation: none;
+    }
+
+    @keyframes gate-fallback {
+        to {
+            visibility: visible;
+            opacity: 1;
+        }
+    }
+
+    @keyframes gate-rise {
+        from {
+            opacity: 0;
+            translate: 0 10px;
+            filter: blur(6px);
+        }
+    }
+
+    /* --- La salida: el cristal se acerca y se deshace, y debajo está la web --- */
+
+    .gate[data-gate-leaving] {
+        animation: gate-out 700ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+        pointer-events: none;
+    }
+
+    .gate[data-gate-leaving] .gate__glass {
+        animation: gate-glass-out 700ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    .gate[data-gate-leaving] .gate__actions,
+    .gate[data-gate-leaving] .gate__bar {
+        animation: gate-fade 300ms ease-out forwards;
+    }
+
+    @keyframes gate-out {
+        40% {
+            opacity: 1;
+        }
+        to {
+            opacity: 0;
+        }
+    }
+
+    @keyframes gate-glass-out {
+        to {
+            opacity: 0;
+            scale: 1.18;
+            filter: blur(16px);
+        }
+    }
+
+    @keyframes gate-fade {
+        to {
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .gate__glass,
+        .gate__caret,
+        .gate[data-gate-ready] .gate__actions {
+            animation: none;
+        }
+    }
+</style>

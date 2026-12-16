@@ -88,23 +88,69 @@ const defaultHref =
 
 {/*
   Antes del primer pintado, y por eso inline y aquí arriba: lo que se decida
-  más tarde se ve parpadear. El tema: el que se eligió con el interruptor
-  (`lib/theme.ts`); sin elección, el oscuro, que es como está pensada la web.
+  más tarde se ve parpadear.
+
+  - Tema: el que se eligió con el interruptor (`lib/theme.ts`); sin elección,
+    el oscuro, que es como está pensada la web.
+  - Bienvenida (`Gate.astro`, `lib/gate.ts`): sólo en la primera página de la
+    sesión, sólo en las páginas que la llevan (`data-gate-page`) y nunca a un
+    rastreador, que no sabe pulsar botones. La bandera en `window` es para el
+    ClientRouter: dentro de una visita no vuelve a salir aunque no haya
+    `sessionStorage`.
 */}
 <script is:inline>
     (() => {
         const root = document.documentElement;
-        // Los mismos valores que `lib/theme.ts`.
-        const chrome = (theme) => (theme !== "light" ? "#000000" : "#f2f2f2");
+        const read = (area, key) => {
+            try {
+                return window[area].getItem(key);
+            } catch {
+                return null;
+            }
+        };
+        // Los mismos valores que `lib/theme.ts`: la bienvenida va sobre blanco
+        // liso en claro, y la barra del navegador con ella mientras está.
+        const chrome = (theme) =>
+            theme !== "light" ? "#000000" : root.hasAttribute("data-gate") ? "#ffffff" : "#f2f2f2";
         const paint = (doc) =>
             doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", chrome(root.dataset.theme));
 
-        let stored = null;
-        try {
-            stored = localStorage.getItem("theme");
-        } catch {}
-        root.dataset.theme = stored === "light" ? "light" : "dark";
+        root.dataset.theme = read("localStorage", "theme") === "light" ? "light" : "dark";
         paint(document);
+
+        if (window.__gateChecked) return;
+        window.__gateChecked = true;
+
+        if (
+            root.hasAttribute("data-gate-page") &&
+            read("sessionStorage", "gate-entered") !== "1" &&
+            !/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)
+        ) {
+            root.setAttribute("data-gate", "");
+            paint(document);
+            // La bienvenida va en Inter, que el resto de la web no usa: se pide
+            // ya, sólo cuando hace falta, para que la frase no cambie de letra.
+            const font = document.createElement("link");
+            font.rel = "preload";
+            font.as = "font";
+            font.type = "font/woff2";
+            font.href = "/fonts/inter-latin.woff2";
+            font.crossOrigin = "anonymous";
+            document.head.append(font);
+        }
+
+        // Red de seguridad: si el módulo de la bienvenida no llega a arrancar,
+        // «Continuar» entra igual, sin animación.
+        document.addEventListener("click", (event) => {
+            const target = event.target;
+            if (!(target instanceof Element) || !target.closest("[data-gate-enter]")) return;
+            if (document.querySelector("[data-gate-running]")) return;
+            try {
+                sessionStorage.setItem("gate-entered", "1");
+            } catch {}
+            root.removeAttribute("data-gate");
+            paint(document);
+        });
 
         // El ClientRouter copia los atributos del `<html>` de la página nueva,
         // que viene sin tema: se le pasa el de ahora antes del cambio.

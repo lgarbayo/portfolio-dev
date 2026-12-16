@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from "./reduced-motion";
+import { gateOpened } from "./gate";
 
 /**
  * El retrato del hero: la foto recortada, a color, animada con un shader.
@@ -184,7 +185,12 @@ export async function initHeroPortrait(): Promise<void> {
     let nextGlitch = performance.now() + 3000 + Math.random() * 3000;
     let visible = true;
     let frame = 0;
-    const start = performance.now();
+    let start = performance.now();
+    // La entrada en mosaico, al entrar desde la pantalla de bienvenida: detrás
+    // de ella ya se habría resuelto sin que nadie la viera.
+    void gateOpened().then(() => {
+        start = performance.now();
+    });
 
     const onPointer = (event: PointerEvent) => {
         if (event.pointerType !== "mouse") return;

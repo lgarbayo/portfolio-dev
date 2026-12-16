@@ -25,9 +25,16 @@ export function isTypingTarget(target: EventTarget | null): boolean {
     );
 }
 
-/** ¿Hay algo que esté reclamando el teclado para sí? */
+/**
+ * ¿Hay algo que esté reclamando el teclado para sí? La pantalla de bienvenida
+ * también: mientras está delante, ni saltos de sección ni la G del juego.
+ */
 export function keyboardIsClaimed(target: EventTarget | null): boolean {
-    return isTypingTarget(target) || document.body.hasAttribute("data-scene-keyboard");
+    return (
+        isTypingTarget(target) ||
+        document.body.hasAttribute("data-scene-keyboard") ||
+        document.documentElement.hasAttribute("data-gate")
+    );
 }
 
 export function initShortcuts(): void {

@@ -1,3 +1,5 @@
+import { gateOpened } from "./gate";
+
 /**
  * La ventana de Terminal del hero: escribe cada orden letra a letra y saca su
  * salida de golpe, como una terminal de verdad.
@@ -28,6 +30,10 @@ export async function initHeroTerminal(): Promise<void> {
     const cursor = terminal.querySelector<HTMLElement>("[data-cursor]");
     const steps = [...terminal.querySelectorAll<HTMLElement>("[data-step]")];
     const mine = timers;
+
+    // Detrás de la pantalla de bienvenida no lo vería nadie: empieza al entrar.
+    await gateOpened();
+    if (timers !== mine) return;
 
     for (const step of steps) {
         if (timers !== mine) return;

@@ -437,7 +437,8 @@ img[data-loaded] {
 /* --- Bloqueo de scroll ---
    Lo usa el overlay del juego; vive aquí porque es estado global del documento,
    no de un componente. */
-body[data-scroll-locked] {
+body[data-scroll-locked],
+html[data-gate] body {
     overflow: hidden;
 }
 

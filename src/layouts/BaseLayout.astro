@@ -8,6 +8,7 @@ import PageTransition from "@/components/PageTransition.astro";
 import Analytics from "@/components/Analytics.astro";
 import ConsentBanner from "@/components/ConsentBanner.astro";
 import CursorGlow from "@/components/CursorGlow.astro";
+import Gate from "@/components/Gate.astro";
 import { ClientRouter } from "astro:transitions";
 import { useTranslations, type Locale } from "@/i18n/index";
 import "@/styles/global.css";
@@ -24,6 +25,12 @@ interface Props {
     showBlog?: boolean;
     onHome?: boolean;
     counterpartPaths?: Partial<Record<Locale, string>>;
+    /**
+     * Si la primera visita de la sesión pasa por la pantalla de bienvenida.
+     * La página de enlaces no: se abre de pie, con el móvil recién escaneado,
+     * y ahí un paso de más es justo lo que sobra.
+     */
+    gate?: boolean;
 }
 
 const {
@@ -37,6 +44,7 @@ const {
     showBlog = false,
     onHome = false,
     counterpartPaths,
+    gate = true,
 } = Astro.props;
 
 const t = useTranslations(locale);
@@ -50,7 +58,7 @@ const pageLabel = onHome
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-gate-page={gate ? "" : undefined}>
     <head>
         <BaseHead
             locale={locale}
@@ -66,6 +74,7 @@ const pageLabel = onHome
         <ClientRouter />
     </head>
     <body>
+        {gate && <Gate locale={locale} />}
         <a class="skip-link" href="#main">{t("nav.skipToContent")}</a>
 
         <Header
@@ -103,6 +112,7 @@ const pageLabel = onHome
             import { initSectionFx, destroySectionFx } from "@/lib/section-fx";
             import { initSectionSeams, destroySectionSeams } from "@/lib/section-seams";
             import { initSkeletons, destroySkeletons } from "@/lib/skeleton";
+            import { initGate } from "@/lib/gate";
             import { initTheme } from "@/lib/theme";
 
             /*
@@ -121,7 +131,8 @@ const pageLabel = onHome
                 // Lo primero: cuanto antes se marquen las imágenes que faltan,
                 // menos tiempo se ve un hueco vacío antes de la placa.
                 initSkeletons();
-                // El tema, antes que nada que se pueda ver.
+                // La bienvenida y el tema, antes que nada que se pueda ver.
+                initGate();
                 initTheme();
                 void initReveal();
                 initGameMode();

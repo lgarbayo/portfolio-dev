@@ -1,0 +1,39 @@
+---
+/*
+ * Iconos de los componentes de cristal (`styles/ec.css`): los trazos de Lucide
+ * (ISC, lucide.dev) a 24 × 24, en línea y sin JavaScript. `<ec-icon>` es un
+ * elemento sin definir a propósito: no hace falta registrarlo para darle
+ * estilo, y así el icono está pintado desde el primer fotograma.
+ */
+interface Props {
+    name: "arrow-right" | "sun" | "moon";
+    class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<ec-icon class={className} data-name={name} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        {name === "arrow-right" && (
+            <>
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+            </>
+        )}
+        {name === "sun" && (
+            <>
+                <circle class="ec-icon__body" cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+            </>
+        )}
+        {name === "moon" && <path class="ec-icon__body" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />}
+    </svg>
+</ec-icon>

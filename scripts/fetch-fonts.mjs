@@ -14,7 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const API =
-    "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap";
+    "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap";
 // Sin un agente moderno, Google devuelve `ttf` en vez de `woff2`.
 const UA =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
@@ -42,7 +42,7 @@ for (const [, subset, block] of blocks) {
 
     const name = `${slug(family)}-${subset}.woff2`;
     files.set(url, name);
-    // Las dos familias son fuentes variables: un mismo fichero sirve todos los
+    // Las tres familias son fuentes variables: un mismo fichero sirve todos los
     // pesos, así que se declara el rango entero una vez en vez de repetir la
     // misma descarga por cada peso.
     if (!faces.some((f) => f.family === family && f.subset === subset)) {
@@ -57,7 +57,9 @@ for (const [url, name] of files) {
     console.log(`  ${name}  ${(bytes.length / 1024).toFixed(1)} KB`);
 }
 
-const WEIGHTS = { "Space Grotesk": "400 700", "JetBrains Mono": "400 500" };
+// Inter es la de los componentes de cristal (la bienvenida, el interruptor de
+// tema): sans de sistema, nada que ver con la pixelada del resto de la web.
+const WEIGHTS = { "Space Grotesk": "400 700", "JetBrains Mono": "400 500", Inter: "400 600" };
 const rules = faces
     .map(
         ({ family, name, range }) => `@font-face {

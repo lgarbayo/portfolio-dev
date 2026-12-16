@@ -1,0 +1,1059 @@
+/*
+ * Componentes de cristal: botones, panel de diálogo e interruptor de tema.
+ *
+ * Copian los componentes de referencia que se eligieron para la bienvenida
+ * —`ec-btn`, `ec-primary`, `ec-dialog`, `ec-stack`, `ec-row`, `ec-muted`,
+ * `<ec-icon>` y `<ec-theme-switch>`—, con sus mismos nombres para que el
+ * marcado sea el de la referencia. Nada que ver con el estilo pixelado del
+ * resto de la web: cristal ahumado con reflejos de bronce, letra Inter y todo
+ * en píldora.
+ *
+ * Cada tema tiene su cristal. En oscuro, humo con un fondo cálido y el botón
+ * principal en crema; en claro, nácar y el botón principal en café, que el
+ * crema sobre blanco no se ve.
+ *
+ * Los bordes degradados son un `::before` con máscara (el truco de
+ * `mask-composite: exclude`): `border-image` no respeta el radio de la píldora.
+ */
+
+:root {
+    --ec-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --ec-bg: #000000;
+    --ec-ink: #f3efe9;
+    --ec-ink-muted: #a39e97;
+    --ec-focus: rgba(243, 239, 233, 0.85);
+
+    /* Cristal del panel de diálogo. */
+    --ec-glass: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.1) 0%,
+        rgba(255, 255, 255, 0.04) 45%,
+        rgba(255, 255, 255, 0.03) 62%,
+        rgba(201, 170, 130, 0.14) 100%
+    );
+    --ec-glass-base: rgba(24, 23, 23, 0.62);
+    --ec-rim: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.09) 38%,
+        rgba(255, 255, 255, 0.06) 62%,
+        rgba(214, 188, 152, 0.55) 100%
+    );
+    --ec-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 22px rgba(0, 0, 0, 0.42);
+    /* El humo de dentro del cristal: dos nubes de bronce y un brillo arriba. */
+    --ec-smoke:
+        radial-gradient(ellipse 55% 95% at 0% 55%, rgba(150, 132, 112, 0.55), transparent 70%),
+        radial-gradient(ellipse 45% 75% at 92% 108%, rgba(160, 140, 115, 0.5), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 40% 0%, rgba(255, 255, 255, 0.07), transparent 70%);
+
+    /* Botón de cristal: «Open dialog». Los valores salen de medir la referencia
+       sobre su tarjeta (#1d1c1d): un degradado inclinado, claro arriba,
+       apagado en el centro y con bronce abajo. */
+    --ec-glass-ink: #d3d1cf;
+    --ec-btn-glass: linear-gradient(
+        168deg,
+        rgba(255, 250, 244, 0.14) 0%,
+        rgba(255, 250, 244, 0.12) 10%,
+        rgba(255, 250, 244, 0.095) 20%,
+        rgba(255, 250, 244, 0.065) 30%,
+        rgba(255, 250, 244, 0.04) 40%,
+        rgba(255, 250, 244, 0.03) 52%,
+        rgba(220, 190, 160, 0.025) 60%,
+        rgba(220, 190, 160, 0.045) 70%,
+        rgba(220, 190, 160, 0.08) 80%,
+        rgba(220, 190, 160, 0.14) 90%,
+        rgba(220, 190, 160, 0.2) 100%
+    );
+    --ec-btn-glass-base: rgba(31, 28, 27, 0.7);
+    --ec-btn-rim: linear-gradient(180deg, rgba(205, 198, 190, 0.45), rgba(205, 198, 190, 0.5) 50%, rgba(205, 180, 150, 0.5));
+    --ec-btn-shadow:
+        inset 0 2px 2px -1px rgba(255, 255, 255, 0.12),
+        inset 0 -6px 6px -3px rgba(214, 180, 140, 0.22),
+        0 0 0 1px rgba(0, 0, 0, 0.1),
+        0 2px 5px rgba(0, 0, 0, 0.3);
+
+    /* Principal: «Continue». El mismo degradado inclinado, en crema: claro
+       arriba, un poco tostado pasada la mitad y otra vez claro abajo. Sin
+       borde: el canto lo hacen las sombras de dentro. */
+    --ec-primary-ink: #241f19;
+    --ec-primary-bg: linear-gradient(
+        168deg,
+        #fefbf6 0%,
+        #fbf7f0 10%,
+        #f7f1e9 20%,
+        #f2eae0 30%,
+        #ebe2d6 40%,
+        #e4d9cc 50%,
+        #e0d4c6 57%,
+        #e3d8cb 65%,
+        #ebe1d4 75%,
+        #f2e9dd 85%,
+        #f2eade 92%,
+        #efe5d8 100%
+    );
+    --ec-primary-rim: none;
+    --ec-primary-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.7),
+        inset 0 -3px 3px -1px rgba(150, 118, 84, 0.3),
+        inset -2px 0 2px -1px rgba(255, 255, 255, 0.5),
+        0 2px 4px rgba(0, 0, 0, 0.22),
+        0 5px 10px rgba(0, 0, 0, 0.12);
+
+    /* Interruptor, apagado (tema oscuro: la luna). El humo de la pista es una
+       «S» de bronce: un arco claro que baja por la izquierda y sigue por el
+       borde de abajo, una zona clara arriba y entre los dos una banda oscura
+       en diagonal que se mete bajo el bloque. */
+    --ec-track-dark: #1d1b1c;
+    --ec-track-dark-smoke:
+        radial-gradient(
+            ellipse 40% 45% at 55% 0%,
+            rgb(70, 64, 60) 0%,
+            rgba(66, 60, 56, 0.85) 45%,
+            rgba(60, 55, 51, 0.4) 75%,
+            transparent 100%
+        ),
+        radial-gradient(ellipse 22% 32% at 45% 52%, rgba(12, 10, 11, 0.9), transparent),
+        linear-gradient(180deg, rgba(17, 15, 16, 0.3) 0%, rgba(17, 15, 16, 0.22) 35%, transparent 50%),
+        linear-gradient(90deg, transparent 50%, rgba(17, 15, 16, 0.45) 70%),
+        radial-gradient(
+            ellipse 46% 86% at 50% 0%,
+            rgb(29, 27, 28) 0%,
+            rgb(29, 27, 28) 87%,
+            rgb(37, 33, 33) 92%,
+            rgb(47, 43, 42) 96%,
+            rgb(58, 53, 50) 100%,
+            rgb(71, 65, 60) 105%,
+            rgb(88, 80, 74) 110%,
+            rgb(104, 95, 88) 116%,
+            rgb(112, 103, 95) 122%,
+            rgb(104, 95, 88) 128%,
+            rgb(88, 80, 74) 134%,
+            rgb(82, 75, 69) 145%
+        );
+    /* El canto recoge la luz por abajo y por la izquierda; arriba y a la
+       derecha apenas se ve. */
+    --ec-track-dark-rim:
+        radial-gradient(ellipse 20% 60% at 31% 100%, rgba(255, 250, 244, 0.9), transparent),
+        radial-gradient(ellipse 12% 60% at 74% 100%, rgba(255, 250, 244, 1), transparent),
+        radial-gradient(ellipse 30% 40% at 45% 100%, rgba(255, 250, 244, 0.5), transparent),
+        radial-gradient(ellipse 9% 50% at 0% 52%, rgba(255, 250, 244, 0.85), transparent),
+        linear-gradient(90deg, rgba(165, 158, 150, 0.45), rgba(165, 158, 150, 0.4) 45%, rgba(165, 158, 150, 0.4) 80%, rgba(150, 130, 110, 0.25));
+    /* Las dos de dentro van vacías para que la transición a la sombra del
+       claro, que tiene dos, se pueda interpolar. */
+    --ec-track-dark-shadow: inset 0 0 0 transparent, inset 0 0 0 transparent, 0 1px 2px rgba(0, 0, 0, 0.25);
+    --ec-track-dark-icon: #bdb9b4;
+    /* El bloque es una lente: deja ver el humo de la pista, con la cuña de
+       luz de abajo a la derecha (de canto nítido), lo de arriba a la
+       izquierda algo más claro y la derecha más apagada. */
+    --ec-knob-dark:
+        radial-gradient(ellipse 36% 12% at 48% 100%, rgba(255, 242, 224, 0.42), transparent),
+        linear-gradient(
+            156deg,
+            transparent 65.5%,
+            rgba(255, 236, 212, 0.24) 66.5%,
+            rgba(255, 238, 216, 0.31) 80%,
+            rgba(255, 242, 224, 0.45) 100%
+        ),
+        radial-gradient(ellipse 18% 40% at 5% 42%, rgba(255, 255, 255, 0.08), transparent),
+        radial-gradient(ellipse 70% 60% at 22% 8%, rgba(255, 255, 255, 0.12), transparent),
+        linear-gradient(172deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.065) 45%, transparent 70%);
+    /* El canto, con sombras de dentro: blanco arriba a la izquierda (cae
+       deprisa hacia la derecha), un poco por la izquierda y bronce abajo a
+       la derecha. */
+    --ec-knob-dark-rim:
+        inset 1.48px 3.17px 0 -2px #ffffff,
+        inset 2px 3px 3px -2px rgba(255, 255, 255, 0.3),
+        inset 1.88px 0.68px 0 -1px rgba(255, 255, 255, 0.35),
+        inset -1px -1px 0 rgba(255, 238, 215, 0.24),
+        inset -2px -3px 2px -1px rgba(255, 240, 220, 0.16),
+        0 1px 3px rgba(0, 0, 0, 0.25);
+    /* Encendido (tema claro: el sol). */
+    --ec-track-light: #f1ede7;
+    --ec-track-light-smoke:
+        radial-gradient(ellipse 55% 95% at 100% 50%, rgba(214, 192, 160, 0.55), transparent 70%),
+        radial-gradient(ellipse 45% 75% at 8% 108%, rgba(214, 192, 160, 0.45), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 70%);
+    --ec-track-light-rim: linear-gradient(170deg, rgba(255, 255, 255, 1), rgba(0, 0, 0, 0.08) 40%, rgba(176, 148, 112, 0.55));
+    --ec-track-light-shadow: inset 0 1px 4px rgba(80, 60, 40, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.8), 0 6px 16px rgba(80, 60, 40, 0.16);
+    --ec-track-light-icon: #6e675f;
+}
+
+:root[data-theme="light"] {
+    --ec-bg: #ffffff;
+    --ec-ink: #191612;
+    --ec-ink-muted: #6e675f;
+    --ec-focus: rgba(25, 22, 18, 0.75);
+
+    --ec-glass: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.9) 0%,
+        rgba(251, 248, 243, 0.72) 50%,
+        rgba(236, 224, 206, 0.6) 100%
+    );
+    --ec-glass-base: rgba(255, 255, 255, 0.55);
+    --ec-rim: linear-gradient(180deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0.05) 45%, rgba(176, 148, 112, 0.5) 100%);
+    --ec-glass-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 0 rgba(176, 148, 112, 0.15),
+        0 1px 2px rgba(60, 45, 30, 0.08),
+        0 12px 30px rgba(60, 45, 30, 0.12);
+    --ec-smoke:
+        radial-gradient(ellipse 55% 95% at 0% 55%, rgba(214, 192, 160, 0.42), transparent 70%),
+        radial-gradient(ellipse 45% 75% at 92% 108%, rgba(214, 192, 160, 0.4), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 40% 0%, rgba(255, 255, 255, 0.9), transparent 70%);
+
+    /* Los botones, con el mismo degradado inclinado que en oscuro. */
+    --ec-glass-ink: #2b2722;
+    --ec-btn-glass: linear-gradient(
+        168deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.84) 30%,
+        rgba(249, 245, 239, 0.74) 55%,
+        rgba(242, 233, 220, 0.76) 80%,
+        rgba(232, 217, 196, 0.82) 100%
+    );
+    --ec-btn-glass-base: rgba(255, 255, 255, 0.5);
+    --ec-btn-rim: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.06) 50%, rgba(176, 148, 112, 0.5));
+    --ec-btn-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -6px 6px -3px rgba(176, 148, 112, 0.22),
+        0 1px 2px rgba(60, 45, 30, 0.1),
+        0 4px 10px rgba(60, 45, 30, 0.1);
+
+    --ec-primary-ink: #f7f1e8;
+    --ec-primary-bg: linear-gradient(
+        168deg,
+        #5a534b 0%,
+        #4a443d 15%,
+        #39342f 35%,
+        #2a2622 50%,
+        #24201c 57%,
+        #2a2622 70%,
+        #34302b 88%,
+        #302b26 100%
+    );
+    --ec-primary-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05) 50%, rgba(214, 188, 152, 0.35));
+    --ec-primary-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.22),
+        inset 0 -3px 3px -1px rgba(0, 0, 0, 0.35),
+        0 2px 4px rgba(60, 40, 20, 0.18),
+        0 5px 10px rgba(60, 40, 20, 0.12);
+}
+
+/* --- Maquetación ------------------------------------------------------- */
+
+.ec-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ec-stack.ec-loose {
+    gap: 14px;
+}
+
+.ec-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.ec-muted {
+    color: var(--ec-ink-muted);
+}
+
+/* --- Iconos ------------------------------------------------------------- */
+
+ec-icon {
+    display: inline-grid;
+    flex: none;
+    inline-size: 1.15em;
+    block-size: 1.15em;
+}
+
+ec-icon svg {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+/* --- Botones ------------------------------------------------------------ */
+
+.ec-btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ec-btn-glass), var(--ec-btn-glass-base);
+    box-shadow: var(--ec-btn-shadow);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    color: var(--ec-glass-ink);
+    font-family: var(--ec-font);
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        scale 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 180ms ease-out;
+}
+
+.ec-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--ec-btn-rim);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+.ec-btn:hover {
+    filter: brightness(1.06);
+}
+
+.ec-btn:active {
+    scale: 0.97;
+}
+
+.ec-btn:focus-visible {
+    outline: 2px solid var(--ec-focus);
+    outline-offset: 3px;
+    border-radius: 999px;
+}
+
+.ec-btn ec-icon {
+    inline-size: 18px;
+    block-size: 18px;
+    transition: translate 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ec-btn:hover ec-icon[data-name="arrow-right"],
+.ec-btn:focus-visible ec-icon[data-name="arrow-right"] {
+    translate: 3px 0;
+}
+
+.ec-btn.ec-primary {
+    gap: 9px;
+    padding: 0 19px 0 18px;
+    background: var(--ec-primary-bg);
+    box-shadow: var(--ec-primary-shadow);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--ec-primary-ink);
+    font-weight: 600;
+}
+
+.ec-btn.ec-primary::before {
+    background: var(--ec-primary-rim);
+}
+
+/* --- Panel de diálogo: cristal líquido ---------------------------------- */
+
+.ec-dialog {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding: 28px 30px;
+    border-radius: 26px;
+    background: var(--ec-glass), var(--ec-glass-base);
+    box-shadow: var(--ec-glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    color: var(--ec-ink);
+    font-family: var(--ec-font);
+}
+
+/* El borde, que se enciende un poco más donde está el puntero. */
+.ec-dialog::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1px;
+    border-radius: inherit;
+    background:
+        radial-gradient(circle 140px at var(--ec-px, 30%) var(--ec-py, 0%), rgba(255, 255, 255, 0.55), transparent 70%),
+        var(--ec-rim);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+/* Lo de «líquido»: el humo de dentro se mueve despacio, sin fin, y el reflejo
+   sigue al puntero. */
+.ec-dialog::after {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    background:
+        radial-gradient(circle 180px at calc(var(--ec-px, 30%) * 0.6 + 20%) calc(var(--ec-py, 0%) * 0.6 + 20%), rgba(255, 255, 255, 0.1), transparent 70%),
+        var(--ec-smoke);
+    filter: blur(14px);
+    animation: ec-liquid 16s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes ec-liquid {
+    0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+        transform: translate(6%, -4%) rotate(8deg) scale(1.08);
+    }
+    100% {
+        transform: translate(-5%, 5%) rotate(-6deg) scale(1.02);
+    }
+}
+
+/* --- Interruptor de tema ------------------------------------------------- */
+
+/*
+ * Medidas sacadas de la referencia (200 × 85, con un bloque de 93 × 75 a 5 px
+ * del canto): todo cuelga de `--ec-ts-h`, el alto, para poder usarlo pequeño
+ * en la cabecera y grande en la bienvenida.
+ * Apagado = tema oscuro: el bloque de cristal a la derecha con la luna.
+ */
+ec-theme-switch {
+    --ec-ts-h: 44px;
+    --ec-ts-w: calc(var(--ec-ts-h) * 2.353);
+    --ec-ts-pad: calc(var(--ec-ts-h) * 0.059);
+    --ec-ts-kw: calc(var(--ec-ts-h) * 1.094);
+    --ec-ts-kh: calc(var(--ec-ts-h) - var(--ec-ts-pad) * 2);
+    --ec-ts-travel: calc(var(--ec-ts-w) - var(--ec-ts-kw) - var(--ec-ts-pad) * 2);
+
+    display: inline-grid;
+    flex: none;
+}
+
+.ec-theme-switch {
+    position: relative;
+    display: block;
+    inline-size: var(--ec-ts-w);
+    block-size: var(--ec-ts-h);
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    cursor: grab;
+    /* El dedo puede llevar el bloque de lado a lado sin que la página se
+       desplace; en vertical, la página se desplaza como siempre. */
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+/* Por pequeño que se dibuje, se puede tocar en 44 px de alto. */
+.ec-theme-switch::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((var(--ec-ts-h) - var(--tap-target, 44px)) / 2));
+    inset-inline: -4px;
+}
+
+.ec-theme-switch:focus-visible {
+    outline: 2px solid var(--ec-focus);
+    outline-offset: 3px;
+    border-radius: 999px;
+}
+
+.ec-theme-switch__track {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    overflow: clip;
+    border-radius: inherit;
+    background: var(--ec-track-dark);
+    box-shadow: var(--ec-track-dark-shadow);
+    transition: box-shadow 260ms ease;
+}
+
+/* El humo de bronce del tema oscuro, en su capa para poder fundirlo. */
+.ec-theme-switch__track::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ec-track-dark-smoke);
+    transition: opacity 260ms ease;
+}
+
+.ec-theme-switch__track::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--ec-track-dark-rim);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+}
+
+/*
+ * La pista de día: una capa encima de la de noche que se funde. Hacia el claro
+ * llega tarde, después de la totalidad del eclipse —el bloque es de cristal y
+ * deja ver la pista: si se aclarase antes, el eclipse se vería sobre blanco—;
+ * hacia el oscuro se va enseguida, por lo mismo.
+ */
+.ec-theme-switch__day {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--ec-track-light-smoke), var(--ec-track-light);
+    box-shadow: inset 0 1px 4px rgba(80, 60, 40, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+    opacity: 0;
+    transition: opacity 260ms ease;
+}
+
+.ec-theme-switch__day::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: var(--ec-track-light-rim);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__day {
+    opacity: 1;
+    transition: opacity 360ms ease 520ms;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__track {
+    box-shadow: var(--ec-track-light-shadow);
+    transition: box-shadow 360ms ease 520ms;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__track::after,
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__track::before {
+    opacity: 0;
+    transition: opacity 360ms ease 520ms;
+}
+
+/* Las dos casillas de la pista: el sol a la izquierda, la luna a la derecha.
+   Se ve la que no tiene el bloque encima, en trazo; la del tema activo va
+   dentro del bloque (el astro de abajo). */
+.ec-theme-switch__slot {
+    position: absolute;
+    inset-block: 0;
+    z-index: 0;
+    display: grid;
+    place-items: center;
+    /* Cada astro, centrado donde se para el bloque. */
+    inline-size: calc(var(--ec-ts-kw) + var(--ec-ts-pad) * 2);
+    color: var(--ec-track-dark-icon);
+    transition:
+        opacity 260ms ease 300ms,
+        color 300ms ease 300ms;
+}
+
+.ec-theme-switch__slot--sun {
+    inset-inline-start: 0;
+}
+
+.ec-theme-switch__slot--moon {
+    inset-inline-end: 0;
+    opacity: 0;
+    transition-delay: 0ms;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__slot {
+    color: var(--ec-track-light-icon);
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__slot--sun {
+    opacity: 0;
+    transition-delay: 0ms;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__slot--moon {
+    opacity: 1;
+    transition-delay: 300ms;
+}
+
+/* La proporción de la referencia, con un mínimo: en la cabecera, a 26 px de
+   alto, el sol se quedaba en un punto. El trazo no escala con el icono: es
+   fino como en la referencia (1,1 px a 85 de alto), pero nunca baja de un
+   píxel, que en pequeño se perdería. */
+.ec-theme-switch__slot ec-icon {
+    inline-size: max(10px, calc(var(--ec-ts-h) * 0.238));
+    block-size: max(10px, calc(var(--ec-ts-h) * 0.238));
+}
+
+.ec-theme-switch__slot ec-icon :is(path, circle) {
+    vector-effect: non-scaling-stroke;
+    stroke-width: max(0.95px, calc(var(--ec-ts-h) * 0.013));
+}
+
+.ec-theme-switch__slot--moon ec-icon {
+    inline-size: max(11px, calc(var(--ec-ts-h) * 0.3));
+    block-size: max(11px, calc(var(--ec-ts-h) * 0.3));
+}
+
+/* El bloque de cristal. Viaja con un muelle y se estira a mitad de camino,
+   como una gota. En claro se le enciende encima una capa de nácar (`::before`)
+   que llega tarde a propósito: el eclipse tiene que verse sobre el cristal
+   oscuro en los dos sentidos. */
+.ec-theme-switch__knob {
+    position: absolute;
+    inset-block-start: var(--ec-ts-pad);
+    inset-inline-start: var(--ec-ts-pad);
+    z-index: 1;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    inline-size: var(--ec-ts-kw);
+    block-size: var(--ec-ts-kh);
+    border-radius: 999px;
+    background: var(--ec-knob-dark);
+    box-shadow: var(--ec-knob-dark-rim);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    /* `--ec-ts-p` lo pone `lib/theme.ts` mientras el puntero lleva el bloque
+       (0 = sol, 1 = luna); sin él, el bloque va donde diga el tema. */
+    translate: calc(var(--ec-ts-travel) * var(--ec-ts-p, 1)) 0;
+    transition:
+        translate 620ms cubic-bezier(0.34, 1.32, 0.5, 1),
+        box-shadow 220ms ease;
+}
+
+/* Los reflejos de la lente: un arco paralelo al canto arriba a la izquierda
+   (el borde, sólo arriba y a la izquierda) y, dentro de la cuña, dos arcos de
+   circunferencias que tienen el centro fuera, abajo a la derecha (el fondo).
+   La máscara deja sólo esas dos esquinas. */
+.ec-theme-switch__knob::after {
+    --ec-arc-1: calc(var(--ec-ts-kh) * 0.613);
+    --ec-arc-2: calc(var(--ec-ts-kh) * 0.747);
+
+    content: "";
+    position: absolute;
+    inset: calc(var(--ec-ts-kh) * 0.06);
+    z-index: -1;
+    border: 1.5px solid transparent;
+    border-block-start-color: rgba(255, 248, 238, 0.42);
+    border-inline-start-color: rgba(255, 248, 238, 0.42);
+    border-radius: inherit;
+    background: radial-gradient(
+        circle at 120% 136%,
+        transparent calc(var(--ec-arc-1) - 2.5px),
+        rgba(255, 244, 228, 0.16) var(--ec-arc-1),
+        transparent calc(var(--ec-arc-1) + 2.5px),
+        transparent calc(var(--ec-arc-2) - 2.5px),
+        rgba(255, 244, 228, 0.22) var(--ec-arc-2),
+        transparent calc(var(--ec-arc-2) + 2.5px)
+    );
+    -webkit-mask:
+        linear-gradient(154deg, #000 0%, rgba(0, 0, 0, 0.85) 10%, transparent 24%),
+        linear-gradient(156deg, transparent 64%, #000 72%);
+    mask:
+        linear-gradient(154deg, #000 0%, rgba(0, 0, 0, 0.85) 10%, transparent 24%),
+        linear-gradient(156deg, transparent 64%, #000 72%);
+    pointer-events: none;
+}
+
+.ec-theme-switch__knob::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+        radial-gradient(ellipse 70% 55% at 30% 16%, rgba(255, 255, 255, 1), transparent 62%),
+        radial-gradient(ellipse 60% 60% at 86% 96%, rgba(214, 184, 144, 0.4), transparent 66%),
+        linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.72) 55%, rgba(236, 224, 206, 0.85));
+    opacity: 0;
+    transition: opacity 200ms ease;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__knob {
+    translate: calc(var(--ec-ts-travel) * var(--ec-ts-p, 0)) 0;
+    /* Tantas sombras de dentro como el canto de noche, para que la
+       transición se interpole. */
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+        inset 0 -3px 6px rgba(176, 148, 112, 0.22),
+        inset 0 0 0 transparent,
+        inset 0 0 0 transparent,
+        0 4px 12px rgba(80, 60, 40, 0.24);
+    transition:
+        translate 620ms cubic-bezier(0.34, 1.32, 0.5, 1),
+        box-shadow 320ms ease 520ms;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__knob::before {
+    opacity: 1;
+    transition: opacity 320ms ease 520ms;
+}
+
+/*
+ * El astro: un disco y una sombra que lo tapa (una máscara SVG con un círculo
+ * negro). Con la sombra fuera es el sol, con sus rayos; con la sombra un poco
+ * desplazada es la luna en cuarto creciente. Al cambiar de tema la sombra
+ * cruza el disco: a mitad de camino lo tapa entero y se enciende la corona.
+ * Ése es el eclipse.
+ */
+.ec-orb {
+    inline-size: max(18px, calc(var(--ec-ts-h) * 0.5));
+    block-size: max(18px, calc(var(--ec-ts-h) * 0.5));
+    overflow: visible;
+    color: #fbf8f5;
+}
+
+.ec-orb__body,
+.ec-orb__rays,
+.ec-orb__corona {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+}
+
+.ec-orb__body {
+    fill: currentColor;
+}
+
+.ec-orb__shadow {
+    translate: 4.4px -4.4px;
+}
+
+.ec-orb__rays {
+    opacity: 0;
+    scale: 0.55;
+}
+
+.ec-orb__corona {
+    fill: none;
+    stroke: #ffe3b0;
+    stroke-width: 1.1;
+    opacity: 0;
+    filter: drop-shadow(0 0 1.2px rgba(255, 222, 160, 0.95)) drop-shadow(0 0 3.5px rgba(255, 190, 110, 0.75));
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-orb {
+    color: #2a2520;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-orb__body {
+    scale: 0.6;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-orb__shadow {
+    translate: -14px 14px;
+}
+
+.ec-theme-switch[aria-checked="true"] .ec-orb__rays {
+    opacity: 1;
+    scale: 1;
+}
+
+/* Las animaciones sólo corren con `data-anim`, que pone `lib/theme.ts` al
+   pulsar: así la carga de la página no se ve como un cambio de tema. */
+ec-theme-switch[data-anim="to-dark"] .ec-orb {
+    animation: ec-orb-ink-to-dark 820ms linear both;
+}
+
+ec-theme-switch[data-anim="to-dark"] .ec-orb__shadow {
+    animation: ec-shadow-to-moon 820ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+ec-theme-switch[data-anim="to-dark"] .ec-orb__body {
+    animation: ec-body-to-moon 820ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+ec-theme-switch[data-anim="to-dark"] .ec-orb__rays {
+    animation: ec-rays-out 820ms ease both;
+}
+
+ec-theme-switch[data-anim="to-light"] .ec-orb {
+    animation: ec-orb-ink-to-light 820ms linear both;
+}
+
+ec-theme-switch[data-anim="to-light"] .ec-orb__shadow {
+    animation: ec-shadow-to-sun 820ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+ec-theme-switch[data-anim="to-light"] .ec-orb__body {
+    animation: ec-body-to-sun 820ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+ec-theme-switch[data-anim="to-light"] .ec-orb__rays {
+    animation: ec-rays-in 820ms ease both;
+}
+
+ec-theme-switch[data-anim] .ec-orb__corona {
+    animation: ec-corona 820ms ease both;
+}
+
+ec-theme-switch[data-anim] .ec-theme-switch__knob {
+    animation: ec-knob-stretch 620ms ease both;
+}
+
+/* Del sol a la luna: la sombra entra por abajo a la izquierda, tapa el disco
+   (totalidad) y se queda arriba a la derecha dejando el creciente. */
+@keyframes ec-shadow-to-moon {
+    0% {
+        translate: -14px 14px;
+    }
+    46%,
+    60% {
+        translate: 0 0;
+    }
+    100% {
+        translate: 4.4px -4.4px;
+    }
+}
+
+@keyframes ec-body-to-moon {
+    0% {
+        scale: 0.6;
+    }
+    46%,
+    60% {
+        scale: 0.82;
+    }
+    100% {
+        scale: 1;
+    }
+}
+
+/* De la luna al sol: la sombra vuelve al centro, lo tapa todo y sale por
+   abajo a la izquierda; el disco se encoge a sol y le salen los rayos. */
+@keyframes ec-shadow-to-sun {
+    0% {
+        translate: 4.4px -4.4px;
+    }
+    40%,
+    56% {
+        translate: 0 0;
+    }
+    100% {
+        translate: -14px 14px;
+    }
+}
+
+@keyframes ec-body-to-sun {
+    0% {
+        scale: 1;
+    }
+    40%,
+    56% {
+        scale: 0.82;
+    }
+    100% {
+        scale: 0.6;
+    }
+}
+
+@keyframes ec-rays-out {
+    0% {
+        opacity: 1;
+        scale: 1;
+    }
+    35%,
+    100% {
+        opacity: 0;
+        scale: 0.55;
+    }
+}
+
+@keyframes ec-rays-in {
+    0%,
+    60% {
+        opacity: 0;
+        scale: 0.55;
+        rotate: -40deg;
+    }
+    100% {
+        opacity: 1;
+        scale: 1;
+        rotate: 0deg;
+    }
+}
+
+/* La corona sólo existe durante la totalidad. */
+@keyframes ec-corona {
+    0%,
+    34% {
+        opacity: 0;
+        scale: 0.8;
+    }
+    50% {
+        opacity: 1;
+        scale: 0.86;
+    }
+    58% {
+        opacity: 1;
+        scale: 0.95;
+    }
+    78%,
+    100% {
+        opacity: 0;
+        scale: 1.15;
+    }
+}
+
+/* El color del astro cambia mientras está tapado. */
+@keyframes ec-orb-ink-to-dark {
+    0%,
+    49% {
+        color: #2a2520;
+    }
+    50%,
+    100% {
+        color: #fbf8f5;
+    }
+}
+
+@keyframes ec-orb-ink-to-light {
+    0%,
+    49% {
+        color: #fbf8f5;
+    }
+    50%,
+    100% {
+        color: #2a2520;
+    }
+}
+
+@keyframes ec-knob-stretch {
+    40% {
+        scale: 1.14 0.9;
+    }
+}
+
+/* --- El bloque acompaña al ratón (`lib/theme.ts`) ------------------------
+
+   - `data-lean`: el puntero pasa por encima y el bloque se inclina hacia él.
+   - `data-scrub`: el bloque va cogido. Sigue al puntero sin transición, el
+     eclipse va parado en el punto que toca (lo mueve el guion) y la pista y
+     el bloque se aclaran según `--ec-ts-day`.
+   - `data-settle`: recién soltado. Sin los retrasos de las transiciones, que
+     esperan a la totalidad: aquí el eclipse ya va por donde lo dejó el
+     puntero. */
+ec-theme-switch[data-lean] .ec-theme-switch__knob {
+    transition:
+        translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 220ms ease;
+}
+
+ec-theme-switch[data-scrub] .ec-theme-switch {
+    cursor: grabbing;
+}
+
+ec-theme-switch[data-scrub] .ec-theme-switch__knob {
+    animation: none;
+    scale: 1.06 0.96;
+    transition: scale 160ms ease;
+}
+
+ec-theme-switch[data-scrub] .ec-theme-switch__day,
+ec-theme-switch[data-scrub] .ec-theme-switch__knob::before {
+    opacity: var(--ec-ts-day);
+    transition: none;
+}
+
+ec-theme-switch[data-scrub] .ec-theme-switch__track::before,
+ec-theme-switch[data-scrub] .ec-theme-switch__track::after {
+    opacity: calc(1 - var(--ec-ts-day));
+    transition: none;
+}
+
+/* Las casillas: se ve la que el bloque va dejando libre. */
+ec-theme-switch[data-scrub] .ec-theme-switch__slot--sun {
+    opacity: var(--ec-ts-p);
+    transition: none;
+}
+
+ec-theme-switch[data-scrub] .ec-theme-switch__slot--moon {
+    opacity: calc(1 - var(--ec-ts-p));
+    transition: none;
+}
+
+ec-theme-switch[data-settle] *,
+ec-theme-switch[data-settle] *::before,
+ec-theme-switch[data-settle] *::after {
+    transition-delay: 0ms !important;
+}
+
+/* Sin transición hasta que el guion confirma el estado: si no, al cargar en
+   claro el bloque cruzaría la pista entera. */
+ec-theme-switch:not([data-ready]) *,
+ec-theme-switch:not([data-ready]) *::before,
+ec-theme-switch:not([data-ready]) *::after {
+    transition: none !important;
+}
+
+/* --- Cambio de tema: un círculo que se abre desde el interruptor ---------
+   (`lib/theme.ts` lo anima con la API de View Transitions, justo en la
+   totalidad del eclipse). El interruptor pulsado va en su propio grupo y en
+   vivo, por encima, para que el eclipse se siga viendo mientras tanto. */
+html[data-theme-transition]::view-transition-old(root),
+html[data-theme-transition]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html[data-theme-transition]::view-transition-group(ec-theme-switch) {
+    animation: none;
+}
+
+html[data-theme-transition]::view-transition-old(ec-theme-switch) {
+    display: none;
+}
+
+html[data-theme-transition]::view-transition-new(ec-theme-switch) {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ec-dialog::after,
+    ec-theme-switch[data-anim] * {
+        animation: none !important;
+    }
+
+    .ec-theme-switch__knob,
+    .ec-theme-switch__knob::before,
+    .ec-theme-switch__slot {
+        transition: none;
+    }
+
+    /* La regla global deja las duraciones en nada, pero no los retrasos: sin
+       esto la pista esperaba 520 ms a una totalidad que no hay. */
+    ec-theme-switch *,
+    ec-theme-switch *::before,
+    ec-theme-switch *::after {
+        transition-delay: 0ms !important;
+    }
+}

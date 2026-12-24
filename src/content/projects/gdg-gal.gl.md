@@ -17,7 +17,7 @@ description: >-
 context: "Galicia Developers Group"
 category: web
 year: 2026
-featured: false
+featured: true
 tags:
   - Angular 20
   - TypeScript

@@ -87,6 +87,7 @@ export async function getLocalizedEntry<C extends CollectionKey>(
 const PROJECT_ORDER = [
     "agentic-smart-health",
     "mecena",
+    "gdg-gal",
     "payperphase",
     "product-walkthrough-video",
     "taiafox",

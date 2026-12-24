@@ -70,5 +70,9 @@
   "product-walkthrough-video": {
     "source": "https://github.com/lgarbayo/product-walkthrough-video/blob/HEAD/assets/style/04-chapter.jpg",
     "kind": "application-screenshot"
+  },
+  "gdg-gal": {
+    "source": "https://gdg.gal/",
+    "kind": "application-screenshot"
   }
 }

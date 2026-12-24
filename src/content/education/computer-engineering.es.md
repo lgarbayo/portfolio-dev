@@ -5,7 +5,7 @@ title: "Grado en Ingeniería Informática"
 institution: "Universidade de Vigo"
 url: https://www.uvigo.gal/
 startDate: 2023-09-01
-endDate: 2027-05-31
+endDate: 2027-02-28
 type: degree
 order: -1
 images:

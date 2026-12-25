@@ -10,13 +10,15 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 
 /*
- * Lo que estoy haciendo ahora: el puesto en curso más reciente y la titulación
- * que sigue abierta. Salen del contenido, no del marcado, para que el hero no
- * se quede contando un trabajo que ya terminó.
+ * Lo que estoy haciendo ahora: el primer puesto en curso de la cronología y la
+ * titulación que sigue abierta. Salen del contenido, no del marcado, para que
+ * el hero no se quede contando un trabajo que ya terminó. Lo que se baja con
+ * `order` positivo (el voluntariado) no cuenta; lo que se sube con negativo,
+ * sí, y va primero.
  */
 const now = new Date();
 const currentJob = (await getLocalizedEntries("experience", locale))
-    .filter((entry) => entry.data.startDate && !entry.data.endDate && entry.data.order === 0)
+    .filter((entry) => entry.data.startDate && !entry.data.endDate && entry.data.order <= 0)
     .sort(byCurrentThenRecent)[0];
 const currentDegree = (await getLocalizedEntries("education", locale)).find(
     (entry) => entry.data.type === "degree" && (!entry.data.endDate || entry.data.endDate > now),

@@ -129,7 +129,9 @@ const experience = defineCollection({
         /**
          * Escotilla para sacar una entrada de la cronología. Por defecto 0, y
          * cuanto más alto, más abajo: es lo que permite dejar el voluntariado al
-         * final sin tener que falsear fechas para conseguirlo.
+         * final sin tener que falsear fechas para conseguirlo. Por debajo de 0,
+         * arriba: los trabajos que tienen que ir primero aunque haya algo en
+         * curso que empezó después (las comunidades de GDG).
          */
         order: z.number().int().default(0),
         responsibilities: z.array(z.string()).min(1),

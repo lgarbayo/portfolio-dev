@@ -4,6 +4,9 @@ slug: academia-jorge-juan
 role: "Profesor de STEM"
 organization: "Academia Jorge Juan"
 startDate: "2026-09-01"
+# Delante de las comunidades de GDG aunque alguna empezara después: ver
+# `order` en content.config.ts.
+order: -1
 employmentType: "Xornada parcial"
 location: "Ourense, Galicia, España · Presencial"
 images:

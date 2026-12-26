@@ -20,18 +20,18 @@ import { prefersReducedMotion } from "./reduced-motion";
 
 /**
  * Los destellos, con los colores de la cortina: su primera luz
- * (`--wipe-spark`) y el morado de `--color-live`, cada uno con su opacidad. Se
+ * (`--wipe-spark`) y el morado de `--color-accent`, cada uno con su opacidad. Se
  * leen al empezar cada cambio, así que siguen al tema; si los tokens no se
  * pueden leer, los del tema oscuro.
  */
 const SPARK_ALPHA = [0.8, 0.85];
-const FALLBACK_SPARK = ["#ebebeb", "#bf5af2"];
+const FALLBACK_SPARK = ["#ffffff", "#8757ef"];
 
 function sparks(): string[] {
     const styles = getComputedStyle(document.documentElement);
     const light = styles.getPropertyValue("--wipe-spark").split(",")[0]?.trim();
-    const live = styles.getPropertyValue("--color-live").trim();
-    return [light || FALLBACK_SPARK[0]!, live || FALLBACK_SPARK[1]!];
+    const accent = styles.getPropertyValue("--color-accent").trim();
+    return [light || FALLBACK_SPARK[0]!, accent || FALLBACK_SPARK[1]!];
 }
 
 interface Options {

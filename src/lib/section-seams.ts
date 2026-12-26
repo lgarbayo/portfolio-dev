@@ -26,11 +26,11 @@ const BLOCK = 24;
 const BAND = 0.22;
 /**
  * Los destellos: la primera luz de la cortina entre páginas (`--wipe-spark`) y
- * el morado de `--color-live`, cada uno con su opacidad. Si los tokens no se
+ * el morado de `--color-accent`, cada uno con su opacidad. Si los tokens no se
  * pueden leer, los del tema oscuro.
  */
 const SPARK_ALPHA = [0.55, 0.75];
-const FALLBACK = { fill: "#000", spark: ["#ebebeb", "#bf5af2"] };
+const FALLBACK = { fill: "#000", spark: ["#ffffff", "#8757ef"] };
 /** Tras el último evento de scroll, cuánto aguanta entera y cuánto tarda en irse. */
 const HOLD_MS = 140;
 const FADE_MS = 420;
@@ -54,10 +54,10 @@ function hash(col: number, row: number): number {
 function palette(): { fill: string; spark: string[] } {
     const styles = getComputedStyle(document.documentElement);
     const light = styles.getPropertyValue("--wipe-spark").split(",")[0]?.trim();
-    const live = styles.getPropertyValue("--color-live").trim();
+    const accent = styles.getPropertyValue("--color-accent").trim();
     return {
         fill: styles.getPropertyValue("--color-bg").trim() || FALLBACK.fill,
-        spark: [light || FALLBACK.spark[0]!, live || FALLBACK.spark[1]!],
+        spark: [light || FALLBACK.spark[0]!, accent || FALLBACK.spark[1]!],
     };
 }
 

@@ -119,11 +119,11 @@
     .cursor-mark__ring {
         width: 26px;
         height: 26px;
-        border: 1px solid rgba(255, 255, 255, 0.75);
+        border: 1px solid var(--white);
         transition: width 150ms ease-out, height 150ms ease-out;
     }
 
-    .cursor-mark__dot { width: 4px; height: 4px; background: white; }
+    .cursor-mark__dot { width: 4px; height: 4px; background: var(--white); }
     .cursor-mark[data-interactive] .cursor-mark__ring { width: 38px; height: 38px; }
     .cursor-mark[data-pressed] .cursor-mark__ring { width: 20px; height: 20px; }
 
@@ -131,14 +131,10 @@
         .cursor-mark__ring { transition: none; }
     }
 
-    /* El resplandor es el acento más fuerte —blanco en oscuro— sumado con
-       `screen`. Sobre el papel del tema claro esa luz no tiene qué aclarar y
-       desaparece: ahí el acento es negro, el resplandor es sombra y se
-       multiplica, como la franja de barrido (`--fx-roll-blend`), y a la mitad,
-       porque una mancha oscura pesa más que una clara. */
+    /* El resplandor es morado en los dos temas: sobre negro es luz y se suma con
+       `screen`; sobre blanco es tinta y se multiplica, como la franja de barrido
+       (`--fx-roll-blend`). */
     .cursor-glow {
-        --glow-blend: screen;
-        --glow-strength: 1;
         position: fixed;
         inset: 0 auto auto 0;
         inline-size: 200px;
@@ -146,12 +142,12 @@
         border-radius: 50%;
         background: radial-gradient(
             circle,
-            color-mix(in srgb, var(--color-accent-strong) calc(22% * var(--glow-strength)), transparent) 0%,
-            color-mix(in srgb, var(--color-accent-strong) calc(9% * var(--glow-strength)), transparent) 28%,
-            color-mix(in srgb, var(--color-accent-strong) calc(3% * var(--glow-strength)), transparent) 50%,
+            color-mix(in srgb, var(--color-accent) 40%, transparent) 0%,
+            color-mix(in srgb, var(--color-accent) 16%, transparent) 28%,
+            color-mix(in srgb, var(--color-accent) 5%, transparent) 50%,
             transparent 72%
         );
-        mix-blend-mode: var(--glow-blend);
+        mix-blend-mode: var(--fx-roll-blend);
         z-index: var(--z-overlay);
         pointer-events: none;
         opacity: 0;
@@ -159,12 +155,6 @@
     }
 
     .cursor-glow[data-visible] { opacity: 0.65; }
-
-    :global(:root[data-theme="light"]) .cursor-glow {
-        --glow-blend: multiply;
-        --glow-strength: 0.5;
-    }
-
 
     @media (hover: none) and (any-pointer: coarse) {
         .cursor-glow, .cursor-mark { display: none; }

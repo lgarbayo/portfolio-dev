@@ -9,6 +9,11 @@
  * morado dentro, el filo va de la tinta al morado y el botón principal es tinta
  * maciza.
  *
+ * Casi todo sale de los tokens y cambia solo con el tema. La excepción es el
+ * interruptor, que lleva los dos temas a la vez —la pista de noche y la de día
+ * se funden mientras cruza el eclipse—: ahí el blanco y el negro van por su
+ * nombre.
+ *
  * Los bordes degradados son un `::before` con máscara (el truco de
  * `mask-composite: exclude`): `border-image` no respeta el radio de la píldora.
  */
@@ -41,82 +46,48 @@
     --ec-primary-shadow: inset 0 -4px 5px -2px var(--ec-v-80), 0 4px 14px var(--ec-v-35);
 
     /* Interruptor, apagado (tema oscuro: la luna). El humo de la pista es una
-       «S» de bronce: un arco claro que baja por la izquierda y sigue por el
-       borde de abajo, una zona clara arriba y entre los dos una banda oscura
-       en diagonal que se mete bajo el bloque. */
-    --ec-track-dark: #1d1b1c;
+       «S»: un arco morado que baja por la izquierda y sigue por el borde de
+       abajo, una zona encendida arriba y entre los dos una banda negra en
+       diagonal que se mete bajo el bloque. */
     --ec-track-dark-smoke:
-        radial-gradient(
-            ellipse 40% 45% at 55% 0%,
-            rgb(70, 64, 60) 0%,
-            rgba(66, 60, 56, 0.85) 45%,
-            rgba(60, 55, 51, 0.4) 75%,
-            transparent 100%
-        ),
-        radial-gradient(ellipse 22% 32% at 45% 52%, rgba(12, 10, 11, 0.9), transparent),
-        linear-gradient(180deg, rgba(17, 15, 16, 0.3) 0%, rgba(17, 15, 16, 0.22) 35%, transparent 50%),
-        linear-gradient(90deg, transparent 50%, rgba(17, 15, 16, 0.45) 70%),
+        radial-gradient(ellipse 40% 45% at 55% 0%, var(--ec-v-55) 0%, var(--ec-v-35) 45%, var(--ec-v-20) 75%, transparent 100%),
+        radial-gradient(ellipse 22% 32% at 45% 52%, var(--black), transparent),
         radial-gradient(
             ellipse 46% 86% at 50% 0%,
-            rgb(29, 27, 28) 0%,
-            rgb(29, 27, 28) 87%,
-            rgb(37, 33, 33) 92%,
-            rgb(47, 43, 42) 96%,
-            rgb(58, 53, 50) 100%,
-            rgb(71, 65, 60) 105%,
-            rgb(88, 80, 74) 110%,
-            rgb(104, 95, 88) 116%,
-            rgb(112, 103, 95) 122%,
-            rgb(104, 95, 88) 128%,
-            rgb(88, 80, 74) 134%,
-            rgb(82, 75, 69) 145%
+            transparent 87%,
+            var(--ec-v-10) 92%,
+            var(--ec-v-20) 98%,
+            var(--ec-v-35) 105%,
+            var(--ec-v-55) 113%,
+            var(--ec-v-80) 122%,
+            var(--ec-v-55) 134%
         );
     /* El canto recoge la luz por abajo y por la izquierda; arriba y a la
-       derecha apenas se ve. */
+       derecha es morado. */
     --ec-track-dark-rim:
-        radial-gradient(ellipse 20% 60% at 31% 100%, rgba(255, 250, 244, 0.9), transparent),
-        radial-gradient(ellipse 12% 60% at 74% 100%, rgba(255, 250, 244, 1), transparent),
-        radial-gradient(ellipse 30% 40% at 45% 100%, rgba(255, 250, 244, 0.5), transparent),
-        radial-gradient(ellipse 9% 50% at 0% 52%, rgba(255, 250, 244, 0.85), transparent),
-        linear-gradient(90deg, rgba(165, 158, 150, 0.45), rgba(165, 158, 150, 0.4) 45%, rgba(165, 158, 150, 0.4) 80%, rgba(150, 130, 110, 0.25));
-    /* Las dos de dentro van vacías para que la transición a la sombra del
-       claro, que tiene dos, se pueda interpolar. */
-    --ec-track-dark-shadow: inset 0 0 0 transparent, inset 0 0 0 transparent, 0 1px 2px rgba(0, 0, 0, 0.25);
-    --ec-track-dark-icon: #bdb9b4;
-    /* El bloque es una lente: deja ver el humo de la pista, con la cuña de
-       luz de abajo a la derecha (de canto nítido), lo de arriba a la
-       izquierda algo más claro y la derecha más apagada. */
+        radial-gradient(ellipse 20% 60% at 31% 100%, var(--white), transparent),
+        radial-gradient(ellipse 12% 60% at 74% 100%, var(--white), transparent),
+        radial-gradient(ellipse 9% 50% at 0% 52%, var(--white), transparent),
+        linear-gradient(var(--violet), var(--violet));
+    /* El bloque es una lente: deja ver el humo de la pista, con la cuña de luz
+       de abajo a la derecha, de canto nítido, y lo de arriba a la izquierda
+       algo más encendido. */
     --ec-knob-dark:
-        radial-gradient(ellipse 36% 12% at 48% 100%, rgba(255, 242, 224, 0.42), transparent),
-        linear-gradient(
-            156deg,
-            transparent 65.5%,
-            rgba(255, 236, 212, 0.24) 66.5%,
-            rgba(255, 238, 216, 0.31) 80%,
-            rgba(255, 242, 224, 0.45) 100%
-        ),
-        radial-gradient(ellipse 18% 40% at 5% 42%, rgba(255, 255, 255, 0.08), transparent),
-        radial-gradient(ellipse 70% 60% at 22% 8%, rgba(255, 255, 255, 0.12), transparent),
-        linear-gradient(172deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.065) 45%, transparent 70%);
+        linear-gradient(156deg, transparent 65.5%, var(--ec-v-55) 66.5%, var(--ec-v-80) 100%),
+        radial-gradient(ellipse 70% 60% at 22% 8%, var(--ec-v-35), transparent),
+        linear-gradient(172deg, var(--ec-v-20) 0%, var(--ec-v-20) 45%, transparent 70%);
     /* El canto, con sombras de dentro: blanco arriba a la izquierda (cae
-       deprisa hacia la derecha), un poco por la izquierda y bronce abajo a
-       la derecha. */
+       deprisa hacia la derecha) y morado en el resto. */
     --ec-knob-dark-rim:
-        inset 1.48px 3.17px 0 -2px #ffffff,
-        inset 2px 3px 3px -2px rgba(255, 255, 255, 0.3),
-        inset 1.88px 0.68px 0 -1px rgba(255, 255, 255, 0.35),
-        inset -1px -1px 0 rgba(255, 238, 215, 0.24),
-        inset -2px -3px 2px -1px rgba(255, 240, 220, 0.16),
-        0 1px 3px rgba(0, 0, 0, 0.25);
+        inset 1.48px 3.17px 0 -2px var(--white),
+        inset 2px 3px 3px -2px var(--ec-v-80),
+        inset 0 0 0 1px var(--violet),
+        0 1px 3px var(--ec-v-35);
+
     /* Encendido (tema claro: el sol). */
-    --ec-track-light: #f1ede7;
     --ec-track-light-smoke:
-        radial-gradient(ellipse 55% 95% at 100% 50%, rgba(214, 192, 160, 0.55), transparent 70%),
-        radial-gradient(ellipse 45% 75% at 8% 108%, rgba(214, 192, 160, 0.45), transparent 70%),
-        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 70%);
-    --ec-track-light-rim: linear-gradient(170deg, rgba(255, 255, 255, 1), rgba(0, 0, 0, 0.08) 40%, rgba(176, 148, 112, 0.55));
-    --ec-track-light-shadow: inset 0 1px 4px rgba(80, 60, 40, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.8), 0 6px 16px rgba(80, 60, 40, 0.16);
-    --ec-track-light-icon: #6e675f;
+        radial-gradient(ellipse 55% 95% at 100% 50%, var(--ec-v-35), transparent 70%),
+        radial-gradient(ellipse 45% 75% at 8% 108%, var(--ec-v-35), transparent 70%);
 }
 
 /* --- Maquetación ------------------------------------------------------- */
@@ -359,12 +330,10 @@ ec-theme-switch {
     isolation: isolate;
     overflow: clip;
     border-radius: inherit;
-    background: var(--ec-track-dark);
-    box-shadow: var(--ec-track-dark-shadow);
-    transition: box-shadow 260ms ease;
+    background: var(--black);
 }
 
-/* El humo de bronce del tema oscuro, en su capa para poder fundirlo. */
+/* El humo del tema oscuro, en su capa para poder fundirlo. */
 .ec-theme-switch__track::after {
     content: "";
     position: absolute;
@@ -401,8 +370,7 @@ ec-theme-switch {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: var(--ec-track-light-smoke), var(--ec-track-light);
-    box-shadow: inset 0 1px 4px rgba(80, 60, 40, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+    background: var(--ec-track-light-smoke), var(--white);
     opacity: 0;
     transition: opacity 260ms ease;
 }
@@ -413,7 +381,7 @@ ec-theme-switch {
     inset: 0;
     padding: 1.5px;
     border-radius: inherit;
-    background: var(--ec-track-light-rim);
+    background: linear-gradient(170deg, var(--black), var(--violet));
     -webkit-mask:
         linear-gradient(#000 0 0) content-box,
         linear-gradient(#000 0 0);
@@ -424,11 +392,6 @@ ec-theme-switch {
 .ec-theme-switch[aria-checked="true"] .ec-theme-switch__day {
     opacity: 1;
     transition: opacity 360ms ease 520ms;
-}
-
-.ec-theme-switch[aria-checked="true"] .ec-theme-switch__track {
-    box-shadow: var(--ec-track-light-shadow);
-    transition: box-shadow 360ms ease 520ms;
 }
 
 .ec-theme-switch[aria-checked="true"] .ec-theme-switch__track::after,
@@ -448,7 +411,7 @@ ec-theme-switch {
     place-items: center;
     /* Cada astro, centrado donde se para el bloque. */
     inline-size: calc(var(--ec-ts-kw) + var(--ec-ts-pad) * 2);
-    color: var(--ec-track-dark-icon);
+    color: var(--white);
     transition:
         opacity 260ms ease 300ms,
         color 300ms ease 300ms;
@@ -465,7 +428,7 @@ ec-theme-switch {
 }
 
 .ec-theme-switch[aria-checked="true"] .ec-theme-switch__slot {
-    color: var(--ec-track-light-icon);
+    color: var(--black);
 }
 
 .ec-theme-switch[aria-checked="true"] .ec-theme-switch__slot--sun {
@@ -498,7 +461,7 @@ ec-theme-switch {
 }
 
 /* El bloque de cristal. Viaja con un muelle y se estira a mitad de camino,
-   como una gota. En claro se le enciende encima una capa de nácar (`::before`)
+   como una gota. En claro se le enciende encima una capa de papel (`::before`)
    que llega tarde a propósito: el eclipse tiene que verse sobre el cristal
    oscuro en los dos sentidos. */
 .ec-theme-switch__knob {
@@ -537,16 +500,16 @@ ec-theme-switch {
     inset: calc(var(--ec-ts-kh) * 0.06);
     z-index: -1;
     border: 1.5px solid transparent;
-    border-block-start-color: rgba(255, 248, 238, 0.42);
-    border-inline-start-color: rgba(255, 248, 238, 0.42);
+    border-block-start-color: var(--ec-v-80);
+    border-inline-start-color: var(--ec-v-80);
     border-radius: inherit;
     background: radial-gradient(
         circle at 120% 136%,
         transparent calc(var(--ec-arc-1) - 2.5px),
-        rgba(255, 244, 228, 0.16) var(--ec-arc-1),
+        var(--ec-v-55) var(--ec-arc-1),
         transparent calc(var(--ec-arc-1) + 2.5px),
         transparent calc(var(--ec-arc-2) - 2.5px),
-        rgba(255, 244, 228, 0.22) var(--ec-arc-2),
+        var(--ec-v-80) var(--ec-arc-2),
         transparent calc(var(--ec-arc-2) + 2.5px)
     );
     -webkit-mask:
@@ -565,9 +528,8 @@ ec-theme-switch {
     z-index: -1;
     border-radius: inherit;
     background:
-        radial-gradient(ellipse 70% 55% at 30% 16%, rgba(255, 255, 255, 1), transparent 62%),
-        radial-gradient(ellipse 60% 60% at 86% 96%, rgba(214, 184, 144, 0.4), transparent 66%),
-        linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.72) 55%, rgba(236, 224, 206, 0.85));
+        radial-gradient(ellipse 60% 60% at 86% 96%, var(--ec-v-35), transparent 66%),
+        linear-gradient(var(--white), var(--white));
     opacity: 0;
     transition: opacity 200ms ease;
 }
@@ -577,12 +539,10 @@ ec-theme-switch {
     /* Tantas sombras de dentro como el canto de noche, para que la
        transición se interpole. */
     box-shadow:
-        inset 0 1px 0 #ffffff,
-        inset 0 0 0 1px rgba(255, 255, 255, 0.9),
-        inset 0 -3px 6px rgba(176, 148, 112, 0.22),
+        inset 0 0 0 1px var(--violet),
+        inset 0 -3px 6px var(--ec-v-20),
         inset 0 0 0 transparent,
-        inset 0 0 0 transparent,
-        0 4px 12px rgba(80, 60, 40, 0.24);
+        0 4px 12px var(--ec-v-35);
     transition:
         translate 620ms cubic-bezier(0.34, 1.32, 0.5, 1),
         box-shadow 320ms ease 520ms;
@@ -604,7 +564,7 @@ ec-theme-switch {
     inline-size: max(18px, calc(var(--ec-ts-h) * 0.5));
     block-size: max(18px, calc(var(--ec-ts-h) * 0.5));
     overflow: visible;
-    color: #fbf8f5;
+    color: var(--white);
 }
 
 .ec-orb__body,
@@ -629,14 +589,14 @@ ec-theme-switch {
 
 .ec-orb__corona {
     fill: none;
-    stroke: #ffe3b0;
+    stroke: var(--white);
     stroke-width: 1.1;
     opacity: 0;
-    filter: drop-shadow(0 0 1.2px rgba(255, 222, 160, 0.95)) drop-shadow(0 0 3.5px rgba(255, 190, 110, 0.75));
+    filter: drop-shadow(0 0 1.2px var(--violet)) drop-shadow(0 0 3.5px var(--violet));
 }
 
 .ec-theme-switch[aria-checked="true"] .ec-orb {
-    color: #2a2520;
+    color: var(--black);
 }
 
 .ec-theme-switch[aria-checked="true"] .ec-orb__body {
@@ -802,22 +762,22 @@ ec-theme-switch[data-anim] .ec-theme-switch__knob {
 @keyframes ec-orb-ink-to-dark {
     0%,
     49% {
-        color: #2a2520;
+        color: var(--black);
     }
     50%,
     100% {
-        color: #fbf8f5;
+        color: var(--white);
     }
 }
 
 @keyframes ec-orb-ink-to-light {
     0%,
     49% {
-        color: #fbf8f5;
+        color: var(--white);
     }
     50%,
     100% {
-        color: #2a2520;
+        color: var(--black);
     }
 }
 

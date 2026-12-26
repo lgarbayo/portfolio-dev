@@ -34,19 +34,10 @@ export type Theme = "light" | "dark";
 const STORAGE_KEY = "theme";
 
 /**
- * El fondo de cada tema, para la barra del navegador en el móvil. La
- * bienvenida va sobre blanco liso, no sobre el gris claro de la web: mientras
- * está delante, la barra va con ella (mismos valores que el guion inline de
- * `BaseHead.astro`).
+ * El fondo de cada tema, para la barra del navegador en el móvil: blanco y
+ * negro, los de `--color-bg` (y los mismos del guion inline de `BaseHead.astro`).
  */
-const CHROME: Record<Theme, string> = { dark: "#000000", light: "#f2f2f2" };
-const GATE_CHROME: Record<Theme, string> = { dark: "#000000", light: "#ffffff" };
-
-/** Pone la barra del navegador del color de lo que hay detrás. */
-export function paintChrome(theme: Theme = currentTheme()): void {
-    const gated = document.documentElement.hasAttribute("data-gate");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", (gated ? GATE_CHROME : CHROME)[theme]);
-}
+const CHROME: Record<Theme, string> = { dark: "#000000", light: "#ffffff" };
 
 /** Lo que dura el eclipse del interruptor (`ec.css`) y cuándo es la totalidad. */
 const ECLIPSE_MS = 820;
@@ -66,7 +57,7 @@ export function currentTheme(): Theme {
 /** Pone el tema sin animación: atributo, almacenamiento y barra del navegador. */
 export function applyTheme(theme: Theme): void {
     document.documentElement.dataset.theme = theme;
-    paintChrome(theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", CHROME[theme]);
     try {
         localStorage.setItem(STORAGE_KEY, theme);
     } catch {

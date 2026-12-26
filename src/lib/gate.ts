@@ -1,5 +1,4 @@
 import { prefersReducedMotion } from "./reduced-motion";
-import { paintChrome } from "./theme";
 
 /**
  * La pantalla de bienvenida (`Gate.astro`): un cuadro de diálogo en el que se
@@ -286,5 +285,4 @@ async function open(gate: HTMLElement): Promise<void> {
     // `<body>`, y el primer Tab da con el enlace de saltar al contenido.
     gate.remove();
     document.documentElement.removeAttribute("data-gate");
-    paintChrome();
 }

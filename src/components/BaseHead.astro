@@ -108,10 +108,8 @@ const defaultHref =
                 return null;
             }
         };
-        // Los mismos valores que `lib/theme.ts`: la bienvenida va sobre blanco
-        // liso en claro, y la barra del navegador con ella mientras está.
-        const chrome = (theme) =>
-            theme !== "light" ? "#000000" : root.hasAttribute("data-gate") ? "#ffffff" : "#f2f2f2";
+        // Los mismos valores que `lib/theme.ts`.
+        const chrome = (theme) => (theme === "light" ? "#ffffff" : "#000000");
         const paint = (doc) =>
             doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", chrome(root.dataset.theme));
 

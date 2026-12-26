@@ -24,6 +24,7 @@ const expected = [
     { path: "assets/ui/portrait.webp", why: "el retrato recortado del hero; se genera con scripts/portrait/make_portrait.py" },
     { path: "assets/ui/portrait.json", why: "el tamaño del retrato, del mismo script" },
     { path: "fonts/departure-mono.woff2", why: "la fuente pixelada de títulos y etiquetas" },
+    { path: "assets/ui/gate-intro.mp4", why: "la intro que se ve entre la bienvenida y la portada" },
     { path: "assets/places/ourense.webp", why: "la foto de fondo de Ourense en «Sobre mí»" },
     { path: "assets/places/coruna.webp", why: "la foto de fondo de A Coruña en «Sobre mí»" },
     { path: "assets/places/madrid.webp", why: "la foto de fondo de Madrid en «Sobre mí»" },

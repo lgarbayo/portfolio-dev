@@ -70,9 +70,10 @@ def still(land: Image.Image) -> None:
     radius = size * 0.46
     # Transparente fuera del disco, para que la rejilla de la página siga; el
     # disco va relleno del color de fondo, como la esfera de oclusión de la escena.
+    # Blanco y negro sin grises: en el tema claro la web lo invierte.
     image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    draw.ellipse((size / 2 - radius, size / 2 - radius, size / 2 + radius, size / 2 + radius), fill=(5, 5, 5, 255))
+    draw.ellipse((size / 2 - radius, size / 2 - radius, size / 2 + radius, size / 2 + radius), fill=(0, 0, 0, 255))
     pixels = land.load()
     step = 1.2
     lat = -88.0
@@ -85,9 +86,8 @@ def still(land: Image.Image) -> None:
             if pixels[px, py] > 127:
                 x, y, z = project(lat, lon)
                 if z > 0:
-                    v = int(70 + 185 * z)
                     cx, cy = size / 2 + x * radius, size / 2 - y * radius
-                    draw.rectangle((cx - 1.6, cy - 1.6, cx + 1.6, cy + 1.6), fill=(v, v, v, 255))
+                    draw.rectangle((cx - 1.6, cy - 1.6, cx + 1.6, cy + 1.6), fill=(255, 255, 255, 255))
             lon += lon_step
         lat += step
 

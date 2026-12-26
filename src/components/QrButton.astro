@@ -81,7 +81,7 @@ const LINKS = "/links/";
         padding: 0;
         background: none;
         border: 0;
-        color: var(--color-text-muted);
+        color: var(--color-text);
         cursor: pointer;
         transition: color var(--duration-fast) var(--ease-out);
     }
@@ -98,38 +98,24 @@ const LINKS = "/links/";
     }
 
     .qr__dialog {
-        /* La ventana es más opaca que las de `--mac-window`: el QR tiene que
-           destacar entero sobre la página, y sin nada que se transparente
-           detrás. Cada tema tiene la suya, igual que el relleno del botón. */
-        --qr-window: rgba(28, 28, 30, 0.92);
-        --qr-button: rgba(255, 255, 255, 0.12);
         margin: auto;
         padding: 0;
         background: none;
         border: 0;
     }
 
-    :global(:root[data-theme="light"]) .qr__dialog {
-        --qr-window: rgba(246, 246, 246, 0.94);
-        --qr-button: rgba(0, 0, 0, 0.06);
-    }
-
     .qr__dialog::backdrop {
-        background: rgba(0, 0, 0, 0.6);
+        background: rgba(0, 0, 0, 0.78);
         backdrop-filter: blur(4px);
     }
 
-    /* En claro el velo oscurece lo justo para que la ventana se despegue: el
-       negro del oscuro dejaría la página como un agujero alrededor del papel.
-       Va aquí y no en una variable porque `::backdrop` no hereda en todos los
-       navegadores. */
+    /* El mismo velo que las fichas (`Sheet.astro`): papel, no sombra. */
     :global(:root[data-theme="light"]) .qr__dialog::backdrop {
-        background: rgba(22, 22, 22, 0.3);
+        background: rgba(255, 255, 255, 0.78);
     }
 
     .qr__window {
         min-inline-size: 18rem;
-        background: var(--qr-window);
     }
 
     .qr__panel {
@@ -145,7 +131,7 @@ const LINKS = "/links/";
        del código, no decoración. */
     .qr__code {
         display: block;
-        background: #fff;
+        background: var(--white);
         border-radius: var(--radius-sm);
     }
 
@@ -160,7 +146,7 @@ const LINKS = "/links/";
         padding-inline: var(--space-5);
         border: 0;
         border-radius: 6px;
-        background: var(--qr-button);
+        background: var(--color-tint);
         color: var(--color-text);
         font-family: var(--font-system);
         font-size: 0.875rem;
@@ -172,7 +158,7 @@ const LINKS = "/links/";
 
     .qr__close:hover,
     .qr__close:focus-visible {
-        background: var(--mac-blue);
-        color: #fff;
+        background: var(--color-accent);
+        color: var(--white);
     }
 </style>

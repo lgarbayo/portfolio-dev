@@ -48,22 +48,14 @@ const date = new Intl.DateTimeFormat(localeTags[locale], {
 
     .press__row:hover,
     .press__row:focus-visible {
-        background: var(--color-accent-dim);
-        color: var(--color-accent-strong);
+        background: var(--color-tint);
+        color: var(--color-text);
     }
 
     .press__publisher {
         font-family: var(--font-pixel);
         text-transform: uppercase;
         letter-spacing: var(--tracking-wide);
-    }
-
-    .press__headline {
-        color: var(--color-text-muted);
-    }
-
-    .press__row:hover .press__headline {
-        color: var(--color-text);
     }
 
     @media (max-width: 62rem) {

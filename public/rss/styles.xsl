@@ -38,11 +38,9 @@
                        hay que tocar los dos sitios. */
                     :root {
                         color-scheme: light;
-                        --bg: #e6e6e6;
-                        --text: #262626;
-                        --muted: rgba(38, 38, 38, 0.78);
-                        --subtle: rgba(38, 38, 38, 0.58);
-                        --border: rgba(38, 38, 38, 0.12);
+                        --bg: #ffffff;
+                        --text: #000000;
+                        --accent: #8757ef;
                         --sans: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
                         --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
                     }
@@ -69,13 +67,13 @@
                         letter-spacing: -0.02em;
                     }
 
-                    .tagline { margin: 0 0 2rem; color: var(--muted); }
+                    .tagline { margin: 0 0 2rem; color: var(--text); }
 
                     .note {
                         padding: 1.25rem 1.5rem;
-                        border: 1px solid var(--border);
+                        border: 1px solid var(--text);
                         border-radius: 0.5rem;
-                        color: var(--muted);
+                        color: var(--text);
                         font-size: 0.95rem;
                     }
 
@@ -95,7 +93,7 @@
                     li + li {
                         margin-top: 2rem;
                         padding-top: 2rem;
-                        border-top: 1px solid var(--border);
+                        border-top: 1px solid var(--text);
                     }
 
                     time {
@@ -103,21 +101,21 @@
                         font-size: 0.75rem;
                         letter-spacing: 0.08em;
                         text-transform: uppercase;
-                        color: var(--subtle);
+                        color: var(--text);
                     }
 
                     h2 { margin: 0.5rem 0; font-size: 1.35rem; }
 
                     h2 a { color: inherit; text-decoration: none; }
-                    h2 a:hover { text-decoration: underline; }
+                    h2 a:hover { color: var(--accent); text-decoration: underline; }
 
-                    .description { margin: 0; color: var(--muted); }
+                    .description { margin: 0; color: var(--text); }
 
                     .tags {
                         margin-top: 0.75rem;
                         font-family: var(--mono);
                         font-size: 0.75rem;
-                        color: var(--subtle);
+                        color: var(--text);
                     }
 
                     .back {
@@ -125,7 +123,7 @@
                         margin-top: 3rem;
                         font-family: var(--mono);
                         font-size: 0.85rem;
-                        color: var(--text);
+                        color: var(--accent);
                     }
                 </style>
             </head>

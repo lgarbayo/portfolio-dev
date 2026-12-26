@@ -113,26 +113,23 @@ const formatter = new Intl.DateTimeFormat(localeTags[locale], {
         min-inline-size: 0;
         gap: var(--space-5);
         padding: 0.75rem;
-        background: var(--color-glass-surface);
-        border: 1px solid var(--color-glass-border);
-        box-shadow: var(--shadow-glass);
-        backdrop-filter: blur(16px) saturate(120%);
-        -webkit-backdrop-filter: blur(16px) saturate(120%);
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
         border-radius: 2rem;
         overflow: hidden;
         transition: translate 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
     }
 
     .postlist__item:focus-within {
-        border-color: color-mix(in srgb, var(--color-text) 35%, var(--color-glass-border));
-        box-shadow: var(--shadow-glass), inset 0 0 40px rgba(255, 255, 255, 0.15), 0 12px 30px rgba(0, 0, 0, 0.12);
+        border-color: var(--color-accent);
+        box-shadow: var(--shadow-md);
     }
 
     @media (hover: hover) and (pointer: fine) {
         .postlist__item:hover {
             translate: 0 -4px;
-            border-color: color-mix(in srgb, var(--color-text) 35%, var(--color-glass-border));
-            box-shadow: var(--shadow-glass), inset 0 0 40px rgba(255, 255, 255, 0.15), 0 12px 30px rgba(0, 0, 0, 0.12);
+            border-color: var(--color-accent);
+            box-shadow: var(--shadow-md);
         }
     }
 
@@ -157,7 +154,7 @@ const formatter = new Intl.DateTimeFormat(localeTags[locale], {
         aspect-ratio: 476 / 346;
         object-fit: cover;
         border-radius: 1.25rem;
-        background: var(--color-surface);
+        background: var(--skeleton-base);
     }
 
     @media (max-width: 48rem) {
@@ -170,7 +167,7 @@ const formatter = new Intl.DateTimeFormat(localeTags[locale], {
     }
 
     .postlist__empty {
-        color: var(--color-text-muted);
+        color: var(--color-text);
         font-size: var(--text-lg);
     }
 
@@ -192,7 +189,7 @@ const formatter = new Intl.DateTimeFormat(localeTags[locale], {
         font-size: var(--text-xs);
         letter-spacing: var(--tracking-wide);
         text-transform: uppercase;
-        color: var(--color-text-subtle);
+        color: var(--color-text);
     }
 
     .postlist__title {
@@ -212,24 +209,24 @@ const formatter = new Intl.DateTimeFormat(localeTags[locale], {
         margin-block-start: var(--space-2);
         font-family: var(--font-mono);
         font-size: var(--text-xs);
-        color: var(--color-text-subtle);
+        color: var(--color-text);
     }
 
     .postlist__draft {
         margin-inline-start: var(--space-3);
         padding: var(--space-1) var(--space-2);
-        border: 1px dashed var(--color-border-strong);
+        border: 1px dashed var(--color-border);
         border-radius: var(--radius-sm);
         font-family: var(--font-mono);
         font-size: var(--text-xs);
-        color: var(--color-text-subtle);
+        color: var(--color-text);
         vertical-align: middle;
     }
 
     .postlist__description {
         margin-block-start: var(--space-2);
         inline-size: 100%;
-        color: var(--color-text-muted);
+        color: var(--color-text);
     }
 
     .postlist__tags {

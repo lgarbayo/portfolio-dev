@@ -7,7 +7,11 @@ import { THREE, createScene, startRendering, stopRendering } from "./renderer";
  * La tierra sale de `globe-land.png` (ver `scripts/globe/make_globe.py`), una
  * máscara equirectangular de medio grado por píxel. Los puntos se colocan aquí,
  * con el paso en longitud ensanchándose hacia los polos para que no se apiñen.
- * Una esfera negra un pelo más pequeña tapa los puntos de la cara de atrás.
+ * Una esfera del color del fondo, un pelo más pequeña, tapa los puntos de la
+ * cara de atrás.
+ *
+ * Los colores son los de la web: la tierra en tinta y la rejilla, las ciudades y la
+ * ruta en morado. Se leen de los tokens y siguen al interruptor de tema.
  */
 
 export interface City {
@@ -70,24 +74,16 @@ export async function createGlobeScene(
     }
     const dots = new THREE.BufferGeometry();
     dots.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    globe.add(
-        new THREE.Points(
-            dots,
-            new THREE.PointsMaterial({ color: 0xd8d8d8, size: 0.0085, sizeAttenuation: true }),
-        ),
-    );
+    const land = new THREE.PointsMaterial({ size: 0.0085, sizeAttenuation: true });
+    globe.add(new THREE.Points(dots, land));
 
-    // Esfera de oclusión: negra, del color del fondo.
-    globe.add(
-        new THREE.Mesh(
-            new THREE.SphereGeometry(RADIUS * 0.995, 64, 64),
-            new THREE.MeshBasicMaterial({ color: 0x050505 }),
-        ),
-    );
+    // Esfera de oclusión, del color del fondo.
+    const sphere = new THREE.MeshBasicMaterial();
+    globe.add(new THREE.Mesh(new THREE.SphereGeometry(RADIUS * 0.995, 64, 64), sphere));
 
     // Paralelos y meridianos, muy tenues: es lo que hace que se lea como globo
     // y no como un mapa plano curvado.
-    const graticule = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.06 });
+    const graticule = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.3 });
     for (let lat = -60; lat <= 60; lat += 30) {
         const ring: THREE.Vector3[] = [];
         for (let lon = -180; lon <= 180; lon += 4) ring.push(toVector(lat, lon, RADIUS * 1.001));
@@ -102,7 +98,7 @@ export async function createGlobeScene(
     // --- Ciudades y ruta ---
     const anchors = cities.map((city) => toVector(city.lat, city.lon, RADIUS * 1.002));
     const markerGeometry = new THREE.BoxGeometry(0.012, 0.012, 0.012);
-    const markerMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const markerMaterial = new THREE.MeshBasicMaterial();
     for (const anchor of anchors) {
         const marker = new THREE.Mesh(markerGeometry, markerMaterial);
         marker.position.copy(anchor);
@@ -122,7 +118,24 @@ export async function createGlobeScene(
     }
     const route = new THREE.BufferGeometry().setFromPoints(routePoints);
     route.setDrawRange(0, 0);
-    globe.add(new THREE.Line(route, new THREE.LineBasicMaterial({ color: 0xffffff })));
+    const routeMaterial = new THREE.LineBasicMaterial();
+    globe.add(new THREE.Line(route, routeMaterial));
+
+    // --- Colores ---
+    // La escena pinta en cada frame: basta con cambiar los materiales cuando
+    // cambia el atributo del tema. La tierra lleva variable propia porque también
+    // depende del ancho (`Contact.astro`), y por eso se mira al redimensionar.
+    const applyTheme = () => {
+        const styles = getComputedStyle(document.documentElement);
+        const token = (name: string) => styles.getPropertyValue(name).trim();
+        land.color.set(getComputedStyle(container).getPropertyValue("--globe-land").trim());
+        sphere.color.set(token("--color-bg"));
+        for (const material of [graticule, markerMaterial, routeMaterial]) material.color.set(token("--color-accent"));
+    };
+    applyTheme();
+    const themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    window.addEventListener("resize", applyTheme);
 
     // Etiquetas en HTML: nítidas a cualquier tamaño y en la fuente de la web.
     const labels = cities.map((city) => {
@@ -182,8 +195,10 @@ export async function createGlobeScene(
     return {
         destroy() {
             visibility.disconnect();
+            themeObserver.disconnect();
             stopRendering(handle);
             window.removeEventListener("pointermove", onPointerMove);
+            window.removeEventListener("resize", applyTheme);
             labels.forEach((label) => label.remove());
             destroyBase();
         },

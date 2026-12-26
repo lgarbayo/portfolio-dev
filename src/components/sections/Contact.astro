@@ -77,6 +77,7 @@ const last = places[places.length - 1]!;
     }
 
     .contact__globe {
+        --globe-land: var(--color-text);
         position: absolute;
         inset-block: 0;
         inset-inline: 30% 0;
@@ -107,14 +108,9 @@ const last = places[places.length - 1]!;
         opacity: 0;
     }
 
-    /* En claro el globo va en negativo, como el resto de la web: la escena y
-       la imagen fija pintan una esfera casi negra con puntos claros, e
-       invertidas quedan casi blancas con puntos oscuros. Fuera de la esfera
-       son transparentes, así que el papel sigue viéndose alrededor. Es un
-       filtro y no otro color en la escena para que siga al interruptor de tema
-       al instante, sin volver a montar el WebGL. La placa de carga no se
-       invierte: ya tiene su versión clara. */
-    :global(:root[data-theme="light"]) .contact__globe :global(canvas),
+    /* La imagen fija es blanco sobre negro; en claro va en negativo, como el
+       resto de la web. Fuera de la esfera es transparente, así que el papel
+       sigue viéndose alrededor. La escena no lo necesita: lee los tokens. */
     :global(:root[data-theme="light"]) .contact__still:not([data-loading]) {
         filter: invert(1);
     }
@@ -225,7 +221,17 @@ const last = places[places.length - 1]!;
         .contact__globe {
             inset-inline: 0;
             inset-block: 0 40%;
+            /* Aquí el texto va encima del globo entero: la tierra pasa a morado
+               para que la tinta sea sólo lo que se lee. */
+            --globe-land: var(--color-accent);
+        }
+
+        .contact__still {
             opacity: 0.6;
+        }
+
+        .contact__labels :global(.globe-label) {
+            color: var(--color-accent);
         }
 
         .contact__coords {

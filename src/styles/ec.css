@@ -2,15 +2,12 @@
  * Componentes de cristal: botones, panel de diálogo e interruptor de tema.
  *
  * Copian los componentes de referencia que se eligieron para la bienvenida
- * —`ec-btn`, `ec-primary`, `ec-dialog`, `ec-stack`, `ec-row`, `ec-muted`,
- * `<ec-icon>` y `<ec-theme-switch>`—, con sus mismos nombres para que el
- * marcado sea el de la referencia. Nada que ver con el estilo pixelado del
- * resto de la web: cristal ahumado con reflejos de bronce, letra Inter y todo
- * en píldora.
- *
- * Cada tema tiene su cristal. En oscuro, humo con un fondo cálido y el botón
- * principal en crema; en claro, nácar y el botón principal en café, que el
- * crema sobre blanco no se ve.
+ * —`ec-btn`, `ec-primary`, `ec-dialog`, `ec-stack`, `ec-row`, `<ec-icon>` y
+ * `<ec-theme-switch>`—, con sus mismos nombres para que el marcado sea el de la
+ * referencia. La forma es la de allí —cristal, letra Inter y todo en píldora—;
+ * los colores, los tres de la web (`tokens.css`): el cristal es papel con humo
+ * morado dentro, el filo va de la tinta al morado y el botón principal es tinta
+ * maciza.
  *
  * Los bordes degradados son un `::before` con máscara (el truco de
  * `mask-composite: exclude`): `border-image` no respeta el radio de la píldora.
@@ -18,86 +15,30 @@
 
 :root {
     --ec-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
-    --ec-bg: #000000;
-    --ec-ink: #f3efe9;
-    --ec-ink-muted: #a39e97;
-    --ec-focus: rgba(243, 239, 233, 0.85);
+
+    /* El morado en las diluciones que usa el cristal. */
+    --ec-v-10: color-mix(in srgb, var(--violet) 10%, transparent);
+    --ec-v-20: color-mix(in srgb, var(--violet) 20%, transparent);
+    --ec-v-35: color-mix(in srgb, var(--violet) 35%, transparent);
+    --ec-v-55: color-mix(in srgb, var(--violet) 55%, transparent);
+    --ec-v-80: color-mix(in srgb, var(--violet) 80%, transparent);
 
     /* Cristal del panel de diálogo. */
-    --ec-glass: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.1) 0%,
-        rgba(255, 255, 255, 0.04) 45%,
-        rgba(255, 255, 255, 0.03) 62%,
-        rgba(201, 170, 130, 0.14) 100%
-    );
-    --ec-glass-base: rgba(24, 23, 23, 0.62);
-    --ec-rim: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.42) 0%,
-        rgba(255, 255, 255, 0.09) 38%,
-        rgba(255, 255, 255, 0.06) 62%,
-        rgba(214, 188, 152, 0.55) 100%
-    );
-    --ec-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 22px rgba(0, 0, 0, 0.42);
-    /* El humo de dentro del cristal: dos nubes de bronce y un brillo arriba. */
+    --ec-glass: linear-gradient(180deg, var(--ec-v-20) 0%, transparent 50%, var(--ec-v-20) 100%);
+    --ec-rim: linear-gradient(180deg, var(--color-text) 0%, var(--color-accent) 100%);
+    --ec-glass-shadow: 0 10px 34px var(--ec-v-35);
+    /* El humo de dentro del cristal: dos nubes y un brillo arriba. */
     --ec-smoke:
-        radial-gradient(ellipse 55% 95% at 0% 55%, rgba(150, 132, 112, 0.55), transparent 70%),
-        radial-gradient(ellipse 45% 75% at 92% 108%, rgba(160, 140, 115, 0.5), transparent 70%),
-        radial-gradient(ellipse 60% 50% at 40% 0%, rgba(255, 255, 255, 0.07), transparent 70%);
+        radial-gradient(ellipse 55% 95% at 0% 55%, var(--ec-v-55), transparent 70%),
+        radial-gradient(ellipse 45% 75% at 92% 108%, var(--ec-v-55), transparent 70%),
+        radial-gradient(ellipse 60% 50% at 40% 0%, var(--ec-v-20), transparent 70%);
 
-    /* Botón de cristal: «Open dialog». Los valores salen de medir la referencia
-       sobre su tarjeta (#1d1c1d): un degradado inclinado, claro arriba,
-       apagado en el centro y con bronce abajo. */
-    --ec-glass-ink: #d3d1cf;
-    --ec-btn-glass: linear-gradient(
-        168deg,
-        rgba(255, 250, 244, 0.14) 0%,
-        rgba(255, 250, 244, 0.12) 10%,
-        rgba(255, 250, 244, 0.095) 20%,
-        rgba(255, 250, 244, 0.065) 30%,
-        rgba(255, 250, 244, 0.04) 40%,
-        rgba(255, 250, 244, 0.03) 52%,
-        rgba(220, 190, 160, 0.025) 60%,
-        rgba(220, 190, 160, 0.045) 70%,
-        rgba(220, 190, 160, 0.08) 80%,
-        rgba(220, 190, 160, 0.14) 90%,
-        rgba(220, 190, 160, 0.2) 100%
-    );
-    --ec-btn-glass-base: rgba(31, 28, 27, 0.7);
-    --ec-btn-rim: linear-gradient(180deg, rgba(205, 198, 190, 0.45), rgba(205, 198, 190, 0.5) 50%, rgba(205, 180, 150, 0.5));
-    --ec-btn-shadow:
-        inset 0 2px 2px -1px rgba(255, 255, 255, 0.12),
-        inset 0 -6px 6px -3px rgba(214, 180, 140, 0.22),
-        0 0 0 1px rgba(0, 0, 0, 0.1),
-        0 2px 5px rgba(0, 0, 0, 0.3);
+    /* Botón de cristal: un degradado inclinado, vacío en el centro. */
+    --ec-btn-glass: linear-gradient(168deg, var(--ec-v-20) 0%, var(--ec-v-10) 45%, var(--ec-v-35) 100%);
+    --ec-btn-shadow: 0 3px 10px var(--ec-v-20);
 
-    /* Principal: «Continue». El mismo degradado inclinado, en crema: claro
-       arriba, un poco tostado pasada la mitad y otra vez claro abajo. Sin
-       borde: el canto lo hacen las sombras de dentro. */
-    --ec-primary-ink: #241f19;
-    --ec-primary-bg: linear-gradient(
-        168deg,
-        #fefbf6 0%,
-        #fbf7f0 10%,
-        #f7f1e9 20%,
-        #f2eae0 30%,
-        #ebe2d6 40%,
-        #e4d9cc 50%,
-        #e0d4c6 57%,
-        #e3d8cb 65%,
-        #ebe1d4 75%,
-        #f2e9dd 85%,
-        #f2eade 92%,
-        #efe5d8 100%
-    );
-    --ec-primary-rim: none;
-    --ec-primary-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.7),
-        inset 0 -3px 3px -1px rgba(150, 118, 84, 0.3),
-        inset -2px 0 2px -1px rgba(255, 255, 255, 0.5),
-        0 2px 4px rgba(0, 0, 0, 0.22),
-        0 5px 10px rgba(0, 0, 0, 0.12);
+    /* Principal: tinta maciza, con el canto de abajo recogiendo el morado. */
+    --ec-primary-shadow: inset 0 -4px 5px -2px var(--ec-v-80), 0 4px 14px var(--ec-v-35);
 
     /* Interruptor, apagado (tema oscuro: la luna). El humo de la pista es una
        «S» de bronce: un arco claro que baja por la izquierda y sigue por el
@@ -178,68 +119,6 @@
     --ec-track-light-icon: #6e675f;
 }
 
-:root[data-theme="light"] {
-    --ec-bg: #ffffff;
-    --ec-ink: #191612;
-    --ec-ink-muted: #6e675f;
-    --ec-focus: rgba(25, 22, 18, 0.75);
-
-    --ec-glass: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.9) 0%,
-        rgba(251, 248, 243, 0.72) 50%,
-        rgba(236, 224, 206, 0.6) 100%
-    );
-    --ec-glass-base: rgba(255, 255, 255, 0.55);
-    --ec-rim: linear-gradient(180deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0.05) 45%, rgba(176, 148, 112, 0.5) 100%);
-    --ec-glass-shadow:
-        inset 0 1px 0 #ffffff,
-        inset 0 -1px 0 rgba(176, 148, 112, 0.15),
-        0 1px 2px rgba(60, 45, 30, 0.08),
-        0 12px 30px rgba(60, 45, 30, 0.12);
-    --ec-smoke:
-        radial-gradient(ellipse 55% 95% at 0% 55%, rgba(214, 192, 160, 0.42), transparent 70%),
-        radial-gradient(ellipse 45% 75% at 92% 108%, rgba(214, 192, 160, 0.4), transparent 70%),
-        radial-gradient(ellipse 60% 50% at 40% 0%, rgba(255, 255, 255, 0.9), transparent 70%);
-
-    /* Los botones, con el mismo degradado inclinado que en oscuro. */
-    --ec-glass-ink: #2b2722;
-    --ec-btn-glass: linear-gradient(
-        168deg,
-        rgba(255, 255, 255, 0.96) 0%,
-        rgba(255, 255, 255, 0.84) 30%,
-        rgba(249, 245, 239, 0.74) 55%,
-        rgba(242, 233, 220, 0.76) 80%,
-        rgba(232, 217, 196, 0.82) 100%
-    );
-    --ec-btn-glass-base: rgba(255, 255, 255, 0.5);
-    --ec-btn-rim: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.06) 50%, rgba(176, 148, 112, 0.5));
-    --ec-btn-shadow:
-        inset 0 1px 0 #ffffff,
-        inset 0 -6px 6px -3px rgba(176, 148, 112, 0.22),
-        0 1px 2px rgba(60, 45, 30, 0.1),
-        0 4px 10px rgba(60, 45, 30, 0.1);
-
-    --ec-primary-ink: #f7f1e8;
-    --ec-primary-bg: linear-gradient(
-        168deg,
-        #5a534b 0%,
-        #4a443d 15%,
-        #39342f 35%,
-        #2a2622 50%,
-        #24201c 57%,
-        #2a2622 70%,
-        #34302b 88%,
-        #302b26 100%
-    );
-    --ec-primary-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05) 50%, rgba(214, 188, 152, 0.35));
-    --ec-primary-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.22),
-        inset 0 -3px 3px -1px rgba(0, 0, 0, 0.35),
-        0 2px 4px rgba(60, 40, 20, 0.18),
-        0 5px 10px rgba(60, 40, 20, 0.12);
-}
-
 /* --- Maquetación ------------------------------------------------------- */
 
 .ec-stack {
@@ -257,10 +136,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-}
-
-.ec-muted {
-    color: var(--ec-ink-muted);
 }
 
 /* --- Iconos ------------------------------------------------------------- */
@@ -290,11 +165,9 @@ ec-icon svg {
     padding: 0 18px;
     border: 0;
     border-radius: 999px;
-    background: var(--ec-btn-glass), var(--ec-btn-glass-base);
+    background: var(--ec-btn-glass), var(--color-bg);
     box-shadow: var(--ec-btn-shadow);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
-    color: var(--ec-glass-ink);
+    color: var(--color-text);
     font-family: var(--ec-font);
     font-size: 14.5px;
     font-weight: 500;
@@ -307,7 +180,8 @@ ec-icon svg {
     -webkit-tap-highlight-color: transparent;
     transition:
         scale 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
-        filter 180ms ease-out;
+        background-color 180ms ease-out,
+        color 180ms ease-out;
 }
 
 .ec-btn::before {
@@ -317,7 +191,7 @@ ec-icon svg {
     z-index: -1;
     padding: 1px;
     border-radius: inherit;
-    background: var(--ec-btn-rim);
+    background: var(--ec-rim);
     -webkit-mask:
         linear-gradient(#000 0 0) content-box,
         linear-gradient(#000 0 0);
@@ -326,16 +200,12 @@ ec-icon svg {
     pointer-events: none;
 }
 
-.ec-btn:hover {
-    filter: brightness(1.06);
-}
-
 .ec-btn:active {
     scale: 0.97;
 }
 
 .ec-btn:focus-visible {
-    outline: 2px solid var(--ec-focus);
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
     border-radius: 999px;
 }
@@ -354,16 +224,22 @@ ec-icon svg {
 .ec-btn.ec-primary {
     gap: 9px;
     padding: 0 19px 0 18px;
-    background: var(--ec-primary-bg);
+    background: var(--color-text);
     box-shadow: var(--ec-primary-shadow);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    color: var(--ec-primary-ink);
+    color: var(--color-bg);
     font-weight: 600;
 }
 
+/* Macizo: sin filo. */
 .ec-btn.ec-primary::before {
-    background: var(--ec-primary-rim);
+    content: none;
+}
+
+/* Lo que se señala se pone morado, como en el resto de la web. */
+.ec-btn:hover,
+.ec-btn.ec-primary:hover {
+    background-color: var(--color-accent);
+    color: var(--white);
 }
 
 /* --- Panel de diálogo: cristal líquido ---------------------------------- */
@@ -374,11 +250,9 @@ ec-icon svg {
     overflow: clip;
     padding: 28px 30px;
     border-radius: 26px;
-    background: var(--ec-glass), var(--ec-glass-base);
+    background: var(--ec-glass), var(--color-bg);
     box-shadow: var(--ec-glass-shadow);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    backdrop-filter: blur(20px) saturate(150%);
-    color: var(--ec-ink);
+    color: var(--color-text);
     font-family: var(--ec-font);
 }
 
@@ -391,7 +265,7 @@ ec-icon svg {
     padding: 1px;
     border-radius: inherit;
     background:
-        radial-gradient(circle 140px at var(--ec-px, 30%) var(--ec-py, 0%), rgba(255, 255, 255, 0.55), transparent 70%),
+        radial-gradient(circle 140px at var(--ec-px, 30%) var(--ec-py, 0%), var(--color-text), transparent 70%),
         var(--ec-rim);
     -webkit-mask:
         linear-gradient(#000 0 0) content-box,
@@ -409,7 +283,7 @@ ec-icon svg {
     inset: -30%;
     z-index: -1;
     background:
-        radial-gradient(circle 180px at calc(var(--ec-px, 30%) * 0.6 + 20%) calc(var(--ec-py, 0%) * 0.6 + 20%), rgba(255, 255, 255, 0.1), transparent 70%),
+        radial-gradient(circle 180px at calc(var(--ec-px, 30%) * 0.6 + 20%) calc(var(--ec-py, 0%) * 0.6 + 20%), var(--ec-v-35), transparent 70%),
         var(--ec-smoke);
     filter: blur(14px);
     animation: ec-liquid 16s ease-in-out infinite alternate;
@@ -474,7 +348,7 @@ ec-theme-switch {
 }
 
 .ec-theme-switch:focus-visible {
-    outline: 2px solid var(--ec-focus);
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
     border-radius: 999px;
 }

@@ -101,8 +101,8 @@ export function initGate(): void {
     stopStrayClicks = () => root.removeEventListener("click", onStrayClick);
 
     // El foco entra en el diálogo —el lector de pantalla lo anuncia— pero no
-    // en el botón: con el anillo de foco puesto de entrada, el botón crema se
-    // veía con un doble borde. Enter entra igual mientras el foco no esté en
+    // en el botón: con el anillo de foco puesto de entrada, el botón se veía
+    // con un doble borde. Enter entra igual mientras el foco no esté en
     // otro control (el interruptor de tema se activa con su propio Enter).
     gate.focus({ preventScroll: true });
     gate.addEventListener("keydown", (event) => {

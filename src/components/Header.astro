@@ -169,8 +169,8 @@ const onBlog = Astro.url.pathname.includes("/blog");
         gap: var(--space-4);
     }
 
-    /* Los idiomas y el QR, en el mismo tono apagado que el contacto: son
-       herramientas, no navegación. */
+    /* Los idiomas y el QR, con la letra del contacto: son herramientas, no
+       navegación. */
     .header__lang :global(.lang) {
         font-family: var(--font-pixel);
     }
@@ -180,19 +180,15 @@ const onBlog = Astro.url.pathname.includes("/blog");
         block-size: 16px;
     }
 
-    .header__contact {
-        color: var(--color-text-muted);
-    }
-
     .header__contact:hover {
-        color: var(--color-accent-strong);
+        color: var(--color-accent);
     }
 
     .header__dot {
         inline-size: 6px;
         block-size: 6px;
-        background: var(--color-live);
-        box-shadow: 0 0 8px var(--color-live);
+        background: var(--color-accent);
+        box-shadow: 0 0 8px var(--color-accent);
     }
 
     .header__toggle {
@@ -207,7 +203,7 @@ const onBlog = Astro.url.pathname.includes("/blog");
 
     .header__toggle:hover,
     .header__toggle[aria-expanded="true"] {
-        color: var(--color-accent-strong);
+        color: var(--color-accent);
     }
 
     .header__bars {
@@ -226,12 +222,10 @@ const onBlog = Astro.url.pathname.includes("/blog");
         max-block-size: calc(100svh - var(--header-height) - var(--space-4));
         padding: 5px;
         overflow-y: auto;
-        background: var(--mac-menu);
-        border: 0.5px solid var(--mac-border);
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
         border-radius: 10px;
-        box-shadow: var(--mac-highlight), var(--mac-shadow);
-        -webkit-backdrop-filter: var(--mac-blur);
-        backdrop-filter: var(--mac-blur);
+        box-shadow: var(--mac-shadow);
         font-family: var(--font-system);
         font-size: 0.875rem;
         transform-origin: top right;
@@ -271,18 +265,18 @@ const onBlog = Astro.url.pathname.includes("/blog");
         background: none;
         border: 0;
         border-radius: 5px;
-        color: var(--mac-menu-ink);
+        color: var(--color-text);
         font: inherit;
         text-align: start;
         text-decoration: none;
         cursor: default;
     }
 
-    /* El resaltado azul de macOS al pasar por encima o con el teclado. */
+    /* El resaltado de los menús de macOS, en el morado de la web. */
     .menu__item:hover,
     .menu__item:focus-visible {
-        background: var(--mac-blue);
-        color: #fff;
+        background: var(--color-accent);
+        color: var(--white);
         outline: none;
     }
 
@@ -300,18 +294,12 @@ const onBlog = Astro.url.pathname.includes("/blog");
     .menu__key {
         font-family: var(--font-system);
         font-size: 0.8125rem;
-        color: var(--mac-menu-key);
-    }
-
-    .menu__item:hover .menu__key,
-    .menu__item:focus-visible .menu__key {
-        color: rgba(255, 255, 255, 0.75);
     }
 
     .menu__sep {
         margin: 5px 0.6rem;
         border: 0;
-        border-block-start: 0.5px solid var(--mac-menu-sep);
+        border-block-start: 1px solid var(--color-border);
     }
 
     .menu__lang {

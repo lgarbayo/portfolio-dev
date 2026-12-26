@@ -42,6 +42,10 @@ const CAP_HEIGHT = 0.28;
 /** Cuánto se estrecha la cara superior respecto a la base de la tecla. */
 const CAP_TOP_SCALE = 0.78;
 const SPACING = 0.42;
+/** Los tres colores de la web (`tokens.css`): teclas blancas, tinta negra encima
+ * y la placa —y todas las sombras— en morado. */
+const VIOLET = 0x8757ef;
+const INK = "#000000";
 const BASE_HEIGHT = 0.26;
 const ICON_SIZE = CAP_SIZE * CAP_TOP_SCALE * 0.78;
 /** Teclas por fila. Las que sobran se reparten para no dejar una fila coja. */
@@ -79,18 +83,6 @@ const PITCH_MAX = 1.35;
 /** Lo rápido que se frena el giro al soltar. */
 const SPIN_DECAY = 4;
 
-// --- Suelo de la hemisférica, por tema ---
-// Las caras que miran hacia abajo —los cantos de la placa, con la pose
-// inclinada— no ven la direccional y viven de este suelo. Sobre negro da igual
-// lo oscuras que salgan; sobre el papel del tema claro salían casi negras y se
-// leían como un marco de tinta alrededor del teclado. En claro el suelo es
-// blanco y más fuerte, y los cantos se quedan en gris oscuro; las caras de
-// arriba apenas cambian, porque las lleva la direccional.
-const GROUND = {
-    dark: { color: 0x9a9a9a, intensity: 0.25 },
-    light: { color: 0xffffff, intensity: 1 },
-} as const;
-
 interface KeyState {
     /** La tecla entera: cuerpo y logo se mueven juntos. */
     group: THREE.Group;
@@ -120,44 +112,21 @@ export function createKeyboardScene(container: HTMLElement, keycaps: Keycap[]): 
     camera.lookAt(0, 0, 0);
 
     // --- Luz ---
-    // Poca ambiente y una direccional fuerte desde arriba-izquierda: es lo que
-    // da el contraste de "cara de arriba iluminada, laterales en sombra" que
-    // hace que cada tecla se vea como un volumen. La hemisférica sólo evita que
-    // las caras bajas se vayan a negro puro.
-    scene.add(new THREE.AmbientLight(0xffffff, 0.15));
-
-    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+    // Una sola luz, blanca y fuerte, desde arriba a la izquierda: es lo que da el
+    // contraste de "cara de arriba iluminada, laterales en sombra" que hace que
+    // cada tecla se vea como un volumen. No hay luz de relleno: las sombras salen
+    // de la emisión morada de cada material, y por eso son moradas y no grises.
+    // (Una luz morada sobre la placa morada multiplica los dos y sale azul.)
+    const sun = new THREE.DirectionalLight(0xffffff, 2.5);
     sun.position.set(-5, 8, 3);
     scene.add(sun);
-
-    // Cielo y suelo neutros: cualquier tinte aquí se cuela en las caras en
-    // sombra de las teclas y rompe la escala de grises por la puerta de atrás.
-    //
-    // El suelo va claro porque el renderer es transparente y debajo está la
-    // página: con el suelo casi negro que pedía el fondo oscuro, sobre
-    // `--color-bg` las caras en sombra se leían como agujeros recortados.
-    const hemisphere = new THREE.HemisphereLight(0xf2f2f2, GROUND.dark.color, GROUND.dark.intensity);
-    scene.add(hemisphere);
-
-    // El suelo sigue al tema. La escena pinta en cada frame, así que basta con
-    // cambiar la luz cuando cambia el atributo: el frame siguiente ya sale con
-    // la del tema nuevo, también a mitad del círculo del interruptor.
-    const applyTheme = () => {
-        const theme = getComputedStyle(document.documentElement).getPropertyValue("--color-scheme").trim();
-        const ground = theme === "light" ? GROUND.light : GROUND.dark;
-        hemisphere.groundColor.set(ground.color);
-        hemisphere.intensity = ground.intensity;
-    };
-    applyTheme();
-    const themeObserver = new MutationObserver(applyTheme);
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     // Reflejos del plástico. Se genera aquí, sin descargar ningún HDR: son
     // cuatro paneles blancos alrededor, que es de donde salen los brillos
     // suaves de las teclas.
     const environment = createStudioEnvironment(renderer);
     scene.environment = environment;
-    scene.environmentIntensity = 0.25;
+    scene.environmentIntensity = 0.12;
 
     // --- Reparto en filas ---
     // Repartido a partes iguales, no rellenando filas hasta que sobra: con 13
@@ -188,10 +157,19 @@ export function createKeyboardScene(container: HTMLElement, keycaps: Keycap[]): 
     const base = new THREE.Mesh(
         baseGeometry,
         // Mate y sin clearcoat: la placa tiene que quedarse detrás de las teclas,
-        // no competir con ellas por los brillos. El gris es medio a propósito:
-        // por encima se confunde con los keycaps blancos y por debajo se pierde
-        // contra el fondo de la página.
-        new THREE.MeshStandardMaterial({ color: 0x6e6e6e, roughness: 0.6, metalness: 0 }),
+        // no competir con ellas por los brillos. Morada, se distingue igual de
+        // los keycaps blancos que del fondo, sea negro o blanco. Sin tone mapping:
+        // el filmico se la lleva a otro morado.
+        new THREE.MeshStandardMaterial({
+            // Rebajado para que, con la luz y la emisión sumadas, la cara de
+            // arriba dé el morado justo.
+            color: new THREE.Color(VIOLET).multiplyScalar(0.75),
+            emissive: VIOLET,
+            emissiveIntensity: 0.3,
+            roughness: 0.6,
+            metalness: 0,
+            toneMapped: false,
+        }),
     );
     content.add(base);
 
@@ -226,11 +204,10 @@ export function createKeyboardScene(container: HTMLElement, keycaps: Keycap[]): 
             metalness: 0,
             clearcoat: 0.5,
             clearcoatRoughness: 0.18,
-            emissive: 0xffffff,
-            // Lo justo para que la tecla no se apague del todo en sombra. Subirlo
-            // —hacía falta contra el fondo oscuro— lava la tecla contra una
-            // página clara y se pierde el volumen.
-            emissiveIntensity: 0.12,
+            emissive: VIOLET,
+            // La sombra de la tecla: los laterales, que no ven la luz, son esto.
+            emissiveIntensity: 0.6,
+            toneMapped: false,
         });
 
         const mesh = new THREE.Mesh(capGeometry, material);
@@ -248,8 +225,8 @@ export function createKeyboardScene(container: HTMLElement, keycaps: Keycap[]): 
                 map: texture,
                 transparent: true,
                 depthWrite: false,
-                // Sin tone mapping: los colores de marca son los que son, y
-                // pasados por el filmico salen lavados.
+                // Sin tone mapping: la tinta es negra, y pasada por el filmico
+                // sale lavada.
                 toneMapped: false,
             }),
         );
@@ -578,7 +555,6 @@ export function createKeyboardScene(container: HTMLElement, keycaps: Keycap[]): 
 
     handle.destroy = () => {
         stopRendering(handle);
-        themeObserver.disconnect();
         renderer.domElement.removeEventListener("pointermove", onPointerMove);
         renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
         renderer.domElement.removeEventListener("pointerdown", onPointerDown);
@@ -724,10 +700,8 @@ function iconTexture(icon: KeycapIcon): THREE.CanvasTexture {
     ctx.translate(size / 2, size / 2);
     ctx.scale(scale, scale);
     ctx.translate(-icon.size / 2, -icon.size / 2);
-    for (const layer of icon.layers ?? [{ path: icon.path, color: icon.color }]) {
-        ctx.fillStyle = layer.color;
-        ctx.fill(new Path2D(layer.path));
-    }
+    ctx.fillStyle = INK;
+    ctx.fill(new Path2D(icon.path));
 
     return finishTexture(canvas);
 }
@@ -741,8 +715,7 @@ function textTexture(text: string): THREE.CanvasTexture {
 
     const ctx = canvas.getContext("2d")!;
     ctx.clearRect(0, 0, size, size);
-    // Oscuro, porque debajo hay una tecla blanca.
-    ctx.fillStyle = "#1e1e1e";
+    ctx.fillStyle = INK;
     ctx.font = "700 76px ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";

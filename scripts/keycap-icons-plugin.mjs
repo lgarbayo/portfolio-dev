@@ -47,9 +47,8 @@ function exportName(slug) {
 }
 
 /**
- * Lee un logo de `src/assets/keycap-icons`, si es que ese slug tiene uno.
- *
- * Conserva cada trazo con su color para respetar los logos multicolor.
+ * Lee un logo de `src/assets/keycap-icons`, si es que ese slug tiene uno. Sólo
+ * el trazo: en el teclado van todos en tinta.
  */
 function localIcon(slug) {
     const file = join(LOCAL_DIR, `${slug}.svg`);
@@ -61,11 +60,6 @@ function localIcon(slug) {
 
     return {
         path,
-        layers: [...source.matchAll(/<path\b[^>]*>/g)].map(([tag]) => ({
-            path: tag.match(/\sd="([^"]+)"/)?.[1] ?? "",
-            color: tag.match(/\sfill="(#[0-9a-fA-F]+)"/)?.[1] ?? "#000000",
-        })),
-        color: source.match(/\sfill="(#[0-9a-fA-F]+)"/)?.[1] ?? "#000000",
         title: source.match(/<title>([^<]+)<\/title>/)?.[1] ?? slug,
         // Los SVG de marca no vienen todos en la caja de 24 de Simple Icons.
         size: Number(source.match(/viewBox="0 0 (\d+(?:\.\d+)?) /)?.[1] ?? 24),
@@ -105,7 +99,6 @@ export function keycapIconsPlugin() {
 
                 icons[slug] = {
                     path: icon.path,
-                    color: `#${icon.hex}`,
                     title: icon.title,
                     size: 24,
                 };

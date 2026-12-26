@@ -10,8 +10,9 @@ import { paintChrome } from "./theme";
  * (entrar o recargar), en las páginas que la llevan y nunca a un buscador; sin
  * JS no se pone nunca, así que la web no queda tapada para nadie que no pueda
  * pulsar el botón. Este módulo hace el resto: el tecleo, el reflejo del cristal
- * que sigue al puntero, el bloqueo de lo de debajo mientras dura y la salida
- * (el cristal se acerca y se deshace, y debajo está la web).
+ * que sigue al puntero, el bloqueo de lo de debajo mientras dura y la salida:
+ * el cristal se acerca y se deshace, se ve la intro —el vídeo del muñeco, sin
+ * sonido— y debajo está la web.
  *
  * Lo que está detrás —la terminal del hero, el retrato— espera a que se entre
  * con `gateOpened()`: animarlo a escondidas sería gastarlo.
@@ -24,6 +25,10 @@ const OPEN_EVENT = "gate:open";
  * red de seguridad llegaba antes que su final y cortaba el último trozo.
  */
 const LEAVE_MS = 900;
+/** Lo que tarda en irse el cristal (`gate-glass-out`) antes de que entre el vídeo. */
+const GLASS_OUT_MS = 650;
+/** Lo que se le espera al vídeo si no arranca o se queda parado. */
+const STALL_MS = 3000;
 
 let timers: number[] = [];
 let entering = false;
@@ -35,7 +40,7 @@ const wait = (ms: number) =>
         timers.push(window.setTimeout(resolve, ms));
     });
 
-/** Ya se ha pulsado «Continuar» (aunque el cristal aún se esté yendo). */
+/** Ya se está entrando: se pulsó «Continuar» y la intro, si la hay, acabó. */
 let opened = false;
 let stopStrayClicks: (() => void) | null = null;
 
@@ -75,6 +80,10 @@ export function initGate(): void {
         (element): element is HTMLElement => element instanceof HTMLElement && element !== gate && !element.inert,
     );
     for (const element of blocked) element.inert = true;
+
+    // Mientras se teclea la frase, la intro ya se va bajando.
+    const video = introVideo(gate);
+    if (video) video.preload = "auto";
 
     const enter = gate.querySelector<HTMLButtonElement>("[data-gate-enter]");
     enter?.addEventListener("click", () => void open(gate));
@@ -186,6 +195,63 @@ async function type(gate: HTMLElement, shown = false): Promise<void> {
     }
 }
 
+/** La intro, si toca verla: con movimiento permitido y sin ahorro de datos. */
+function introVideo(gate: HTMLElement): HTMLVideoElement | null {
+    const video = gate.querySelector<HTMLVideoElement>("[data-gate-video]");
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (!video || video.error || prefersReducedMotion() || connection?.saveData) return null;
+    return video;
+}
+
+/**
+ * Se va el cristal y entra el vídeo, entero y una vez. Se salta con Escape o
+ * pulsando en cualquier sitio. Un vídeo que no arranca o se atasca no deja a
+ * nadie fuera: a los tres segundos se entra igual.
+ */
+async function playIntro(gate: HTMLElement, video: HTMLVideoElement): Promise<void> {
+    gate.setAttribute("data-gate-intro", "");
+    // El botón y el interruptor ya no están: que tampoco los encuentre el Tab.
+    for (const element of gate.querySelectorAll<HTMLElement>(".gate__bar, .gate__center")) element.inert = true;
+    await wait(GLASS_OUT_MS);
+
+    await new Promise<void>((resolve) => {
+        const listeners = new AbortController();
+        const { signal } = listeners;
+        let lastMove = performance.now();
+        const watchdog = window.setInterval(() => {
+            // En una pestaña de fondo el navegador lo pausa; eso no es atascarse.
+            if (document.hidden) lastMove = performance.now();
+            else if (performance.now() - lastMove > STALL_MS) finish();
+        }, 500);
+        const finish = () => {
+            window.clearInterval(watchdog);
+            listeners.abort();
+            video.pause();
+            resolve();
+        };
+
+        video.addEventListener("playing", () => gate.setAttribute("data-gate-playing", ""), { signal });
+        video.addEventListener("timeupdate", () => (lastMove = performance.now()), { signal });
+        video.addEventListener("ended", finish, { signal });
+        video.addEventListener("error", finish, { signal });
+        gate.addEventListener("click", finish, { signal });
+        document.addEventListener("keydown", (event) => event.key === "Escape" && finish(), { signal });
+        document.addEventListener(
+            "visibilitychange",
+            () => {
+                if (!document.hidden && video.paused && !video.ended) video.play().catch(finish);
+            },
+            { signal },
+        );
+
+        video.play().then(
+            // El foco, en «saltar»: sólo se le ve a quien viene del teclado.
+            () => gate.querySelector<HTMLElement>("[data-gate-skip]")?.focus({ preventScroll: true }),
+            finish,
+        );
+    });
+}
+
 async function open(gate: HTMLElement): Promise<void> {
     if (entering) return;
     entering = true;
@@ -195,10 +261,14 @@ async function open(gate: HTMLElement): Promise<void> {
     stopFollowing?.();
     stopStrayClicks?.();
     stopStrayClicks = null;
+
+    const video = introVideo(gate);
+    if (video) await playIntro(gate, video);
+
     for (const element of blocked) element.inert = false;
     blocked = [];
     // Lo de debajo empieza ya —la terminal del hero tarda un poco en teclear—,
-    // mientras el cristal se va.
+    // mientras el cristal, o el final de la intro, se va.
     opened = true;
     document.dispatchEvent(new Event(OPEN_EVENT));
 

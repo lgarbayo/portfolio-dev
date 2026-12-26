@@ -104,6 +104,7 @@
     "game.dialog.hint": "A / ESC para cerrar",
     "game.dialog.hintTouch": "Pulsa A para cerrar",
     "game.dialog.contact": "Si quieres colaborar o simplemente hablar de código, estoy a un mensaje.",
+    "gate.skipIntro": "Saltar la intro",
     "theme.light": "Modo claro",
     "shortcuts.title": "Atajos de teclado",
     "shortcuts.escape": "Cerrar la capa abierta",

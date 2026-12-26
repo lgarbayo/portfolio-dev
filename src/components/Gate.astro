@@ -1,7 +1,7 @@
 ---
 import EcIcon from "./EcIcon.astro";
 import ThemeSwitch from "./ThemeSwitch.astro";
-import type { Locale } from "@/i18n/index";
+import { useTranslations, type Locale } from "@/i18n/index";
 import "@/styles/ec.css";
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const t = useTranslations(locale);
 
 /* En inglés en los tres idiomas, a propósito: es la portada, con su voz, como
    la firma de arriba. Por eso llevan `lang="en"`, para que un lector de
@@ -28,6 +29,10 @@ const enter = "Let’s see";
   componentes de cristal de `styles/ec.css` con su marcado de referencia —el
   panel (`ec-dialog`) donde se teclea la frase, el botón principal debajo y el
   interruptor de tema arriba—.
+
+  Entre el botón y la web va la intro: el vídeo del muñeco que se levanta de la
+  silla, a pantalla completa y sin sonido. Es la intro del canal hasta el
+  salto: el título, la cuenta y el «Press start» del final son sólo de allí.
 */}
 <div
     class="gate"
@@ -64,6 +69,29 @@ const enter = "Let’s see";
                 {enter} <EcIcon name="arrow-right" />
             </button>
         </div>
+    </div>
+
+    {/* `preload="none"`: el marcado va en todas las páginas y el vídeo sólo se
+        pide cuando la bienvenida se va a ver (`lib/gate.ts`). */}
+    <div class="gate__intro" data-gate-intro-layer>
+        <div class="gate__stage">
+            <video
+                class="gate__video"
+                src="/assets/ui/gate-intro.mp4"
+                width="1920"
+                height="1080"
+                muted
+                playsinline
+                preload="none"
+                disablepictureinpicture
+                disableRemotePlayback
+                tabindex="-1"
+                aria-hidden="true"
+                data-gate-video></video>
+        </div>
+        {/* Sólo se ve al llegar con el teclado; con ratón o dedo, basta con
+            pulsar en cualquier sitio. */}
+        <button type="button" class="ec-btn gate__skip" data-gate-skip>{t("gate.skipIntro")}</button>
     </div>
 </div>
 
@@ -251,19 +279,118 @@ const enter = "Let’s see";
         }
     }
 
-    /* --- La salida: el cristal se acerca y se deshace, y debajo está la web --- */
+    /* --- La intro ---
+       El vídeo es tinta negra sobre blanco puro, el mismo blanco del fondo de
+       la bienvenida: no se le ve el borde. En oscuro va en negativo, y el giro
+       de tono devuelve el morado, que al invertir se iba a verde. */
+
+    .gate__intro {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        container-type: size;
+        overflow: hidden;
+        background: var(--ec-bg);
+        visibility: hidden;
+    }
+
+    .gate[data-gate-playing] .gate__intro {
+        visibility: visible;
+    }
+
+    .gate__stage {
+        position: absolute;
+        inset: 0;
+    }
+
+    .gate__video {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+
+    :global(:root:not([data-theme="light"])) .gate__video {
+        filter: invert(1) hue-rotate(180deg);
+    }
+
+    /* Cerca del 16:9 llena la pantalla: lo que se recorta es margen, y el
+       marcador de arriba sigue dentro. */
+    @container (min-aspect-ratio: 166 / 100) and (max-aspect-ratio: 193 / 100) {
+        .gate__video {
+            object-fit: cover;
+        }
+    }
+
+    /* Más ancha que eso, el vídeo se ve entero y sobra papel a los lados: el
+       suelo sigue hasta los bordes con dos trozos de línea. En el vídeo la
+       línea va del 762 al 766 de 1080 y se dibuja de izquierda a derecha en
+       tres décimas; el trozo de la derecha espera a que llegue. */
+    @container (min-aspect-ratio: 193.01 / 100) {
+        .gate__stage::before,
+        .gate__stage::after {
+            content: "";
+            position: absolute;
+            inset-block-start: calc(762 / 1080 * 100%);
+            block-size: calc(5 / 1080 * 100%);
+            inline-size: calc((100cqi - 100cqb * 16 / 9) / 2 + 1px);
+            background: var(--gate-floor);
+        }
+
+        .gate__stage::before {
+            inset-inline-start: 0;
+        }
+
+        .gate__stage::after {
+            inset-inline-end: 0;
+            visibility: hidden;
+        }
+
+        .gate[data-gate-playing] .gate__stage::after {
+            animation: gate-floor 0s 300ms forwards;
+        }
+    }
+
+    .gate__stage {
+        --gate-floor: #ffffff;
+    }
+
+    :global(:root[data-theme="light"]) .gate__stage {
+        --gate-floor: #000000;
+    }
+
+    @keyframes gate-floor {
+        to {
+            visibility: visible;
+        }
+    }
+
+    .gate__skip {
+        position: absolute;
+        inset-block-end: clamp(18px, 4vh, 40px);
+        inset-inline-end: clamp(18px, 4vw, 40px);
+    }
+
+    .gate__skip:not(:focus-visible) {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* --- La salida: el cristal se acerca y se deshace, y debajo está la web ---
+       Con la intro por medio, el cristal se va primero (`data-gate-intro`) y el
+       fondo se queda para el vídeo; lo que se funde con la web es su final. */
 
     .gate[data-gate-leaving] {
         animation: gate-out 700ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
         pointer-events: none;
     }
 
-    .gate[data-gate-leaving] .gate__glass {
+    .gate:is([data-gate-leaving], [data-gate-intro]) .gate__glass {
         animation: gate-glass-out 700ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
     }
 
-    .gate[data-gate-leaving] .gate__actions,
-    .gate[data-gate-leaving] .gate__bar {
+    .gate:is([data-gate-leaving], [data-gate-intro]) .gate__actions,
+    .gate:is([data-gate-leaving], [data-gate-intro]) .gate__bar {
         animation: gate-fade 300ms ease-out forwards;
     }
 

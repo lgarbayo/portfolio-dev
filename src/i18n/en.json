@@ -104,6 +104,7 @@
     "game.dialog.hint": "A / ESC to close",
     "game.dialog.hintTouch": "Press A to close",
     "game.dialog.contact": "Want to build something together, or just talk code? I'm one message away.",
+    "gate.skipIntro": "Skip the intro",
     "theme.light": "Light mode",
     "shortcuts.title": "Keyboard shortcuts",
     "shortcuts.escape": "Close the open layer",

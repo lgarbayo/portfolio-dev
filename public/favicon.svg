@@ -1,22 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- La L del favicon en reposo: el primer fotograma de src/lib/favicon.ts. -->
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#23201d"/>
-      <stop offset="1" stop-color="#0b0a09"/>
-    </linearGradient>
     <radialGradient id="glow" cx="54.4" cy="67.2" r="44.8" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#aa9274" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#aa9274" stop-opacity="0"/>
+      <stop offset="0" stop-color="#8757ef"/>
+      <stop offset="1" stop-color="#8757ef" stop-opacity="0"/>
     </radialGradient>
     <clipPath id="tile">
       <rect width="64" height="64" rx="14"/>
     </clipPath>
   </defs>
   <g clip-path="url(#tile)">
-    <rect width="64" height="64" fill="url(#sky)"/>
+    <rect width="64" height="64"/>
     <rect width="64" height="64" fill="url(#glow)"/>
-    <path fill="#f3efe9" d="M20 13h11v38H20zM20 40h26v11H20z"/>
+    <path fill="#fff" d="M20 13h11v38H20zM20 40h26v11H20z"/>
   </g>
-  <rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="#fff" stroke-opacity=".16"/>
+  <rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="#8757ef"/>
 </svg>

@@ -2,9 +2,9 @@ import { prefersReducedMotion } from "./reduced-motion";
 
 /**
  * El favicon animado: una «L» que una luna tapa y destapa, el mismo eclipse del
- * interruptor de tema (`styles/ec.css`). La L, la baldosa de cristal oscuro con
- * el bronce abajo, la luna que la cruza, la corona en la totalidad y la L que
- * vuelve a salir.
+ * interruptor de tema (`styles/ec.css`). La L blanca, la baldosa negra con el
+ * morado abajo, la luna que la cruza, la corona en la totalidad y la L que
+ * vuelve a salir. Los tres colores de la web, copiados de `tokens.css`.
  *
  * Ningún navegador anima ya un favicon de imagen —ni SVG, ni GIF, ni APNG:
  * probado en Chrome, Edge y Firefox, todos enseñan el primer fotograma—, así
@@ -71,20 +71,17 @@ export function drawFavicon(ctx: CanvasRenderingContext2D, t: number, { radius =
     ctx.save();
     ctx.clip(shape);
 
-    // El cielo: negro cálido, con el bronce del cristal abajo a la derecha.
-    const sky = ctx.createLinearGradient(0, 0, 0, s);
-    sky.addColorStop(0, "#23201d");
-    sky.addColorStop(1, "#0b0a09");
-    ctx.fillStyle = sky;
+    // El cielo: negro, con el morado abajo a la derecha.
+    ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, s, s);
     const glow = ctx.createRadialGradient(s * 0.85, s * 1.05, 0, s * 0.85, s * 1.05, s * 0.7);
-    glow.addColorStop(0, "rgba(170, 146, 116, 0.45)");
-    glow.addColorStop(1, "rgba(170, 146, 116, 0)");
+    glow.addColorStop(0, "rgba(135, 87, 239, 1)");
+    glow.addColorStop(1, "rgba(135, 87, 239, 0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, s, s);
 
     // La L: el asta y el pie, con las proporciones de la Inter semibold.
-    ctx.fillStyle = "#f3efe9";
+    ctx.fillStyle = "#ffffff";
     ctx.fillRect(20, 13, 11, 38);
     ctx.fillRect(20, 40, 26, 11);
 
@@ -100,9 +97,9 @@ export function drawFavicon(ctx: CanvasRenderingContext2D, t: number, { radius =
         const corona = span(t, CORONA_IN) * (1 - span(t, CORONA_OUT));
         if (corona > 0) {
             ctx.save();
-            ctx.shadowColor = `rgba(255, 196, 120, ${0.9 * corona})`;
+            ctx.shadowColor = `rgba(135, 87, 239, ${corona})`;
             ctx.shadowBlur = 10;
-            ctx.strokeStyle = `rgba(255, 227, 176, ${corona})`;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${corona})`;
             ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.arc(x, y, MOON_R + 0.5, 0, Math.PI * 2);
@@ -110,19 +107,16 @@ export function drawFavicon(ctx: CanvasRenderingContext2D, t: number, { radius =
             ctx.restore();
         }
 
-        const moon = ctx.createRadialGradient(x - 8, y - 8, 2, x, y, MOON_R);
-        moon.addColorStop(0, "#1a1816");
-        moon.addColorStop(1, "#050404");
-        ctx.fillStyle = moon;
+        ctx.fillStyle = "#000000";
         ctx.beginPath();
         ctx.arc(x, y, MOON_R, 0, Math.PI * 2);
         ctx.fill();
     }
 
     ctx.restore();
-    // El filo del cristal.
+    // El filo: sin él, en una barra de pestañas oscura la baldosa no se ve.
     if (radius > 0) {
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.strokeStyle = "#8757ef";
         ctx.lineWidth = 2;
         ctx.stroke(shape);
     }

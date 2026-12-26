@@ -35,7 +35,7 @@ const targets = otherLocales(locale).map((target) => ({
     {
         targets.map(({ code, href }) => (
             <>
-                <span class="lang__sep" aria-hidden="true">
+                <span aria-hidden="true">
                     /
                 </span>
                 <a
@@ -87,21 +87,17 @@ const targets = otherLocales(locale).map((target) => ({
         font-weight: var(--weight-medium);
     }
 
-    .lang__sep {
-        color: var(--color-text-subtle);
-    }
-
     .lang__link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-inline-size: var(--tap-target);
         min-block-size: var(--tap-target);
-        color: var(--color-text-subtle);
+        color: var(--color-text);
         text-decoration: none;
     }
 
     .lang__link:hover {
-        color: var(--color-text);
+        color: var(--color-accent);
     }
 </style>

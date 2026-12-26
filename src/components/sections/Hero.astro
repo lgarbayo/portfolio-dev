@@ -246,6 +246,12 @@ const SILHOUETTE = portraitMeta.silhouette;
         animation: term-fallback 0s 6s forwards;
     }
 
+    /* Los 6 s cuentan desde que se entra: detrás de la bienvenida y de su intro
+       se cumplían sin que nadie mirara, y al entrar el texto ya estaba entero. */
+    :global(html[data-gate]) .hero__terminal[data-typing] [data-step]:not([data-shown]) {
+        animation: none;
+    }
+
     @keyframes term-fallback {
         to {
             visibility: visible;

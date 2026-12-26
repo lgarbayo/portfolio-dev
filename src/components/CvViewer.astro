@@ -144,7 +144,7 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         padding: 0;
         background: none;
         border: 0;
-        color: var(--color-text-muted);
+        color: var(--color-text);
         font-family: var(--font-pixel);
         font-size: var(--text-xs);
         letter-spacing: var(--tracking-wide);
@@ -153,7 +153,7 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
     }
 
     .cv__inline-button:hover {
-        color: var(--color-accent-strong);
+        color: var(--color-accent);
     }
 
     .cv {
@@ -166,7 +166,7 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         font-size: var(--text-sm);
         letter-spacing: var(--tracking-wide);
         text-transform: uppercase;
-        color: var(--color-text-subtle);
+        color: var(--color-text);
     }
 
     .cv__list {
@@ -186,7 +186,7 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         background: none;
         border: 0;
         cursor: pointer;
-        color: var(--color-text-muted);
+        color: var(--color-text);
         font-size: var(--text-sm);
         transition: color var(--duration-fast) var(--ease-out);
     }
@@ -203,15 +203,15 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         inline-size: 11rem;
         aspect-ratio: 1 / 1.414;
         overflow: hidden;
-        border: 1px solid var(--color-border-strong);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-md);
-        background: var(--color-surface-raised);
+        background: var(--color-bg);
         transition: border-color var(--duration-fast) var(--ease-out);
     }
 
     .cv__card:hover .cv__preview,
     .cv__card:focus-visible .cv__preview {
-        border-color: var(--color-accent-border);
+        border-color: var(--color-accent);
     }
 
     .cv__placeholder {
@@ -220,8 +220,8 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         display: grid;
         place-items: center;
         background: repeating-linear-gradient(
-            var(--color-surface-raised) 0 1.1rem,
-            var(--color-surface) 1.1rem 1.15rem
+            var(--color-bg) 0 1.1rem,
+            var(--color-tint) 1.1rem 1.15rem
         );
     }
 
@@ -229,7 +229,7 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         font-family: var(--font-mono);
         font-size: var(--text-lg);
         letter-spacing: var(--tracking-wide);
-        color: var(--color-text-subtle);
+        color: var(--color-text);
     }
 
     .cv__preview iframe {
@@ -258,22 +258,22 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         inline-size: min(100vw - var(--space-5) * 2, 60rem);
         block-size: min(100dvh - var(--space-5) * 2, 52rem);
         padding: 0;
-        border: 1px solid var(--color-border-strong);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
-        background: var(--color-surface);
+        background: var(--color-bg);
         color: var(--color-text);
         overflow: hidden;
     }
 
     .cv__dialog::backdrop {
-        background: rgba(38, 38, 38, 0.45);
+        background: rgba(0, 0, 0, 0.78);
         backdrop-filter: blur(4px);
     }
 
     /* El mismo velo que las fichas y el QR en claro: los tres diálogos se
        abren igual sobre el papel. */
     :global(:root[data-theme="light"]) .cv__dialog::backdrop {
-        background: rgba(22, 22, 22, 0.3);
+        background: rgba(255, 255, 255, 0.78);
     }
 
     .cv__dialog-bar {
@@ -305,7 +305,7 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         background: none;
         border: 0;
         padding: 0;
-        color: var(--color-text-muted);
+        color: var(--color-text);
         font-family: var(--font-mono);
         font-size: var(--text-xs);
         text-decoration: none;

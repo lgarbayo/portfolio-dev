@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from "./reduced-motion";
+import { currentTheme } from "./theme";
 
 /**
  * La pantalla de bienvenida (`Gate.astro`): un cuadro de diálogo en el que se
@@ -42,6 +43,7 @@ const wait = (ms: number) =>
 /** Ya se está entrando: se pulsó «Continuar» y la intro, si la hay, acabó. */
 let opened = false;
 let stopStrayClicks: (() => void) | null = null;
+let stopIntroSync: (() => void) | null = null;
 
 function isGated(): boolean {
     return document.documentElement.hasAttribute("data-gate");
@@ -80,9 +82,15 @@ export function initGate(): void {
     );
     for (const element of blocked) element.inert = true;
 
-    // Mientras se teclea la frase, la intro ya se va bajando.
+    // Mientras se teclea la frase, la intro ya se va bajando. Es un vídeo por
+    // tema: si se toca el interruptor, se pide el otro.
     const video = introVideo(gate);
-    if (video) video.preload = "auto";
+    if (video) {
+        loadIntro(video);
+        const themeObserver = new MutationObserver(() => loadIntro(video));
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        stopIntroSync = () => themeObserver.disconnect();
+    }
 
     const enter = gate.querySelector<HTMLButtonElement>("[data-gate-enter]");
     enter?.addEventListener("click", () => void open(gate));
@@ -202,6 +210,14 @@ function introVideo(gate: HTMLElement): HTMLVideoElement | null {
     return video;
 }
 
+/** Le pone al vídeo el fichero del tema que hay puesto, si no lo tiene ya. */
+function loadIntro(video: HTMLVideoElement): void {
+    const src = video.dataset[currentTheme()]!;
+    if (video.getAttribute("src") === src) return;
+    video.preload = "auto";
+    video.src = src;
+}
+
 /**
  * Se va el cristal y entra el vídeo, entero y una vez. Se salta con Escape o
  * pulsando en cualquier sitio. Un vídeo que no arranca o se atasca no deja a
@@ -212,6 +228,9 @@ async function playIntro(gate: HTMLElement, video: HTMLVideoElement): Promise<vo
     // El botón y el interruptor ya no están: que tampoco los encuentre el Tab.
     for (const element of gate.querySelectorAll<HTMLElement>(".gate__bar, .gate__center")) element.inert = true;
     await wait(GLASS_OUT_MS);
+    // Hasta aquí: un cambio de tema pulsado justo antes de entrar ya ha llegado,
+    // y con el vídeo en marcha cambiar de fichero sería volver a empezarlo.
+    stopIntroSync?.();
 
     await new Promise<void>((resolve) => {
         const listeners = new AbortController();
@@ -263,6 +282,7 @@ async function open(gate: HTMLElement): Promise<void> {
 
     const video = introVideo(gate);
     if (video) await playIntro(gate, video);
+    else stopIntroSync?.();
 
     for (const element of blocked) element.inert = false;
     blocked = [];

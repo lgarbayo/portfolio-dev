@@ -71,18 +71,18 @@ const enter = "Let’s see";
         </div>
     </div>
 
-    {/* `preload="none"`: el marcado va en todas las páginas y el vídeo sólo se
-        pide cuando la bienvenida se va a ver (`lib/gate.ts`). */}
+    {/* Sin `src`: el marcado va en todas las páginas y el vídeo —el del tema que
+        toque— sólo se pide cuando la bienvenida se va a ver (`lib/gate.ts`). */}
     <div class="gate__intro" data-gate-intro-layer>
         <div class="gate__stage">
             <video
                 class="gate__video"
-                src="/assets/ui/gate-intro.mp4"
+                data-light="/assets/ui/gate-intro.mp4"
+                data-dark="/assets/ui/gate-intro-dark.mp4"
                 width="1920"
                 height="1080"
                 muted
                 playsinline
-                preload="none"
                 disablepictureinpicture
                 disableRemotePlayback
                 tabindex="-1"
@@ -270,8 +270,9 @@ const enter = "Let’s see";
 
     /* --- La intro ---
        El vídeo es tinta negra sobre blanco puro, el mismo blanco del fondo de
-       la bienvenida: no se le ve el borde. En oscuro va en negativo, y el giro
-       de tono devuelve el morado, que al invertir se iba a verde. */
+       la bienvenida: no se le ve el borde. En oscuro es otro fichero, el mismo
+       en negativo pero con el morado intacto: con un `filter` que invierta, el
+       morado se iba a verde y, al devolverle el tono, a otro más claro. */
 
     .gate__intro {
         position: absolute;
@@ -297,10 +298,6 @@ const enter = "Let’s see";
         inline-size: 100%;
         block-size: 100%;
         object-fit: contain;
-    }
-
-    :global(:root:not([data-theme="light"])) .gate__video {
-        filter: invert(1) hue-rotate(180deg);
     }
 
     /* Cerca del 16:9 llena la pantalla: lo que se recorta es margen, y el

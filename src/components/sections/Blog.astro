@@ -51,7 +51,7 @@ const date = new Intl.DateTimeFormat(localeTags[locale], { day: "2-digit", month
     }
 
     .posts__medium {
-        color: var(--color-live);
+        color: var(--color-accent);
     }
 
     .posts {
@@ -74,7 +74,7 @@ const date = new Intl.DateTimeFormat(localeTags[locale], { day: "2-digit", month
 
     .posts__row:hover,
     .posts__row:focus-visible {
-        background: var(--color-accent-dim);
+        background: var(--color-tint);
     }
 
     .posts__main {
@@ -88,11 +88,7 @@ const date = new Intl.DateTimeFormat(localeTags[locale], { day: "2-digit", month
         font-size: var(--text-base);
         text-transform: uppercase;
         letter-spacing: var(--tracking-wide);
-        color: var(--color-accent-strong);
-    }
-
-    .posts__description {
-        color: var(--color-text-muted);
+        color: var(--color-text);
     }
 
     .posts__all {
@@ -103,7 +99,7 @@ const date = new Intl.DateTimeFormat(localeTags[locale], { day: "2-digit", month
     }
 
     .posts__all:hover {
-        color: var(--color-accent-strong);
+        color: var(--color-accent);
     }
 
     @media (max-width: 48rem) {

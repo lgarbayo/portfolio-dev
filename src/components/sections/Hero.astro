@@ -61,8 +61,8 @@ const SILHOUETTE = portraitMeta.silhouette;
             <p class="term__line" data-step aria-hidden="true">
                 <span class="term__prompt">{PROMPT}</span> <span data-type="cat role.txt">cat role.txt</span>
             </p>
-            <p class="term__out" data-step>
-                {t("hero.role")} <span class="term__dim">·</span> {t("hero.location")}
+            <p data-step>
+                {t("hero.role")} · {t("hero.location")}
             </p>
 
             {lines.length > 0 && (
@@ -71,7 +71,7 @@ const SILHOUETTE = portraitMeta.silhouette;
                         <span class="term__prompt">{PROMPT}</span> <span data-type="cat now.md">cat now.md</span>
                     </p>
                     {lines.map((line) => (
-                        <p class="term__out term__now" data-step>
+                        <p data-step>
                             <span class="term__arrow" aria-hidden="true">→</span> {line}
                         </p>
                     ))}
@@ -179,11 +179,7 @@ const SILHOUETTE = portraitMeta.silhouette;
     }
 
     .term__prompt {
-        color: var(--color-live);
-    }
-
-    .term__line {
-        color: var(--color-text);
+        color: var(--color-accent);
     }
 
     .term__line:not(:first-child) {
@@ -194,32 +190,11 @@ const SILHOUETTE = portraitMeta.silhouette;
         margin-block: var(--space-1);
         font-size: clamp(2.25rem, 1.3rem + 3.4vw, 4.5rem);
         line-height: 1;
-        color: var(--color-accent-strong);
-    }
-
-    .term__out {
-        color: var(--color-text-muted);
-    }
-
-    .term__dim {
-        color: var(--color-text-subtle);
-    }
-
-    .term__now {
         color: var(--color-text);
     }
 
-    /* La flecha va en el amarillo del semáforo. Sobre la ventana clara ese
-       amarillo se queda en 1.6:1 y la flecha desaparece: en claro se mezcla con
-       la tinta hasta un ocre de 5:1 —la flecha es de trazo fino y el suavizado
-       se come parte— sin dejar de ser el mismo tono. */
     .term__arrow {
-        --term-arrow: var(--mac-yellow);
-        color: var(--term-arrow);
-    }
-
-    :global(:root[data-theme="light"]) .term__arrow {
-        --term-arrow: color-mix(in srgb, var(--mac-yellow) 50%, var(--color-text));
+        color: var(--color-accent);
     }
 
     .term__cursor {

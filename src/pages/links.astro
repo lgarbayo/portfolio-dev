@@ -163,28 +163,6 @@ const counterpartPaths = Object.fromEntries(
 </BaseLayout>
 
 <style>
-    /*
-     * Los rellenos de la lista agrupada, que cambian con el tema como cambia la
-     * ventana: en oscuro son velos claros sobre el cristal ahumado; en claro,
-     * como en los Ajustes de macOS en claro, la lista es una tarjeta blanca
-     * sobre la ventana gris y los iconos sin color van en un cuadradito gris
-     * medio, con el dibujo en blanco igual que los de color. Un velo blanco
-     * sobre el cristal claro no se ve, y el icono blanco desaparecía con él.
-     */
-    .links {
-        --links-group: rgba(255, 255, 255, 0.06);
-        --links-hover: rgba(255, 255, 255, 0.08);
-        --links-badge: rgba(255, 255, 255, 0.12);
-    }
-
-    :global(:root[data-theme="light"]) .links {
-        --links-group: var(--color-surface-raised);
-        --links-hover: var(--color-accent-dim);
-        /* Gris medio y translúcido, como los iconos grises de Ajustes: sobre la
-           tarjeta blanca da 4:1 con el dibujo blanco. */
-        --links-badge: rgba(0, 0, 0, 0.5);
-    }
-
     /* Una columna estrecha y centrada: esto se abre en un móvil recién
        escaneado, y ahí una lista a lo ancho no aporta nada. */
     .links {
@@ -213,12 +191,12 @@ const counterpartPaths = Object.fromEntries(
         block-size: 5.5rem;
         border-radius: var(--radius-full);
         object-fit: cover;
-        box-shadow: 0 0 0 0.5px var(--mac-border), var(--shadow-md);
+        box-shadow: 0 0 0 1px var(--color-border), var(--shadow-md);
     }
 
     .links__title {
         font-size: var(--text-xl);
-        color: var(--color-accent-strong);
+        color: var(--color-text);
     }
 
     /* La lista agrupada: un bloque redondeado con separadores finos que no
@@ -228,7 +206,7 @@ const counterpartPaths = Object.fromEntries(
         margin: 0;
         padding: 0;
         list-style: none;
-        background: var(--links-group);
+        border: 1px solid var(--color-border);
         border-radius: 10px;
         overflow: hidden;
     }
@@ -238,7 +216,7 @@ const counterpartPaths = Object.fromEntries(
         position: absolute;
         inset-block-start: 0;
         inset-inline: 3.1rem 0;
-        border-block-start: 0.5px solid var(--mac-border);
+        border-block-start: 1px solid var(--color-border);
     }
 
     .links__link {
@@ -258,29 +236,28 @@ const counterpartPaths = Object.fromEntries(
 
     .links__link:hover,
     .links__link:focus-visible {
-        background: var(--links-hover);
+        background: var(--color-tint);
     }
 
-    /* El icono en su cuadradito redondeado, como los de Ajustes. */
+    /* El icono en su cuadradito redondeado, como los de Ajustes: en tinta los de
+       fuera y en morado los de casa, el portfolio y el blog. */
     .links__badge {
         display: grid;
         place-items: center;
         flex: none;
         inline-size: 1.75rem;
         block-size: 1.75rem;
-        background: var(--links-badge);
+        background: var(--color-text);
         border-radius: 7px;
-        color: #fff;
+        color: var(--color-bg);
         font-family: var(--font-mono);
         font-weight: 700;
     }
 
-    .links__badge--site {
-        background: var(--mac-blue);
-    }
-
+    .links__badge--site,
     .links__badge--blog {
-        background: #ff9f0a;
+        background: var(--color-accent);
+        color: var(--white);
     }
 
     .links__name {
@@ -289,13 +266,13 @@ const counterpartPaths = Object.fromEntries(
 
     .links__count {
         font-size: 0.8125rem;
-        color: var(--color-text-subtle);
+        color: var(--color-text);
     }
 
     .links__chevron {
         font-size: 1.25rem;
         line-height: 1;
-        color: var(--color-text-subtle);
+        color: var(--color-text);
     }
 
     /* El icono es una máscara sobre el color del texto, no una imagen suelta. */

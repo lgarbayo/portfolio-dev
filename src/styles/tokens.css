@@ -3,94 +3,81 @@
  * tocar ni un componente — si algún componente necesita un literal, es que
  * falta un token.
  *
- * La web nace oscura: negro puro de fondo con una rejilla de píxeles —toda la
- * web, la página de enlaces incluida— y blancos rotos para el texto. El tema
- * claro (`:root[data-theme="light"]`, más abajo) es el mismo sistema en
- * negativo: papel gris claro, rejilla de puntos oscuros y tinta casi negra; sólo
- * redefine tokens, así que un componente que no use literales no tiene que
- * saber en qué tema está. Va en escala de grises —los
- * canales R, G y B valen lo mismo en cada tono—, porque un gris con una pizca
- * de azul deja de leerse como neutro al lado de uno que no la tiene. El color
- * lo ponen las fotos de las ciudades y nada más; la única excepción es
- * `--color-live`, el morado de lo que está en curso y del prompt.
+ * La web tiene tres colores: blanco, negro y el morado del vídeo de la intro
+ * (`public/assets/ui/gate-intro.mp4`). No hay grises, ni semáforos rojos, ni
+ * azules de sistema. Lo que manda es papel y tinta: en oscuro, blanco sobre
+ * negro; en claro, negro sobre blanco. El tema sólo intercambia los dos, así
+ * que un componente que use los tokens no tiene que saber en cuál está. El
+ * morado es el mismo en los dos y marca lo que está vivo: enlaces, foco, lo que
+ * se señala, lo elegido, lo que está en curso.
  *
- * Sin color con el que marcar jerarquía, la marca el brillo: el acento es lo más
- * claro de la página, el texto corriente queda un escalón por debajo, y de ahí
- * hacia abajo los apagados.
+ * Dos reglas para que no se cuele un cuarto color:
+ * - Blanco y negro van siempre opacos. Una tinta a medias sobre el papel es un
+ *   gris; si algo tiene que pesar menos, es más pequeño, más fino o más claro
+ *   de tamaño, no de color. (La excepción es el fondo sobre una foto: velos y
+ *   paneles, donde debajo no hay papel sino otra imagen.)
+ * - Lo que necesite transparencia —un relleno, una sombra, la rejilla del
+ *   fondo— es morado a medias, que sigue siendo morado.
  *
- * El modo juego no pasa por aquí: conserva su paleta en `game-modals.css` y en
- * las escenas de Phaser.
+ * Fuera de esto quedan las fotos, las capturas de los proyectos y los logos de
+ * empresas y centros, que son de quien son. Y el modo juego, que conserva su
+ * paleta en `game-modals.css` y en las escenas de Phaser.
  *
- * Tampoco pasa `public/rss/styles.xsl`, que se sirve crudo y no puede importar
- * esto: tiene los mismos valores copiados a mano y hay que tocarlo a la vez.
+ * Tampoco pasan por aquí, y llevan los mismos valores copiados a mano:
+ * `public/rss/styles.xsl`, que se sirve crudo, y `lib/favicon.ts`, que pinta en
+ * un canvas fuera de la página.
  */
 
 :root {
     --color-scheme: dark;
-    /* --- Color: superficies ---
-       Negro de terminal, no gris pizarra: la web es oscura y punto, y el fondo
-       es casi negro para que la rejilla, los vóxeles del retrato y las fotos de
-       las ciudades sean lo único que tenga luz. */
-    --color-bg: #000000;
-    --color-surface: #0e0e0e;
-    --color-surface-raised: #161616;
-    --color-border: rgba(235, 235, 235, 0.12);
-    --color-border-strong: rgba(235, 235, 235, 0.26);
-    /* Los paneles van sobre fotos: negro translúcido con desenfoque, como una
-       pantalla puesta delante de la ciudad. */
-    --color-glass-surface: rgba(8, 8, 8, 0.72);
-    --color-glass-border: rgba(235, 235, 235, 0.14);
-    --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 40px rgba(0, 0, 0, 0.5);
 
-    /* --- Color: texto --- */
-    --color-text: #e6e6e6;
-    --color-text-muted: rgba(230, 230, 230, 0.74);
-    --color-text-subtle: rgba(230, 230, 230, 0.5);
+    /* --- Los tres colores ---
+       El morado es el que se ve en el vídeo ya comprimido, no el del proyecto de
+       edición (#8858f0). A la vista son el mismo, pero éste pasa de 4.5:1 tanto
+       sobre blanco como sobre negro, así que sirve para texto en los dos temas. */
+    --white: #ffffff;
+    --black: #000000;
+    --violet: #8757ef;
 
-    /* --- Color: acento --- */
-    --color-accent: #f2f2f2;
-    --color-accent-strong: #ffffff;
-    --color-accent-dim: rgba(242, 242, 242, 0.08);
-    --color-accent-border: rgba(242, 242, 242, 0.3);
-    /* El único color que no es gris: el punto de «en curso», el de contacto y el
-       prompt de la terminal. Es el morado de sistema de macOS en modo oscuro. */
-    --color-live: #bf5af2;
+    /* --- Papeles --- */
+    --color-bg: var(--black);
+    --color-text: var(--white);
+    --color-accent: var(--violet);
+    --color-border: var(--color-text);
+    --color-focus: var(--color-accent);
 
+    /* --- Morado a medias: rellenos, brillos y sombras --- */
+    --color-tint: color-mix(in srgb, var(--violet) 18%, transparent);
+    --color-tint-strong: color-mix(in srgb, var(--violet) 34%, transparent);
+
+    /* --- El fondo sobre una foto ---
+       Los paneles de «Sobre mí» y los degradados de la cabecera y de la barra de
+       abajo. Papel translúcido con desenfoque: lo que asoma es la foto. */
+    --color-glass-surface: color-mix(in srgb, var(--color-bg) 74%, transparent);
+    --color-scrim: color-mix(in srgb, var(--color-bg) 88%, transparent);
 
     /* --- Fondo de píxeles ---
        Una rejilla de puntos de 2 px cada 24 px y, por encima, unos pocos más
        encendidos en una baldosa grande, para que no se lea como una malla
-       perfecta sino como una pantalla. */
-    --pixel-grid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><rect width='2' height='2' fill='%23ebebeb' fill-opacity='.09'/></svg>");
-    --pixel-lit: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='264' height='264'><rect x='120' y='48' width='2' height='2' fill='%23ebebeb' fill-opacity='.3'/><rect x='240' y='0' width='2' height='2' fill='%23ebebeb' fill-opacity='.22'/><rect x='192' y='24' width='2' height='2' fill='%23ebebeb' fill-opacity='.3'/><rect x='216' y='0' width='2' height='2' fill='%23ebebeb' fill-opacity='.4'/><rect x='72' y='0' width='2' height='2' fill='%23ebebeb' fill-opacity='.22'/><rect x='144' y='144' width='2' height='2' fill='%23ebebeb' fill-opacity='.22'/><rect x='72' y='24' width='2' height='2' fill='%23ebebeb' fill-opacity='.4'/></svg>");
+       perfecta sino como una pantalla. El mismo dibujo en los dos temas: el
+       morado se ve igual sobre blanco que sobre negro. */
+    --pixel-grid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><rect width='2' height='2' fill='%238757ef' fill-opacity='.3'/></svg>");
+    --pixel-lit: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='264' height='264' fill='%238757ef'><rect x='120' y='48' width='2' height='2' fill-opacity='.8'/><rect x='240' y='0' width='2' height='2' fill-opacity='.6'/><rect x='192' y='24' width='2' height='2' fill-opacity='.8'/><rect x='216' y='0' width='2' height='2'/><rect x='72' y='0' width='2' height='2' fill-opacity='.6'/><rect x='144' y='144' width='2' height='2' fill-opacity='.6'/><rect x='72' y='24' width='2' height='2'/></svg>");
 
     /* --- Esqueletos ---
-       Lo que ocupa el sitio de algo que aún está cargando: una placa algo más
-       clara que el fondo, con la misma rejilla de píxeles, por la que pasa a
-       saltos una franja con un deje morado. */
-    --skeleton-base: #0f0e12;
-    --skeleton-lit: #24202b;
+       Lo que ocupa el sitio de algo que aún está cargando: una placa teñida de
+       morado, con la misma rejilla de píxeles, por la que pasa a saltos una
+       franja más encendida. Opaca: también tapa fotos. */
+    --skeleton-base: color-mix(in srgb, var(--violet) 12%, var(--color-bg));
+    --skeleton-lit: color-mix(in srgb, var(--violet) 26%, var(--color-bg));
     --skeleton-sweep: linear-gradient(
         100deg,
         transparent 42%,
-        rgba(191, 90, 242, 0.1) 47%,
-        rgba(235, 235, 235, 0.08) 50%,
-        rgba(191, 90, 242, 0.1) 53%,
+        var(--color-tint) 47%,
+        var(--color-tint-strong) 50%,
+        var(--color-tint) 53%,
         transparent 58%
     );
-
-    /* --- Velos ---
-       El fondo de la página medio transparente: el degradado de la cabecera y
-       de la barra de abajo, y el menú a pantalla completa. */
-    --color-scrim: rgba(0, 0, 0, 0.85);
-    --color-scrim-strong: rgba(0, 0, 0, 0.94);
-
-    /* --- Color: acentos secundarios (heredados de los mundos del juego) --- */
-    --color-world-about: #cfcfcf;
-    --color-world-projects: #b4b4b4;
-    --color-world-experience: #9a9a9a;
-    --color-world-contact: #808080;
-    --color-focus: #f2f2f2;
 
     /* --- Tipografía --- */
     --font-sans: "Space Grotesk", "Inter", system-ui, -apple-system, BlinkMacSystemFont,
@@ -105,39 +92,20 @@
     --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Inter",
         system-ui, sans-serif;
 
-    /* --- Ventanas de macOS ---
-       El semáforo con sus colores de verdad y el cristal oscuro de las ventanas
-       en modo oscuro: translúcido, con desenfoque y un filo de luz arriba. Es
-       el único sitio, junto a `--color-live`, donde la web tiene color. */
-    --mac-red: #ff5f57;
-    --mac-yellow: #febc2e;
-    --mac-green: #28c840;
-    --mac-blue: #0a84ff;
-    --mac-window: rgba(28, 28, 30, 0.78);
-    --mac-titlebar: rgba(44, 44, 46, 0.72);
-    --mac-border: rgba(255, 255, 255, 0.12);
-    --mac-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
-    --mac-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.9), 0 22px 70px rgba(0, 0, 0, 0.65);
+    /* --- Ventanas ---
+       Las de macOS, pero dibujadas a tinta: papel, contorno y la sombra morada.
+       El semáforo son los tres colores de la web, en orden: morado, tinta y
+       papel (éste, con su aro, que si no no se vería). */
     --mac-radius: 12px;
-    --mac-blur: blur(28px) saturate(170%);
-    /* La raya bajo la barra de título y el título de la ventana. */
-    --mac-titlebar-border: rgba(0, 0, 0, 0.6);
-    --mac-title-ink: rgba(255, 255, 255, 0.55);
-    /* El desplegable de la barra de menús (Header.astro). */
-    --mac-menu: rgba(40, 40, 42, 0.72);
-    --mac-menu-ink: rgba(255, 255, 255, 0.9);
-    --mac-menu-key: rgba(255, 255, 255, 0.4);
-    --mac-menu-sep: rgba(255, 255, 255, 0.14);
+    --mac-shadow: 0 22px 70px color-mix(in srgb, var(--violet) 26%, transparent);
 
     /* --- Franja de barrido al cambiar de sección (global.css) ---
        Luz sobre negro: se suma con `screen`. En claro es sombra y se multiplica. */
-    --fx-roll-lines: rgba(255, 255, 255, 0.07);
-    --fx-roll-band: 235, 235, 235;
     --fx-roll-blend: screen;
 
     /* --- Cortina de píxeles (`lib/wipe.ts`) ---
        Los destellos de cada bloque antes de asentarse en `--color-bg`. */
-    --wipe-spark: #ebebeb, #9a9a9a, #bf5af2, #0a84ff;
+    --wipe-spark: var(--color-text), var(--color-accent);
 
     /* Escala fluida: cada paso interpola entre móvil y escritorio, así que no
        hacen falta breakpoints tipográficos. */
@@ -204,10 +172,10 @@
     --radius-lg: 20px;
     --radius-full: 9999px;
 
-    /* --- Sombras --- */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+    /* --- Sombras ---
+       Moradas: una sombra negra sobre papel blanco es un gris. */
+    --shadow-md: 0 8px 24px color-mix(in srgb, var(--violet) 24%, transparent);
+    --shadow-lg: 0 24px 60px color-mix(in srgb, var(--violet) 30%, transparent);
 
     /* --- Movimiento ---
        Las duraciones son tokens para que la política de reduced-motion pueda
@@ -243,78 +211,54 @@
  * Tema claro. Lo pone el guion de `BaseHead.astro` antes del primer pintado, a
  * partir de lo que el visitante eligió con el interruptor (`lib/theme.ts`).
  *
- * Mismas reglas que el oscuro, en negativo: grises con R = G = B, la jerarquía
- * la marca el contraste —el acento es lo más oscuro, el texto corriente un
- * escalón por encima— y el único color es `--color-live`, el morado de sistema
- * de macOS en modo claro, oscurecido lo justo para pasar 4.5:1 sobre el papel.
- * Las ventanas pasan a ser las de macOS en claro.
+ * El negativo: papel y tinta se intercambian y el morado se queda. Todo lo demás
+ * sale de ahí.
  */
 :root[data-theme="light"] {
     --color-scheme: light;
 
-    --color-bg: #f2f2f2;
-    --color-surface: #fafafa;
-    --color-surface-raised: #ffffff;
-    --color-border: rgba(22, 22, 22, 0.12);
-    --color-border-strong: rgba(22, 22, 22, 0.28);
-    --color-glass-surface: rgba(250, 250, 250, 0.76);
-    --color-glass-border: rgba(22, 22, 22, 0.12);
-    --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 12px 40px rgba(0, 0, 0, 0.1);
+    --color-bg: var(--white);
+    --color-text: var(--black);
 
-    --color-text: #161616;
-    --color-text-muted: rgba(22, 22, 22, 0.76);
-    --color-text-subtle: rgba(22, 22, 22, 0.62);
-
-    --color-accent: #111111;
-    --color-accent-strong: #000000;
-    --color-accent-dim: rgba(17, 17, 17, 0.06);
-    --color-accent-border: rgba(17, 17, 17, 0.3);
-    --color-live: #9440c9;
-
-    --pixel-grid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><rect width='2' height='2' fill='%23161616' fill-opacity='.11'/></svg>");
-    --pixel-lit: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='264' height='264'><rect x='120' y='48' width='2' height='2' fill='%23161616' fill-opacity='.3'/><rect x='240' y='0' width='2' height='2' fill='%23161616' fill-opacity='.22'/><rect x='192' y='24' width='2' height='2' fill='%23161616' fill-opacity='.3'/><rect x='216' y='0' width='2' height='2' fill='%23161616' fill-opacity='.4'/><rect x='72' y='0' width='2' height='2' fill='%23161616' fill-opacity='.22'/><rect x='144' y='144' width='2' height='2' fill='%23161616' fill-opacity='.22'/><rect x='72' y='24' width='2' height='2' fill='%23161616' fill-opacity='.4'/></svg>");
-
-    --skeleton-base: #e4e3e6;
-    --skeleton-lit: #d2ced8;
-    --skeleton-sweep: linear-gradient(
-        100deg,
-        transparent 42%,
-        rgba(148, 64, 201, 0.1) 47%,
-        rgba(255, 255, 255, 0.55) 50%,
-        rgba(148, 64, 201, 0.1) 53%,
-        transparent 58%
-    );
-
-    --color-scrim: rgba(242, 242, 242, 0.85);
-    --color-scrim-strong: rgba(242, 242, 242, 0.95);
-
-    --color-world-about: #3a3a3a;
-    --color-world-projects: #505050;
-    --color-world-experience: #666666;
-    --color-world-contact: #7c7c7c;
-    --color-focus: #111111;
-
-    --mac-blue: #007aff;
-    --mac-window: rgba(246, 246, 246, 0.82);
-    --mac-titlebar: rgba(232, 232, 232, 0.8);
-    --mac-border: rgba(0, 0, 0, 0.14);
-    --mac-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.8);
-    --mac-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 22px 70px rgba(0, 0, 0, 0.16);
-    --mac-titlebar-border: rgba(0, 0, 0, 0.1);
-    --mac-title-ink: rgba(0, 0, 0, 0.5);
-    --mac-menu: rgba(246, 246, 246, 0.8);
-    --mac-menu-ink: rgba(0, 0, 0, 0.86);
-    --mac-menu-key: rgba(0, 0, 0, 0.36);
-    --mac-menu-sep: rgba(0, 0, 0, 0.1);
-
-    --fx-roll-lines: rgba(0, 0, 0, 0.05);
-    --fx-roll-band: 22, 22, 22;
     --fx-roll-blend: multiply;
-
-    --wipe-spark: #161616, #6b6b6b, #9440c9, #007aff;
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.14);
 }
 
+/*
+ * Los nombres de la paleta anterior, de paso: cada uno apunta ya a uno de los
+ * tres colores, para que lo que aún los usa no se quede sin color mientras se
+ * va cambiando pieza a pieza. Se van con el último que los use.
+ */
+:root {
+    --color-surface: var(--color-bg);
+    --color-surface-raised: var(--color-bg);
+    --color-border-strong: var(--color-border);
+    --color-glass-border: var(--color-border);
+    --shadow-glass: 0 0 transparent;
+
+    --color-text-muted: var(--color-text);
+    --color-text-subtle: var(--color-text);
+
+    --color-accent-strong: var(--color-text);
+    --color-accent-dim: var(--color-tint);
+    --color-accent-border: var(--color-accent);
+    --color-live: var(--color-accent);
+
+    --mac-red: var(--color-accent);
+    --mac-yellow: var(--color-text);
+    --mac-green: var(--color-bg);
+    --mac-blue: var(--color-accent);
+    --mac-window: var(--color-bg);
+    --mac-titlebar: var(--color-bg);
+    --mac-border: var(--color-border);
+    --mac-highlight: 0 0 transparent;
+    --mac-blur: none;
+    --mac-titlebar-border: var(--color-border);
+    --mac-title-ink: var(--color-text);
+    --mac-menu: var(--color-bg);
+    --mac-menu-ink: var(--color-text);
+    --mac-menu-key: var(--color-text);
+    --mac-menu-sep: var(--color-border);
+
+    --fx-roll-lines: var(--color-tint);
+    --fx-roll-band: 135, 87, 239;
+}

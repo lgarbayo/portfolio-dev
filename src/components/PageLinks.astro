@@ -40,30 +40,13 @@ const t = useTranslations(locale);
 </nav>
 
 <style>
-    /*
-     * El relleno de las tarjetas. En oscuro, un velo blanco apenas visible que
-     * deja pasar la rejilla del fondo; en claro ese velo no se distingue del
-     * papel, así que la tarjeta es la superficie un punto más clara que el
-     * fondo y, al pasar por encima, la más clara de todas: el mismo escalón,
-     * hacia arriba en los dos temas.
-     */
-    .pagelinks {
-        --pagelinks-fill: rgba(255, 255, 255, 0.04);
-        --pagelinks-fill-hover: rgba(255, 255, 255, 0.08);
-    }
-
-    :global(:root[data-theme="light"]) .pagelinks {
-        --pagelinks-fill: var(--color-surface);
-        --pagelinks-fill-hover: var(--color-surface-raised);
-    }
-
     .pagelinks {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
         gap: var(--space-3);
         margin-block-start: var(--space-8);
         padding-block-start: var(--space-5);
-        border-block-start: 0.5px solid var(--color-border);
+        border-block-start: 1px solid var(--color-border);
     }
 
     .pagelinks__card {
@@ -71,8 +54,8 @@ const t = useTranslations(locale);
         flex-direction: column;
         gap: var(--space-1);
         padding: var(--space-4);
-        background: var(--pagelinks-fill);
-        border: 0.5px solid var(--mac-border);
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
         border-radius: 10px;
         color: var(--color-text);
         text-decoration: none;
@@ -87,8 +70,8 @@ const t = useTranslations(locale);
 
     .pagelinks__card:hover,
     .pagelinks__card:focus-visible {
-        background: var(--pagelinks-fill-hover);
-        border-color: var(--color-border-strong);
+        background: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg));
+        border-color: var(--color-accent);
     }
 
     .pagelinks__title {
@@ -99,6 +82,6 @@ const t = useTranslations(locale);
 
     .pagelinks__meta {
         font-size: var(--text-xs);
-        color: var(--color-text-subtle);
+        color: var(--color-text);
     }
 </style>

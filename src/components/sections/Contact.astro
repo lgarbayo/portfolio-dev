@@ -34,7 +34,7 @@ const last = places[places.length - 1]!;
     <div class="contact__body">
         <p class="label">{sectionNumber("contact", showBlog)}</p>
         <h2 class="contact__title" id="contact-title">{t("contact.heading")}</h2>
-        <p class="contact__text">{t("contact.description")}</p>
+        <p>{t("contact.description")}</p>
 
         <button class="contact__email" type="button" data-copy={EMAIL} data-copied-label={t("contact.copied")}>
             <span>{EMAIL}</span>
@@ -132,7 +132,7 @@ const last = places[places.length - 1]!;
         font-size: var(--text-xs);
         letter-spacing: var(--tracking-wide);
         text-transform: uppercase;
-        color: var(--color-accent-strong);
+        color: var(--color-text);
         /* Un halo del color del fondo, para que el nombre se lea encima de
            los puntos del globo en los dos temas. */
         text-shadow:
@@ -161,11 +161,7 @@ const last = places[places.length - 1]!;
     .contact__title {
         font-size: clamp(2.5rem, 1.5rem + 4vw, 4.75rem);
         line-height: 1;
-        color: var(--color-accent-strong);
-    }
-
-    .contact__text {
-        color: var(--color-text-muted);
+        color: var(--color-text);
     }
 
     .contact__email {
@@ -192,13 +188,13 @@ const last = places[places.length - 1]!;
         font-size: var(--text-sm);
         letter-spacing: var(--tracking-wide);
         text-transform: uppercase;
-        color: var(--color-text-muted);
+        color: var(--color-text);
         text-decoration: none;
     }
 
     .contact__links:hover,
     .contact__top:hover {
-        color: var(--color-accent-strong);
+        color: var(--color-accent);
     }
 
     .contact__top {

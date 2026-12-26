@@ -148,7 +148,7 @@ const meta = (data: Project["data"]) =>
                     {others.map((project) => (
                         <li>
                             <button class="more__row" type="button" data-sheet-open={`project-${project.data.slug}`}>
-                                <span class="more__name">{project.data.title}</span>
+                                <span>{project.data.title}</span>
                                 <span class="more__tags">{project.data.tags.slice(0, 3).join(" · ")}</span>
                                 <span class="label">{project.data.year ?? ""} +</span>
                             </button>
@@ -165,7 +165,7 @@ const meta = (data: Project["data"]) =>
                     {activities.map((item) => (
                         <li class="activity">
                             <div>
-                                <p class="more__name">{item.data.title}</p>
+                                <p>{item.data.title}</p>
                                 {item.data.description && <p class="activity__text">{item.data.description}</p>}
                                 {item.data.award && <p class="activity__award">★ {item.data.award}</p>}
                             </div>
@@ -213,30 +213,6 @@ const meta = (data: Project["data"]) =>
 </script>
 
 <style>
-    /*
-     * La ventana de Safari, con los grises de macOS de cada tema. Va opaca,
-     * no con el cristal de `--mac-window`, y la barra de direcciones es una
-     * píldora dentro de la barra de título: ninguno de los dos tiene token. En
-     * claro, con los valores del oscuro la dirección era blanco sobre gris
-     * claro —no se leía— y la ventana casi negra asomaba por debajo de la
-     * barra de título translúcida y la dejaba sucia.
-     */
-    .work {
-        --slide-window: #1c1c1e;
-        --slide-address-fill: rgba(255, 255, 255, 0.08);
-        --slide-address-ink: rgba(255, 255, 255, 0.7);
-        --slide-address-glyph: rgba(255, 255, 255, 0.35);
-        --slide-vignette: rgba(0, 0, 0, 0.55);
-    }
-
-    :global(:root[data-theme="light"]) .work {
-        --slide-window: #f6f6f6;
-        --slide-address-fill: rgba(0, 0, 0, 0.06);
-        --slide-address-ink: rgba(0, 0, 0, 0.7);
-        --slide-address-glyph: rgba(0, 0, 0, 0.45);
-        --slide-vignette: rgba(0, 0, 0, 0.22);
-    }
-
     /* --- Clavado: una franja de scroll por proyecto destacado --- */
 
     .work__pin {
@@ -264,7 +240,7 @@ const meta = (data: Project["data"]) =>
 
     .work__title {
         font-size: var(--text-2xl);
-        color: var(--color-accent-strong);
+        color: var(--color-text);
     }
 
     .work__list {
@@ -283,7 +259,7 @@ const meta = (data: Project["data"]) =>
         background: none;
         border: 0;
         border-block-end: 1px solid var(--color-border);
-        color: var(--color-text-subtle);
+        color: var(--color-text);
         font-family: var(--font-pixel);
         font-size: var(--text-sm);
         letter-spacing: var(--tracking-wide);
@@ -295,7 +271,7 @@ const meta = (data: Project["data"]) =>
 
     .work__item:hover,
     .work__item[aria-current] {
-        color: var(--color-accent-strong);
+        color: var(--color-accent);
     }
 
     .work__item[aria-current] .work__number::before {
@@ -351,18 +327,17 @@ const meta = (data: Project["data"]) =>
         margin-inline: auto;
         padding: 0.2rem 0.9rem;
         overflow: hidden;
-        background: var(--slide-address-fill);
+        background: var(--color-tint);
         border-radius: 6px;
         font-weight: 400;
         text-align: center;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: var(--slide-address-ink);
     }
 
     .slide__address::before {
         content: "⌕ ";
-        color: var(--slide-address-glyph);
+        color: var(--color-accent);
     }
 
     /* La captura en 16:9 y la ventana a su medida: el ancho sale del alto que
@@ -381,7 +356,6 @@ const meta = (data: Project["data"]) =>
     .slide__screen {
         position: relative;
         inline-size: min(100%, calc(var(--view-height, 50svh) * 16 / 9));
-        background: var(--slide-window);
         transform: rotateY(-10deg) rotateX(2deg);
         transform-origin: left center;
         transition: transform var(--duration-slower) var(--ease-out);
@@ -397,8 +371,8 @@ const meta = (data: Project["data"]) =>
         position: absolute;
         inset: 0;
         background:
-            repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
-            radial-gradient(ellipse at center, transparent 55%, var(--slide-vignette) 100%);
+            repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 7%, transparent) 0 1px, transparent 1px 3px),
+            radial-gradient(ellipse at center, transparent 60%, var(--color-tint) 100%);
         pointer-events: none;
     }
 
@@ -449,7 +423,7 @@ const meta = (data: Project["data"]) =>
         font-size: var(--text-xl);
         font-weight: 400;
         text-transform: uppercase;
-        color: var(--color-accent-strong);
+        color: var(--color-text);
     }
 
     .slide__description {
@@ -457,7 +431,7 @@ const meta = (data: Project["data"]) =>
         -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        color: var(--color-text-muted);
+        color: var(--color-text);
     }
 
     .slide__actions {
@@ -481,7 +455,7 @@ const meta = (data: Project["data"]) =>
     }
 
     .slide__link:hover {
-        color: var(--color-accent-strong);
+        color: var(--color-accent);
         text-decoration: underline;
     }
 
@@ -528,15 +502,11 @@ const meta = (data: Project["data"]) =>
     }
 
     .more__row:hover {
-        background: var(--color-accent-dim);
-    }
-
-    .more__name {
-        color: var(--color-text);
+        background: var(--color-tint);
     }
 
     .more__tags {
-        color: var(--color-text-subtle);
+        color: var(--color-text);
         font-size: var(--text-xs);
     }
 
@@ -554,7 +524,7 @@ const meta = (data: Project["data"]) =>
 
     .activity__text {
         margin-block-start: var(--space-1);
-        color: var(--color-text-muted);
+        color: var(--color-text);
         font-size: var(--text-xs);
     }
 
@@ -640,7 +610,7 @@ const meta = (data: Project["data"]) =>
         }
 
         .work__item[aria-current] {
-            border-color: var(--color-live);
+            border-color: var(--color-accent);
         }
 
         .slide__screen {

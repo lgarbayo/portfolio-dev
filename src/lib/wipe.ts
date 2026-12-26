@@ -26,7 +26,7 @@ const BLOCK = 24;
 /** Margen tras el cual la capa se retira sola aunque nadie la haya retirado. */
 const SAFETY_MS = COVER_MS + REVEAL_MS + 1200;
 /** Si los tokens no se pueden leer: los del tema oscuro. */
-const FALLBACK_SPARK = ["#ebebeb", "#9a9a9a", "#bf5af2", "#0a84ff"];
+const FALLBACK_SPARK = ["#ffffff", "#8757ef"];
 const FALLBACK_FILL = "#000";
 
 /**

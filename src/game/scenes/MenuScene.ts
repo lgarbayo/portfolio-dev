@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import type { PortfolioWorld } from "../data/portfolioWorlds";
 import { PAD_EVENT, type PadButton } from "../pad";
+import { byTouch, legible, textsOf } from "../ui";
 
 export class MenuScene extends Phaser.Scene {
     private cursor?: Phaser.GameObjects.Sprite;
@@ -84,6 +85,7 @@ export class MenuScene extends Phaser.Scene {
         const listX = width * 0.3;
         const listY = height * 0.31;
         const spacing = 76;
+        const { worlds: names } = textsOf(this);
 
         this.cursor = this.add.sprite(listX - 52, listY, "player").setScale(0.1);
         this.cursor.play("player-run");
@@ -92,7 +94,7 @@ export class MenuScene extends Phaser.Scene {
             const row = this.add.container(listX, listY + index * spacing);
             const badge = this.add.rectangle(-12, 0, 30, 30, world.color).setOrigin(0.5);
             const name = this.add
-                .text(22, 0, `${index + 1}. ${world.title}`, {
+                .text(22, 0, `${index + 1}. ${(names[world.id] ?? world.id).toUpperCase()}`, {
                     fontFamily: "monospace",
                     fontSize: "32px",
                     color: "#F5DEB3",
@@ -118,23 +120,22 @@ export class MenuScene extends Phaser.Scene {
     }
 
     private createHint(width: number, height: number) {
-        const isTouchDevice = this.sys.game.device.input.touch;
-        const hint = isTouchDevice
-            ? "D-PAD TO CHOOSE · A TO START"
-            : "ENTER/SPACE TO START · BACKSPACE TO RETURN";
+        const { menuHint, credits } = textsOf(this);
+        const hint = (byTouch() ? menuHint.touch : menuHint.keys).toUpperCase();
+        const zoom = legible(this);
 
         this.add
             .text(width / 2, height * 0.82, hint, {
                 fontFamily: "monospace",
-                fontSize: "20px",
+                fontSize: `${20 * zoom}px`,
                 color: "#8DA0BF",
             })
             .setOrigin(0.5);
 
         this.add
-            .text(width / 2, height * 0.9, "© 2026 Luis Garbayo Fernández · MADE WITH PHASER && TS", {
+            .text(width / 2, height * 0.9, credits, {
                 fontFamily: "monospace",
-                fontSize: "18px",
+                fontSize: `${18 * Math.min(zoom, 1.4)}px`,
                 color: "#5CE68E",
             })
             .setOrigin(0.5);

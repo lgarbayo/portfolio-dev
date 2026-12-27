@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import type { PortfolioWorld } from "../data/portfolioWorlds";
 import { createPadState, PAD_EVENT, type PadButton, type PadState } from "../pad";
+import { byTouch, legible, textsOf } from "../ui";
 
 export class WorldScene extends Phaser.Scene {
     private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -250,38 +251,28 @@ export class WorldScene extends Phaser.Scene {
     }
 
     private createHintText() {
-        const { width } = this.scale;
-        const padding = 20;
+        const { worldHint } = textsOf(this);
+        const zoom = legible(this);
+        const [margin, padding] = [20, 20];
 
-        const background = this.add.graphics();
-        background.fillStyle(0x000000, 0.6);
-        background.fillRoundedRect(0, 0, 450, 100, 10);
-        background.lineStyle(1, 0x5CE68E, 0.3);
-        background.strokeRoundedRect(0, 0, 450, 100, 10);
-
-        if (this.sys.game.device.input.touch) {
-            this.hintText = this.add.text(225, 50, 'D-pad to move • A to jump. Press B on\nthe pipe or START to return to the menu', {
-                fontSize: '17px',
-                color: '#ffffff',
-                fontFamily: 'monospace',
-                align: 'right',
-                lineSpacing: 6
-            });
-        } else {
-            this.hintText = this.add.text(225, 50, '← → Arrows to move ↑ to jump. Hold B to\nenter the pipe and return to the menu', {
-                fontSize: '17px',
-                color: '#ffffff',
-                fontFamily: 'monospace',
-                align: 'right',
-                lineSpacing: 6
-            });
-        }
-
-        this.hintText.setOrigin(0.5, 0.5);
+        this.hintText = this.add.text(padding, padding, byTouch() ? worldHint.touch : worldHint.keys, {
+            fontSize: '17px',
+            color: '#ffffff',
+            fontFamily: 'monospace',
+            lineSpacing: 6
+        });
         this.hintText.setAlpha(0.85);
 
-        const container = this.add.container(width - 450 - padding, padding);
+        const [width, height] = [this.hintText.width + padding * 2, this.hintText.height + padding * 2];
+        const background = this.add.graphics();
+        background.fillStyle(0x000000, 0.6);
+        background.fillRoundedRect(0, 0, width, height, 10);
+        background.lineStyle(1, 0x5CE68E, 0.3);
+        background.strokeRoundedRect(0, 0, width, height, 10);
+
+        const container = this.add.container(this.scale.width - width * zoom - margin, margin);
         container.add([background, this.hintText]);
+        container.setScale(zoom);
         container.setScrollFactor(0);
         container.setDepth(100);
     }

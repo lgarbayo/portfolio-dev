@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { portfolioWorlds } from "../data/portfolioWorlds";
+import { textsOf } from "../ui";
 
 /**
  * Tiempo mínimo en pantalla.
@@ -99,7 +100,7 @@ export class BootScene extends Phaser.Scene {
             .setOrigin(0.5);
 
         this.add
-            .text(width / 2, height * 0.44, "CARGANDO", {
+            .text(width / 2, height * 0.44, textsOf(this).loading.toUpperCase(), {
                 fontFamily: "monospace",
                 fontSize: "18px",
                 color: "#8DA0BF",

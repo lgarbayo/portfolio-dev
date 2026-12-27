@@ -1,6 +1,6 @@
 export type PortfolioWorld = {
+    /** También el de su ventana (`<id>Modal`) y el de su nombre en los textos. */
     id: string;
-    title: string;
     color: number;
     position: { x: number; y: number };
     background: {
@@ -17,7 +17,6 @@ export type PortfolioWorld = {
 export const portfolioWorlds: PortfolioWorld[] = [
     {
         id: "about",
-        title: "ABOUT ME",
         color: 0xffc857,
         position: { x: 240, y: 420 },
         background: {
@@ -36,7 +35,6 @@ export const portfolioWorlds: PortfolioWorld[] = [
     },
     {
         id: "projects",
-        title: "PROJECTS",
         color: 0x00bfb2,
         position: { x: 520, y: 320 },
         background: {
@@ -55,7 +53,6 @@ export const portfolioWorlds: PortfolioWorld[] = [
     },
     {
         id: "experience",
-        title: "EXPERIENCE",
         color: 0xff6b6b,
         position: { x: 1040, y: 320 },
         background: {
@@ -74,7 +71,6 @@ export const portfolioWorlds: PortfolioWorld[] = [
     },
     {
         id: "contact",
-        title: "CONTACT",
         color: 0x6a4c93,
         position: { x: 1180, y: 520 },
         background: {

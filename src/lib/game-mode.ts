@@ -2,6 +2,7 @@ import { keyboardIsClaimed } from "./shortcuts";
 import { track } from "./analytics";
 import type { GameHandle } from "@/game/host";
 import { isPadButton, type PadButton } from "@/game/pad";
+import type { GameTexts } from "@/game/texts";
 
 /**
  * Teclas que, además de mover el juego (eso lo hace Phaser por su cuenta), hunden
@@ -283,7 +284,8 @@ export function initGameMode(): void {
 
         try {
             const { mountGame } = await import("@/game/host");
-            handle = mountGame(stage);
+            const texts = JSON.parse(overlay.dataset.gameTexts!) as GameTexts;
+            handle = mountGame(stage, { texts });
             overlay.setAttribute("data-game-state", "ready");
             track("game_ready", { load_ms: Math.round(performance.now() - started) });
         } catch (error) {

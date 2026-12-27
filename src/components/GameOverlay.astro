@@ -1,6 +1,7 @@
 ---
 import GameModals from "./GameModals.astro";
 import { useTranslations, type Locale } from "@/i18n/index";
+import type { GameTexts } from "@/game/texts";
 
 interface Props {
     locale: Locale;
@@ -8,6 +9,23 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+
+// Lo que escribe el lienzo. `game-mode.ts` se lo pasa a Phaser al montarlo.
+const texts: GameTexts = {
+    loading: t("game.loading"),
+    credits: `${t("footer.copyright")} · ${t("game.credits")}`,
+    menuHint: { keys: t("game.menu.hint"), touch: t("game.menu.hintTouch") },
+    worldHint: {
+        keys: `${t("game.world.move")}\n${t("game.world.goal")}`,
+        touch: `${t("game.world.moveTouch")}\n${t("game.world.goal")}`,
+    },
+    worlds: {
+        about: t("nav.about"),
+        projects: t("nav.projects"),
+        experience: t("nav.experience"),
+        contact: t("nav.contact"),
+    },
+};
 
 /*
  * El modo juego vive dentro de una consola portátil: el canvas de Phaser es su
@@ -29,6 +47,7 @@ const t = useTranslations(locale);
     aria-label={t("game.overlay.label")}
     aria-hidden="true"
     data-game-overlay
+    data-game-texts={JSON.stringify(texts)}
 >
     <button
         class="overlay__close"

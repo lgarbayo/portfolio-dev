@@ -4,6 +4,7 @@ import { MenuScene } from "./scenes/MenuScene";
 import { WorldScene } from "./scenes/WorldScene";
 import { portfolioWorlds } from "./data/portfolioWorlds";
 import { createPadState, PAD_EVENT, type PadButton } from "./pad";
+import type { GameTexts } from "./texts";
 
 /**
  * Contrato entre la página y el juego.
@@ -11,6 +12,10 @@ import { createPadState, PAD_EVENT, type PadButton } from "./pad";
  * Una interfaz tipada y no globales de `window`: si el cableado se rompe, lo dice
  * el compilador, y no un dispositivo real, tarde.
  */
+
+export interface MountOptions {
+    texts: GameTexts;
+}
 
 export interface GameHandle {
     /**
@@ -42,7 +47,7 @@ export interface GameHandle {
     destroy(): void;
 }
 
-export function mountGame(container: HTMLElement): GameHandle {
+export function mountGame(container: HTMLElement, options: MountOptions): GameHandle {
     const game = new Phaser.Game({
         type: Phaser.AUTO,
         parent: container,
@@ -66,6 +71,7 @@ export function mountGame(container: HTMLElement): GameHandle {
     // El registro es el canal por el que las escenas leen el estado que viene de
     // la página. Se siembra antes de que arranque ninguna escena.
     game.registry.set("portfolioWorlds", portfolioWorlds);
+    game.registry.set("texts", options.texts);
     game.registry.set("inputBlocked", false);
 
     const pad = createPadState();

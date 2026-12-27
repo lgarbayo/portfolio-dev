@@ -4,68 +4,81 @@
 
 [Visit lgarbayo.com](https://lgarbayo.com) · [Blog](https://lgarbayo.com/en/blog/) · [Medium](https://medium.com/@lugarbayo)
 
-![Hero: a macOS Terminal window types Luis's name, role and current work on the left; a colour cutout portrait on the right, over a black background of pixels](docs/images/hero.png)
+![Cover: LUIS GARBAYO in big hand-cut letters on two lines, white on black, with a small ink figure typing at his desk](docs/images/hero.png)
 
 ## About
 
 My personal portfolio brings together my work in software and AI, with a particular
 interest in healthcare and building technology that improves people's lives.
 
-The site is available in **English, Spanish and Galician**, dark only, and styled like a
-screen: a black background lit by a grid of pixels, a pixel typeface, a header with the
-languages and a QR code, and a bottom bar with the current section, the copyright, a link to
-this code and the time in Madrid.
-Some pieces borrow the look of macOS windows — the Terminal in the hero, a Safari window
-for the projects, the detail sheets, the QR and the links page. Its original 2D game
-remains available through **Game Mode**, using the same portfolio content as the main
-website.
+The site is available in **English, Spanish and Galician**, in a dark and a light theme, and
+drawn like ink on paper: black, white and gray, a pixel typeface, and an ink figure who does
+the work. Purple belongs to the welcome screen and to the windows inside the game; elsewhere
+it only lights up on a few things you point at. A fixed frame holds the page: a header with
+my name, the languages, a QR code and the theme switch, and a bottom bar with the current
+section, the copyright, a link to this code and the time in Madrid.
+
+Its original 2D game remains available through **Game Mode**, using the same portfolio
+content as the main website.
 
 ## Website previews
 
-### Home
+### Cover and contents
 
-A Terminal window answers `whoami`, `cat role.txt` and `cat now.md`, typed once per
-visit. Next to it, a colour cutout of my photo drawn by a small WebGL shader: it resolves
-from a coarse mosaic on arrival, follows the cursor like a card (or the tilt of the phone),
-and glitches like a CRT now and then. Nothing in it distorts the face.
+A welcome screen types *work in progress...* and, on *Let's see*, plays the intro of my
+channel: the figure gets up from his desk and jumps. He lands on the cover, back in his
+chair, and the letters of my name shake. The cover lifts like the page of a notebook, by
+scrolling or by pulling its corner.
+
+Under it, the contents: one panel per section, plus Game Mode. The figure acts out each one
+when you point at it; when nobody does, the panels take turns. The home ends there — every
+section is its own page, and my name in the header leads back.
+
+![Contents, in the light theme: six panels like a comic page, each with the ink figure in a different scene](docs/images/contents.png)
 
 ### About, experience and education
 
-Three glass panels over photos of Ourense, A Coruña and Madrid. The photos stay pinned
-while the cities change behind the panels, on every screen size; each change cuts like a
-TV channel. Each entry opens a detail sheet with tasks, photos and links.
+Three speech bubbles next to a black and white photo that peeks out of its frame. The figure
+runs and jumps from one to the next. Each bubble opens a window with the full list, and each
+entry opens another with its tasks, photos and links.
 
-![Three panels — About, Experience, Education — over a dusk photo of the Ponte do Milenio in Ourense](docs/images/about.jpg)
+![About: three speech bubbles reading AI, 10 and 21, with the ink figure standing on one, and a cut-out black and white photo of Luis](docs/images/about.png)
 
-### Selected work
+### Projects
 
-A numbered list of featured projects next to a Safari window with the project's address.
-Scrolling or picking a project changes the window; *Open +* shows its key points, stack
-and links. On phones the list becomes a row of numbers above the window. Below, the
-rest of the projects and other activities.
+A wall of short videos, one per featured project, in black and white. Point at one and it
+takes its colors, while the bottom bar says which it is; open it for the video, key points,
+stack and links. *More projects* opens the rest, and other activities roll by underneath.
 
-![Selected work: the list of featured projects and the Agentic Smart Health viewer in a Safari window](docs/images/projects.png)
+![Projects: a wall of tilted video cards in black and white, one of them in color](docs/images/projects.png)
 
-### Interactive stack
+### Stack
 
 An ink keyboard, drawn as SVG, with the ink figure hopping from key to key. Point at, tap or
 type a key to call it over, drag to turn the board, and optionally enable key sounds. Each
 group opens the full list of technologies.
 
-![Interactive keyboard surrounded by technology categories](docs/images/stack.png)
+![Stack: an ink keyboard with technology logos on its keys, the figure standing on one, and the technology groups around it](docs/images/stack.png)
+
+### Press and blog
+
+Two panels: in one the figure talks into a microphone, in the other he writes. They open the
+press coverage and the articles, with the RSS feed.
+
+![Press and blog: the figure at a microphone on the left and a sheet of paper with a pencil on the right](docs/images/press.png)
 
 <details>
-<summary>Contact and mobile hero</summary>
+<summary>Contact and mobile</summary>
 
-A line-drawn globe you can turn. The ink figure runs home to Ourense, the marked point, and
-then to wherever you point.
+A line-drawn globe you can turn. The ink figure starts somewhere far away and runs home to
+Ourense, the marked point; after that, he goes wherever you point.
 
-![Contact: email, links and résumé on the left, a dotted globe with the route on the right](docs/images/contact.png)
+![Contact: email, links and résumé on the left, a line-drawn globe on the right, with the figure running home to the point that marks Ourense](docs/images/contact.png)
 
-On mobile the Terminal sits above the portrait, and the header menu holds the sections
-and the languages.
+On phones everything stacks in one column, and the things that react to the cursor take
+turns on their own.
 
-<img src="docs/images/hero-mobile.png" alt="Mobile hero: the Terminal window with the name and role above the colour portrait" width="390" />
+<img src="docs/images/hero-mobile.png" alt="Mobile cover: the name on two lines with the ink figure at his desk" width="390" />
 
 </details>
 
@@ -76,38 +89,37 @@ Screenshots are stored in `docs/images/` and show the local production build.
 - **Between pages:** the ink figure brings the new page in, a different way each time —
   towing it on a rope, pulling it down like a blind, pushing the old one out. It moves the
   browser's own View Transition snapshots (`src/lib/carry.ts`).
-- **Between sections:** while scrolling, the edge between two sections breaks into pixels
-  and a scan band rolls down the screen; when you stop, the blocks switch off and nothing
-  is left on top of the content. Section titles type themselves the first time they show.
-- **While loading:** images, the portrait, the keyboard and the CV viewer show pixel
-  skeletons — the portrait's is a block silhouette of the cutout.
+- **Between themes:** an eclipse on the switch and, at totality, the figure brings the same
+  page in the other theme.
+- **On arrival:** section titles type themselves the first time they show.
+- **While loading:** late images show a skeleton with a sweep of light, and come in by steps.
 
-Everything has a still fallback: with reduced motion, without WebGL or without JavaScript
-the same content is there, without the effects.
+Everything has a still fallback: with reduced motion or without JavaScript the same content
+is there, already drawn in the HTML, without the effects.
 
 ## Portfolio sections
 
-1. **Home:** the Terminal with name, role and what I am doing now, and the portrait.
-2. **About:** About, Experience and Education as panels over three cities, with
-   languages, certifications and English/Spanish CVs.
-3. **Projects:** featured work in a Safari window, more projects and other activities.
-4. **Stack:** an interactive keyboard and technology categories.
-5. **In the press:** coverage in HISTORA, Faro de Vigo, La Voz de Galicia, Atlántico and La Región.
-6. **Blog:** the latest articles; the full index, tag pages and localized RSS feeds live
-   under `/blog`, with a link to my articles on Medium.
-7. **Contact:** email (click to copy), links and the globe.
+1. **Home:** the cover and, underneath, the contents.
+2. **About:** who I am, experience and education, with languages, certifications and
+   English/Spanish CVs.
+3. **Projects:** the wall of featured work, more projects and other activities.
+4. **Stack:** the keyboard and the technology groups.
+5. **Press & blog:** coverage in HISTORA, Faro de Vigo, La Voz de Galicia, Atlántico and
+   La Región, and the articles. The full index, tag pages and localized RSS feeds live under
+   `/blog`, with a link to my articles on Medium.
+6. **Contact:** email (click to copy), links, CVs and the globe.
 
-Every page links to the others: subpages have a way back and a breadcrumb, and end with
-cards to the next place to go (previous and next article, the blog index, home, the links
-page). `/links` — where the QR in the header points — gathers every channel in one list.
+Links to the old one-page site (`/en/#projects`) still land on the right page. Blog pages have
+a way back and a breadcrumb, and end with cards to the next place to go. `/links` — where the
+QR in the header points — gathers every channel in one list.
 
 ## Game Mode
 
 Inspired by the **iconic worlds of Super Mario Bros**, the game features custom-designed
 character sprites and four worlds — about, projects, experience and contact — that blend
-nostalgia with the portfolio. Its panels share the website's profile, projects,
-experience, education, languages, certifications, activities and press links. It plays
-with the keyboard or with touch controls.
+nostalgia with the portfolio. The game keeps its own colors; the windows each world opens
+look like the rest of the site and share its content, with a link to the full section. It
+plays with the keyboard or with touch controls, in the three languages.
 
 ![Sprite sheet: four frames of a pixel-art character with brown hair and a blue jumper — standing, walking, jumping and facing forward](public/assets/sprites/player.png)
 
@@ -131,7 +143,8 @@ npm run medium:sync  # refresh the saved copy of the Medium feed
 ```
 
 The development server defaults to `http://localhost:4321`. Opening `/` selects
-the visitor's language and lands on the hero; the name in the header also returns there.
+the visitor's language and lands on the cover; the name in the header leads back to the
+contents, and from there to the cover.
 
 For a quick validation without generating a production build:
 
@@ -149,10 +162,11 @@ src/
   i18n/         interface strings (en.json is the contract; es.json and gl.json translate it)
   components/   layout, sections, the header, the bottom bar and page links
   game/         the Phaser game — host.ts is its only entry point
+  assets/       the drawings as data: lettering, the figure's poses, the photo outline, the world
   lib/          shared data and client behaviour (sections, transitions, keyboard, globe, game)
-public/assets/  committed images, logos, flags, city photos and game assets
+public/assets/  committed images, project clips, logos, flags and game assets
 docs/images/    website screenshots used in this README
-scripts/        build-time checks, the Medium sync and the portrait and globe generators
+scripts/        build-time checks, the Medium sync and the generators of the lettering, the globe and the QR
 ```
 
 Adding a project, a job or a blog post means adding a file under `src/content/` — no
@@ -188,11 +202,11 @@ reduced motion.
 
 Every locale gets a feed at `/<locale>/rss.xml`. Opening one in a browser shows a readable
 page rather than raw XML — that is `public/rss/styles.xsl`, a stylesheet the browser applies
-on its own, leaving the file itself untouched for feed readers. The Blog section and menu
-entry appear only once a published post exists.
+on its own, leaving the file itself untouched for feed readers. The blog half of
+Press & blog appears only once a published post exists.
 
-**Medium.** I also publish on [Medium](https://medium.com/@lugarbayo). The blog and the home
-page link to it, and the links page shows it next to the blog with its article count. The
+**Medium.** I also publish on [Medium](https://medium.com/@lugarbayo). The blog
+links to it, and the links page shows it next to the blog with its article count. The
 build reads the Medium RSS feed (`src/lib/medium.ts`); if Medium does not answer, it uses the
 copy in `src/data/medium-feed.xml`, which `npm run medium:sync` refreshes.
 
@@ -216,7 +230,7 @@ Two things the default GA setup would get wrong here, both handled in code:
   *Page changes based on browser history events* in Enhanced Measurement or every navigation
   counts twice.
 - **Most of the site isn't a link.** The QR, the CV viewer, game mode, the detail sheets, the
-  Stack keyboard, the shortcuts — none of them change the URL. They send their own events,
+  Stack keyboard — none of them change the URL. They send their own events,
   declared either as `data-track` attributes in the markup or as `track()` calls in the
   module that owns the interaction.
 
@@ -227,27 +241,24 @@ advertising signals stay denied for good and are never asked about.
 
 ## Generated media
 
-Everything the site serves is committed, so a build never runs a model; the only thing
-it fetches is the Medium feed, and it has a saved copy for when that fails. Two scripts
-regenerate the generated pieces; their sources live in the gitignored `assets-src/`.
+Everything the site serves is committed, so a build only fetches the Medium feed, and it has
+a saved copy for when that fails. The drawn pieces have their own scripts:
 
-**Hero portrait** — `scripts/portrait/make_portrait.py` cuts the person out of
-`assets-src/portrait/luis-source.jpg` with SAM (Segment Anything, ViT-H), using a box and a
-few positive and negative points, and writes `public/assets/ui/portrait.webp` (the colour
-cutout with alpha, which is also the still fallback) and `portrait.json` (its size and the
-block silhouette used as its loading skeleton). The mask is cached next to the source, so
-reframing does not need a GPU.
-
-```bash
-python scripts/portrait/make_portrait.py            # uses the cached mask
-python scripts/portrait/make_portrait.py --refresh  # runs SAM again (CUDA if available)
-```
+**Cover lettering** — `scripts/hero/draw_name.py` holds the letters, drawn by hand as
+coordinates, wears their edges and vectorizes them with potrace into
+`src/assets/hero/name.json`.
 
 **Contact globe** — `scripts/globe/make_world.py` turns Natural Earth's public domain
 polygons into the outlines in `src/assets/contact/world.json`, which the browser draws.
 
-**Favicon** — a minifigure of me, cut out with the same SAM model and cropped to the head
-and shoulders, in the three sizes the site uses (`public/favicon-16.png`, `-32` and `-180`).
+**Links QR** — `scripts/make-links-qr.mjs` writes `public/assets/ui/links-qr.svg`.
+
+**Project clips** — short silent loops in `public/assets/projects/clips/`, each with its still
+image. `public/assets/projects/sources.json` says where each one comes from.
+
+**Favicon** — an L that a moon covers and uncovers, the same eclipse as the theme switch.
+`src/lib/favicon.ts` draws and animates it; `public/favicon.svg` and the three PNG sizes
+(`-16`, `-32` and `-180`) are its first frame.
 
 ## License
 
@@ -259,9 +270,6 @@ MIT — see [LICENSE.md](LICENSE.md).
 
 - **Character Sprite**: Custom design by Luis Garbayo Fernández
 - **Typeface**: [Departure Mono](https://departuremono.com) by Helena Zhang, SIL Open Font License 1.1
-- **City photos** (Wikimedia Commons): *Ponte do Milenio, Ourense* by Gregorio Puga Bailón (CC BY 2.0);
-  *Torre de Hércules* by Galajatuna (CC BY-SA 3.0 ES); *Edificio España and Gran Vía at night* by Tim Adams (CC BY 3.0)
 - **Land polygons**: [Natural Earth](https://www.naturalearthdata.com), public domain
-- **Segmentation**: [Segment Anything](https://github.com/facebookresearch/segment-anything) (SAM ViT-H), Apache 2.0
 - **Game Inspiration**: Super Mario Bros® is a registered trademark of Nintendo Co., Ltd.
   This project is a personal portfolio and is not affiliated with, endorsed by, or connected to Nintendo.

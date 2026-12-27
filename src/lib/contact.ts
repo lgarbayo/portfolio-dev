@@ -1,96 +1,99 @@
 import { copyText } from "./copy-text";
+import type { ContactWorld } from "./contact-world";
+import { gateOpened } from "./gate";
+import { pageArrived } from "./page-transition";
 import { prefersReducedMotion } from "./reduced-motion";
-import { supportsWebGL } from "./three/support";
 
 /**
- * Contacto: copiar el correo con un clic y montar el globo cuando se ve.
+ * Contacto: copiar el correo con un clic y poner en marcha el mundo.
  *
- * El globo sigue la misma regla que el retrato del hero: la imagen fija va en
- * el HTML, y la escena se carga —en cualquier pantalla, también táctil— con
- * WebGL, sin movimiento reducido y cuando la sección se acerca a la pantalla.
+ * El mundo ya está dibujado en el HTML; lo que lo mueve se carga al acercarse a la
+ * pantalla y después de la bienvenida. Con movimiento reducido también se gira y se
+ * señala, pero sin carreras: el muñeco aparece en el sitio.
  */
 
-let cleanup: (() => void) | null = null;
-let generation = 0;
+/** Lo que se queda puesto el «Copiado». */
+const COPIED_MS = 2400;
+/** Lo que se le ve de lejos antes de echar a correr. */
+const READY_MS = 500;
+
+let teardown: (() => void) | null = null;
 
 export function initContact(): void {
     destroyContact();
-    const mine = generation;
-    const section = document.getElementById("contact");
+    const section = document.querySelector<HTMLElement>("[data-contact]");
     if (!section) return;
 
-    const disposers: Array<() => void> = [];
+    const abort = new AbortController();
+    const { signal } = abort;
+    let world: ContactWorld | null = null;
+    let reset = 0;
+    let start = 0;
 
     // --- Copiar el correo ---
-    const copyButton = section.querySelector<HTMLButtonElement>("[data-copy]");
-    const status = copyButton?.querySelector<HTMLElement>("[data-copy-status]");
-    const idle = status?.textContent ?? "";
-    let reset = 0;
-    const onCopy = async () => {
-        if (!copyButton) return;
-        const copied = await copyText(copyButton.dataset.copy ?? "");
-        // No se deja: el correo queda seleccionado, a falta de Ctrl+C.
-        if (!copied) window.getSelection()?.selectAllChildren(copyButton.firstElementChild ?? copyButton);
-        if (status) status.textContent = (copied ? copyButton.dataset.copiedLabel : copyButton.dataset.failedLabel) ?? idle;
-        window.clearTimeout(reset);
-        reset = window.setTimeout(() => {
-            if (status) status.textContent = idle;
-        }, 1800);
-    };
-    copyButton?.addEventListener("click", onCopy);
-    disposers.push(() => {
-        copyButton?.removeEventListener("click", onCopy);
-        window.clearTimeout(reset);
-    });
 
-    // --- Globo ---
-    const container = section.querySelector<HTMLElement>("[data-contact-globe]");
-    const labels = section.querySelector<HTMLElement>("[data-globe-labels]");
-    const canMount =
-        container &&
-        labels &&
-        !prefersReducedMotion() &&
-        "IntersectionObserver" in window;
-
-    if (canMount) {
-        let scene: { destroy: () => void } | null = null;
-        const observer = new IntersectionObserver(
-            async (entries, self) => {
-                if (!entries.some((entry) => entry.isIntersecting)) return;
-                self.disconnect();
-                if (mine !== generation || !supportsWebGL()) return;
-                const { createGlobeScene } = await import("./three/globe-scene");
-                if (mine !== generation) return;
-                try {
-                    scene = await createGlobeScene(
-                        container,
-                        container.dataset.mask!,
-                        JSON.parse(container.dataset.route ?? "[]"),
-                        labels,
-                    );
-                    if (mine !== generation) return scene.destroy();
-                    container.setAttribute("data-live", "");
-                } catch {
-                    // La imagen fija sigue ahí.
-                }
-            },
-            { rootMargin: "300px" },
-        );
-        observer.observe(section);
-        disposers.push(() => {
-            observer.disconnect();
-            scene?.destroy();
-            container.removeAttribute("data-live");
-        });
+    const button = section.querySelector<HTMLButtonElement>("[data-copy]");
+    const status = button?.querySelector<HTMLElement>("[data-copy-status]");
+    const address = button?.querySelector<HTMLElement>("[data-copy-text]");
+    if (button && status && address) {
+        const idle = status.textContent;
+        const settle = () => {
+            button.removeAttribute("data-state");
+            status.textContent = idle;
+        };
+        button.addEventListener("click", async () => {
+            const copied = await copyText(button.dataset.copy!);
+            if (signal.aborted) return;
+            window.clearTimeout(reset);
+            button.dataset.state = copied ? "copied" : "failed";
+            status.textContent = (copied ? status.dataset.copied : status.dataset.failed)!;
+            if (copied) {
+                world?.cheer();
+                reset = window.setTimeout(settle, COPIED_MS);
+            } else {
+                // No se deja: el correo queda seleccionado, a falta de Ctrl+C.
+                window.getSelection()?.selectAllChildren(address);
+                button.addEventListener("blur", settle, { once: true, signal });
+            }
+        }, { signal });
     }
 
-    cleanup = () => {
-        disposers.forEach((dispose) => dispose());
-        cleanup = null;
+    // --- El mundo ---
+
+    const stage = section.querySelector<HTMLElement>("[data-world]");
+    const hint = section.querySelector<HTMLElement>("[data-world-hint]");
+    const near = new IntersectionObserver(
+        async (entries, self) => {
+            if (!stage || !entries.some((entry) => entry.isIntersecting)) return;
+            self.disconnect();
+            await gateOpened();
+            if (signal.aborted) return;
+            const { createContactWorld } = await import("./contact-world");
+            if (signal.aborted) return;
+            world = await createContactWorld(stage, prefersReducedMotion(), signal);
+            if (!world) return;
+            // Ya se puede girar: deja de ser una imagen.
+            stage.tabIndex = 0;
+            stage.setAttribute("role", "application");
+            for (const type of ["pointerdown", "keydown"]) stage.addEventListener(type, () => hint?.setAttribute("data-done", ""), { once: true, signal });
+            // Mientras le traen la página no se le vería: sale cuando ya está puesta.
+            await pageArrived();
+            if (!signal.aborted) start = window.setTimeout(() => world?.arrive(), READY_MS);
+        },
+        { rootMargin: "300px" },
+    );
+    if (stage) near.observe(stage);
+
+    teardown = () => {
+        abort.abort();
+        near.disconnect();
+        window.clearTimeout(reset);
+        window.clearTimeout(start);
+        world?.destroy();
     };
 }
 
 export function destroyContact(): void {
-    generation += 1;
-    cleanup?.();
+    teardown?.();
+    teardown = null;
 }

@@ -1,60 +1,90 @@
 ---
+import poses from "@/assets/contents/poses.json";
+import file from "@/assets/contact/world.json";
 import CvViewer from "../CvViewer.astro";
-import { places } from "@/lib/places";
-import { sectionNumber } from "@/lib/sections";
+import { axesOf, leanAt, PathPen, project, readWorld, toVector, traceLand, traceLines, type WorldFile } from "@/lib/globe";
+import { coords, home, HOME_VIEW } from "@/lib/places";
 import { useTranslations, type Locale } from "@/i18n/index";
 
 interface Props {
     locale: Locale;
-    showBlog?: boolean;
 }
 
-const { locale, showBlog = true } = Astro.props;
+const { locale } = Astro.props;
 const t = useTranslations(locale);
 
 const EMAIL = "lugarbayo@gmail.com";
-// La ruta del globo: en el orden de la historia, no por distancia.
-const route = places.map((place) => {
-    const [lat, lon] = place.coords.split(",").map((part) => {
-        const value = Number.parseFloat(part);
-        return /[SW]/.test(part) ? -value : value;
-    });
-    return { name: place.city, lat, lon };
-});
-const origin = places[0]!;
-const last = places[places.length - 1]!;
+
+/*
+ * El mundo ya viene dibujado en el HTML, como lo pinta luego `contact-world.ts`:
+ * es lo que se ve sin JS y mientras llega lo demás. En unidades de un disco de 1000.
+ */
+const R = 1000;
+const world = readWorld(file as WorldFile);
+const axes = axesOf(HOME_VIEW);
+const DISC = `M${R} 0A${R} ${R} 0 1 1 ${-R} 0A${R} ${R} 0 1 1 ${R} 0Z`;
+const trace = (draw: (pen: PathPen) => boolean | void, gap = 5) => {
+    const pen = new PathPen(gap);
+    return draw(pen) ? pen + DISC : String(pen);
+};
+const drawing = {
+    land: trace((pen) => traceLand(pen, world, axes, R), 9),
+    coasts: trace((pen) => traceLines(pen, world.coasts, axes, R)),
+    grid: trace((pen) => traceLines(pen, world.grid, axes, R), 40),
+};
+const [x, y] = project(axes, toVector(home));
+const mark = `${Math.round(x * R)} ${Math.round(-y * R)}`;
 ---
 
-<section class="contact" id="contact" aria-labelledby="contact-title">
-    <div class="contact__globe" data-contact-globe data-mask="/assets/ui/globe-land.png" data-route={JSON.stringify(route)}>
-        <img class="contact__still" src="/assets/ui/contact-globe.webp" alt={t("contact.globeAlt")} width="1400" height="1400" loading="lazy" decoding="async" />
-        <div class="contact__labels" data-globe-labels aria-hidden="true"></div>
-    </div>
-
+{/*
+  Contacto: a la izquierda cómo escribirme; a la derecha el mundo, que se gira
+  arrastrándolo, y el muñeco encima, que llega corriendo al punto de Ourense y va
+  a donde se le señala (`contact-world.ts`). Debajo pone dónde está.
+*/}
+<section class="contact" id="contact" aria-labelledby="contact-title" data-contact>
     <div class="contact__body">
-        <p class="label">{sectionNumber("contact", showBlog)}</p>
         <h2 class="contact__title" id="contact-title">{t("contact.heading")}</h2>
-        <p>{t("contact.description")}</p>
+        <p class="contact__text">{t("contact.description")}</p>
 
-        <button class="contact__email" type="button" data-copy={EMAIL} data-copied-label={t("contact.copied")} data-failed-label={t("contact.copyFailed")}>
-            <span>{EMAIL}</span>
-            <span class="label" data-copy-status>{t("contact.copy")}</span>
+        <button class="mail" type="button" data-copy={EMAIL}>
+            <span class="mail__address" data-copy-text>{EMAIL}</span>
+            <span class="mail__status" role="status" data-copy-status data-copied={t("contact.copied")} data-failed={t("contact.copyFailed")}>{t("contact.copy")}</span>
         </button>
 
         {/* Un solo enlace: la página de enlaces ya reúne todos los canales —es
             la misma lista del QR— y aquí se repetía entera. */}
-        <a class="contact__links" href="/links" data-track="nav_click" data-track-nav-target="links">
-            &gt; {t("qr.title")} →
-        </a>
-
-        <CvViewer locale={locale} compact />
-
-        <a class="contact__top label" href="#hero">&gt; {t("contact.backToTop")} ↑</a>
+        <div class="contact__links">
+            <a href="/links" data-track="nav_click" data-track-nav-target="links">&gt; {t("qr.title")}</a>
+            <CvViewer locale={locale} compact />
+        </div>
     </div>
 
-    <p class="contact__coords label" aria-hidden="true">
-        {origin.city} {origin.coords} → {last.city} {last.coords}
-    </p>
+    <figure class="contact__map">
+        <div class="world" role="img" aria-label={t("contact.worldLabel")} data-world>
+            <svg class="world__still" viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} aria-hidden="true">
+                <path class="world__disc" d={DISC} />
+                <path class="world__grid" d={drawing.grid} />
+                <path class="world__land" d={drawing.land} />
+                <path class="world__coasts" d={drawing.coasts} />
+                <path class="world__edge" d={DISC} />
+                {/* Ourense. Un trazo sin largo y con la punta redonda es un punto. */}
+                <path class="world__mark world__mark--ring" d={`M${mark}h0`} />
+                <path class="world__mark world__mark--paper" d={`M${mark}h0`} />
+                <path class="world__mark" d={`M${mark}h0`} />
+            </svg>
+            <canvas class="world__live" aria-hidden="true" data-world-canvas></canvas>
+            {/* Los pies están en el (0, 0) del dibujo; dónde y cómo de inclinado, en las variables. */}
+            <div class="walker" style={`--x:${(x / 2 + 0.5).toFixed(4)};--y:${(0.5 - y / 2).toFixed(4)};--lean:${leanAt(x, y).toFixed(1)}deg`} data-walker>
+                <svg aria-hidden="true"><path d={poses.wave} data-walker-figure /></svg>
+            </div>
+        </div>
+        <figcaption class="contact__caption label">
+            <span class="contact__place" data-world-place data-sea={t("contact.sea")}>
+                <span>{home.city}</span> <span>{coords(home.lat, home.lon)}</span>
+            </span>
+            <span class="contact__hint" data-world-hint>{t("contact.worldHint")}</span>
+        </figcaption>
+    </figure>
 </section>
 
 <script>
@@ -65,173 +95,349 @@ const last = places[places.length - 1]!;
 </script>
 
 <style>
+    /* Una pantalla, entre la cabecera y la barra de abajo. */
     .contact {
-        position: relative;
+        --size: clamp(16rem, 100svh - var(--header-height) - var(--hud-height) - 9rem, 54vw);
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-        align-items: center;
+        grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+        align-items: end;
+        gap: var(--space-7);
         min-block-size: 100svh;
-        padding: calc(var(--header-height) + var(--space-6)) var(--gutter) calc(var(--hud-height) + var(--space-8));
+        padding: calc(var(--header-height) + 5rem) var(--gutter) calc(var(--hud-height) + var(--space-4));
         overflow: hidden;
-        isolation: isolate;
+        background: var(--color-bg);
     }
 
-    .contact__globe {
-        --globe-land: var(--color-text);
-        position: absolute;
-        inset-block: 0;
-        inset-inline: 30% 0;
-        z-index: -1;
-        display: grid;
-        place-items: center;
-    }
-
-    .contact__globe :global(canvas) {
-        position: absolute;
-        inset: 0;
-        inline-size: 100%;
-        block-size: 100%;
-    }
-
-    .contact__still {
-        inline-size: min(110%, 120svh);
-        max-inline-size: none;
-        transition: opacity var(--duration-slow) var(--ease-out);
-    }
-
-    /* Mientras carga, la placa tiene la forma del globo. */
-    .contact__still[data-loading] {
-        border-radius: 50%;
-    }
-
-    .contact__globe[data-live] .contact__still {
-        opacity: 0;
-    }
-
-    /* La imagen fija es blanco sobre negro; en claro va en negativo, como el
-       resto de la web. Fuera de la esfera es transparente, así que el papel
-       sigue viéndose alrededor. La escena no lo necesita: lee los tokens. */
-    :global(:root[data-theme="light"]) .contact__still:not([data-loading]) {
-        filter: invert(1);
-    }
-
-    .contact__labels {
-        position: absolute;
-        inset: 0;
-        /* Por encima del canvas, que se añade detrás en el DOM. */
-        z-index: 1;
-        pointer-events: none;
-    }
-
-    .contact__labels :global(.globe-label) {
-        position: absolute;
-        inset-block-start: 0;
-        inset-inline-start: 0;
-        padding-inline-start: 0.75rem;
-        font-family: var(--font-pixel);
-        font-size: var(--text-xs);
-        letter-spacing: var(--tracking-wide);
-        text-transform: uppercase;
-        color: var(--color-text);
-        /* Un halo del color del fondo, para que el nombre se lea encima de
-           los puntos del globo en los dos temas. */
-        text-shadow:
-            0 0 6px var(--color-bg),
-            0 0 12px var(--color-bg);
-        white-space: nowrap;
-        translate: 0 -50%;
-    }
-
-    .contact__labels :global(.globe-label[data-hidden]) {
-        opacity: 0;
-    }
+    /* --- Escribirme --- */
 
     .contact__body {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
         gap: var(--space-4);
-        max-inline-size: 32rem;
-        /* El texto pisa el globo —en el móvil, entero—: un halo del color del
-           fondo lo separa de los puntos. Negro en oscuro y papel en claro; una
-           sombra negra fija, en claro, emborronaba las letras. */
-        text-shadow: 0 2px 18px color-mix(in srgb, var(--color-bg) 90%, transparent);
     }
 
     .contact__title {
-        font-size: clamp(2.5rem, 1.5rem + 4vw, 4.75rem);
-        line-height: 1;
-        color: var(--color-text);
+        font-family: var(--font-pixel);
+        font-size: var(--text-xl);
+        font-weight: 400;
+        line-height: var(--leading-tight);
+        text-transform: uppercase;
     }
 
-    .contact__email {
+    .contact__text {
+        font-size: var(--text-sm);
+        line-height: var(--leading-normal);
+    }
+
+    /* El correo es un cuadro como los del índice: al señalarlo, en negativo. */
+    .mail {
+        --paper: var(--color-bg);
+        --ink: var(--color-text);
+        position: relative;
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
         gap: var(--space-1);
-        padding: 0;
-        background: none;
-        border: 0;
-        color: var(--color-text);
-        font: inherit;
-        font-size: var(--text-base);
+        margin-block: var(--space-2);
+        padding: var(--space-4);
+        padding-inline-end: var(--space-7);
+        background: var(--paper);
+        border: 2px solid var(--color-text);
+        border-radius: 0;
+        color: var(--ink);
+        text-align: start;
         cursor: copy;
     }
 
-    .contact__email:hover span:first-child {
-        text-decoration: underline;
+    @media (hover: hover) {
+        .mail:hover {
+            --paper: var(--color-text);
+            --ink: var(--color-bg);
+        }
     }
 
-    .contact__links,
-    .contact__top {
+    .mail:focus-visible,
+    .mail:active,
+    .mail[data-state] {
+        --paper: var(--color-text);
+        --ink: var(--color-bg);
+    }
+
+    .mail[data-state="copied"]::after {
+        content: "✓";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: var(--space-4);
+        display: grid;
+        place-items: center;
         font-family: var(--font-pixel);
-        font-size: var(--text-sm);
+        font-size: var(--text-2xl);
+        line-height: 1;
+        animation: mail-check 0.24s steps(3, end);
+    }
+
+    @keyframes mail-check {
+        from {
+            translate: 0 -0.5em;
+            opacity: 0;
+        }
+    }
+
+    .mail__address,
+    .mail__status {
+        font-family: var(--font-pixel);
+    }
+
+    .mail__address {
+        font-size: var(--text-lg);
+        line-height: var(--leading-snug);
+        overflow-wrap: anywhere;
+        /* Si no hay forma de copiarlo, queda seleccionado: que se note. */
+        user-select: text;
+    }
+
+    .mail__address::selection {
+        background: var(--color-accent);
+        color: var(--white);
+    }
+
+    .mail__status {
+        font-size: var(--text-xs);
+        letter-spacing: var(--tracking-wide);
+        text-transform: uppercase;
+    }
+
+    .contact__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-5);
+    }
+
+    .contact__links > a {
+        font-family: var(--font-pixel);
+        font-size: var(--text-xs);
         letter-spacing: var(--tracking-wide);
         text-transform: uppercase;
         color: var(--color-text);
         text-decoration: none;
     }
 
-    .contact__links:hover,
-    .contact__top:hover {
+    .contact__links > a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+
+    /* Los currículums ya traen su «>». */
+    .contact__links :global(.cv--compact) {
+        margin: 0;
+    }
+
+    .contact__links :global(.cv__inline) {
+        flex-direction: row;
+        gap: var(--space-2) var(--space-5);
+        margin: 0;
+        padding: 0;
+    }
+
+    /* --- El mundo --- */
+
+    .contact__map {
+        display: grid;
+        justify-items: center;
+        gap: var(--space-4);
+        margin: 0;
+    }
+
+    .world {
+        --world-land: var(--color-tint);
+        --world-grid: var(--color-tint-strong);
+        --walker-scale: 1;
+        position: relative;
+        isolation: isolate;
+        inline-size: var(--size);
+        block-size: var(--size);
+        /* El dedo lo gira de lado; hacia arriba y hacia abajo, la página se desplaza. */
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .world[data-over] {
+        cursor: grab;
+    }
+
+    .world[data-grabbed] {
+        cursor: grabbing;
+    }
+
+    .world:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 6px;
+        border-radius: 50%;
+    }
+
+    .world__still,
+    .world__live {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    .world__still {
+        overflow: visible;
+        fill: none;
+        stroke: var(--color-text);
+        stroke-linejoin: round;
+    }
+
+    .world__still path {
+        vector-effect: non-scaling-stroke;
+    }
+
+    .world__disc {
+        fill: var(--color-bg);
+        stroke: none;
+    }
+
+    .world__grid {
+        stroke: var(--world-grid);
+        stroke-width: 1;
+    }
+
+    .world__land {
+        fill: var(--world-land);
+        fill-rule: evenodd;
+        stroke: none;
+    }
+
+    .world__coasts {
+        stroke-width: 1.5;
+    }
+
+    .world__edge {
+        stroke-width: 2;
+    }
+
+    /* El punto, el papel que lo rodea y el aro, como los pinta `contact-world.ts`. */
+    .world__mark {
+        stroke-width: 8;
+        stroke-linecap: round;
+    }
+
+    .world__mark--paper {
+        stroke: var(--color-bg);
+        stroke-width: 16.5;
+    }
+
+    .world__mark--ring {
+        stroke-width: 19.5;
+    }
+
+    .world__live,
+    .world[data-live] .world__still {
+        visibility: hidden;
+    }
+
+    .world[data-live] .world__live {
+        visibility: visible;
+    }
+
+    .walker {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        z-index: 2;
+        translate: calc(var(--x) * var(--size)) calc(var(--y) * var(--size));
+        rotate: var(--lean);
+        pointer-events: none;
+    }
+
+    /* Al cargar sale de lejos: hasta que esté en marcha, ni él ni dónde está. */
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        .world:not([data-live]) .walker,
+        .world:not([data-live]) + .contact__caption .contact__place {
+            visibility: hidden;
+        }
+    }
+
+    /* Al otro lado del mundo: lo tapa el disco. */
+    .walker[data-behind] {
+        z-index: 0;
+    }
+
+    .walker svg {
+        display: block;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: visible;
+        scale: var(--walker-scale);
+        transform-origin: 0 0;
+    }
+
+    /* Un reborde de papel, para que no se pegue a las costas. */
+    .walker path {
+        fill: var(--color-text);
+        fill-rule: evenodd;
+        stroke: var(--color-bg);
+        stroke-width: 5;
+        stroke-linejoin: round;
+        paint-order: stroke;
+    }
+
+    .contact__caption {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-1);
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .contact__place > :first-child::after {
+        content: " ·";
+    }
+
+    .contact__hint {
         color: var(--color-accent);
     }
 
-    .contact__top {
-        margin-block-start: var(--space-4);
-        color: var(--color-text);
+    /* Sin JS no hay nada que girar, y quien ya lo ha girado no necesita que se lo digan. */
+    .contact__hint[data-done],
+    .world:not([data-live]) + .contact__caption .contact__hint {
+        visibility: hidden;
     }
 
-    .contact__coords {
-        position: absolute;
-        inset-block-end: calc(var(--hud-height) + var(--space-3));
-        inset-inline-end: var(--gutter);
-    }
-
-    @media (max-width: 62rem) {
+    /* --- Estrecho: el mundo arriba y lo demás debajo --- */
+    @media (max-width: 62rem) and (orientation: portrait), (max-width: 40rem) {
         .contact {
+            --size: min(100vw - 2 * var(--gutter), 36svh);
             grid-template-columns: minmax(0, 1fr);
-            align-items: end;
+            align-content: end;
+            gap: var(--space-5);
+            padding-block-start: calc(var(--header-height) + 3rem);
         }
 
-        .contact__globe {
-            inset-inline: 0;
-            inset-block: 0 40%;
-            /* Aquí el texto va encima del globo entero: la tierra pasa a morado
-               para que la tinta sea sólo lo que se lee. */
-            --globe-land: var(--color-accent);
+        /* Hay países de nombre largo: cada cosa en su línea, y el mundo no se mueve. */
+        .contact__place > span {
+            display: block;
         }
 
-        .contact__still {
-            opacity: 0.6;
+        .contact__place > :first-child::after {
+            content: none;
         }
 
-        .contact__labels :global(.globe-label) {
-            color: var(--color-accent);
+        .contact__map {
+            order: -1;
         }
 
-        .contact__coords {
-            display: none;
+        .world {
+            --walker-scale: 0.72;
+        }
+
+        .contact__body {
+            max-inline-size: 34rem;
         }
     }
 </style>

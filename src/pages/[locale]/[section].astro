@@ -6,6 +6,7 @@ import Stack from "@/components/sections/Stack.astro";
 import Press from "@/components/sections/Press.astro";
 import Contact from "@/components/sections/Contact.astro";
 import { hasPublishedPosts } from "@/lib/content";
+import { motto } from "@/lib/profile";
 import { SECTION_PAGES, siteSections, type SectionPage } from "@/lib/sections";
 import { locales, useTranslations, type Locale } from "@/i18n/index";
 
@@ -24,7 +25,7 @@ const showBlog = await hasPublishedPosts(locale);
 
 const name = t(siteSections(showBlog).find(({ id }) => id === section)!.label);
 const description = {
-    about: t("overview.summary"),
+    about: `${t("overview.summary")}: ${motto}`,
     projects: t("projects.description"),
     stack: t("stack.description"),
     press: t("press.description"),

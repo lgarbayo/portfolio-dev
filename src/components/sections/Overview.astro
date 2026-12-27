@@ -4,6 +4,7 @@ import poses from "@/assets/contents/poses.json";
 import CvViewer from "../CvViewer.astro";
 import Sheet from "../Sheet.astro";
 import { byCurrentThenRecent, getLocalizedEntries, getLocalizedEntry } from "@/lib/content";
+import { motto } from "@/lib/profile";
 import { localeTags, useTranslations, type Locale } from "@/i18n/index";
 
 interface Props {
@@ -54,8 +55,7 @@ const ongoing = experience.filter(({ data }) => data.startDate && isCurrent(data
 
 /** Las tres tarjetas. `id`: el ancla de siempre, que abre su ventana (`overview.ts`). */
 const cards = [
-    // El lema va en inglés en los tres idiomas.
-    { id: undefined, sheet: "overview-about", name: title, figure: t("overview.about.figure"), text: t("overview.about.text"), motto: "let’s build the future" },
+    { id: undefined, sheet: "overview-about", name: title, figure: t("overview.about.figure"), text: t("overview.about.text"), motto },
     { id: "experience", sheet: "overview-experience", name: t("experience.title"), figure: experience.length, text: t("overview.experience.text", { count: String(ongoing) }) },
     { id: "education", sheet: "overview-education", name: t("education.title"), figure: certifications.length, text: t("overview.education.text") },
 ];
@@ -116,7 +116,7 @@ const cards = [
     {/* --- Las ventanas de las tarjetas --- */}
 
     <Sheet id="overview-about" locale={locale} title={title}>
-        <p class="lead">{t("overview.summary")}</p>
+        <p class="lead">{t("overview.summary")}<em lang="en">{motto}</em></p>
         {about?.data.blocks.map((block) => <p>{block.body}</p>)}
         {languages && (
             <ul class="entries" role="list" aria-label={t("education.languages.title")}>
@@ -345,7 +345,8 @@ const cards = [
         text-wrap: balance;
     }
 
-    .card__text em {
+    .card__text em,
+    .lead em {
         display: block;
         font-style: italic;
     }

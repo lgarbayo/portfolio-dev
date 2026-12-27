@@ -2,125 +2,38 @@
 import LanguageSelector from "./LanguageSelector.astro";
 import QrButton from "./QrButton.astro";
 import ThemeSwitch from "./ThemeSwitch.astro";
-import { homeSections } from "@/lib/sections";
-import { localizedPath, useTranslations, type Locale } from "@/i18n/index";
+import { sectionHref } from "@/lib/sections";
+import { useTranslations, type Locale } from "@/i18n/index";
 
 interface Props {
     locale: Locale;
-    /** El blog sólo aparece si ese idioma tiene algún post publicado. */
-    showBlog?: boolean;
-    /** Fuera de la home las anclas necesitan la ruta completa por delante. */
     onHome?: boolean;
     counterpartPaths?: Partial<Record<Locale, string>>;
 }
 
-const { locale, showBlog = false, onHome = true, counterpartPaths } = Astro.props;
+const { locale, onHome = false, counterpartPaths } = Astro.props;
 const t = useTranslations(locale);
 
-const home = localizedPath(locale);
-const anchor = (id: string) => (onHome ? `#${id}` : `${home}#${id}`);
-const sections = homeSections(showBlog).map((section, index) => ({
-    ...section,
-    number: String(index + 1).padStart(2, "0"),
-    label: t(section.label),
-}));
-const onBlog = Astro.url.pathname.includes("/blog");
+// El nombre sube un piso: de cualquier página al índice, y del índice a la portada.
+const up = onHome
+    ? { href: "#hero", title: t("nav.home") }
+    : { href: sectionHref(locale, "contents"), title: t("nav.contents") };
 ---
 
 {/*
-  Cabecera de pantalla: el nombre a un lado y, al otro, los idiomas, el QR, el
-  tema, el contacto y el menú, en la pixelada. Va fija y transparente por encima de todo,
-  como el marco de un monitor. El menú es un desplegable como los de la barra de
-  menús de macOS, con la sección actual marcada y su atajo de teclado.
+  La cabecera: el nombre a un lado y, al otro, los idiomas, el QR y el tema, en
+  la pixelada. No lleva menú: a las secciones se entra por los cuadros del índice
+  y se vuelve a él con el nombre. Va fija y transparente por encima de todo, como
+  el marco de un monitor; la portada la tapa y sale al levantar la página.
 */}
 <header class="header">
-    <a class="header__brand" href={anchor("hero")}>Luis Garbayo</a>
-
-    <div class="header__actions">
-        <div class="header__lang">
-            <LanguageSelector locale={locale} counterpartPaths={counterpartPaths} />
-        </div>
+    <a class="header__brand" {...up}>Luis Garbayo</a>
+    <div class="header__tools">
+        <LanguageSelector locale={locale} counterpartPaths={counterpartPaths} />
         <QrButton locale={locale} />
-        <ThemeSwitch locale={locale} size={26} />
-        <a class="header__contact" href={anchor("contact")} data-track="nav_click" data-track-nav-target="contact">
-            {t("nav.contact")}
-            <span class="header__dot" aria-hidden="true"></span>
-        </a>
-        <button
-            class="header__toggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="primary-nav"
-            data-menu-toggle
-        >
-            <span aria-hidden="true">{t("nav.menu")}</span>
-            <span class="header__bars" aria-hidden="true">≡</span>
-            <span class="visually-hidden" data-menu-label-open={t("nav.menu.open")}
-                data-menu-label-close={t("nav.menu.close")}>{t("nav.menu.open")}</span>
-        </button>
+        <ThemeSwitch locale={locale} size="clamp(20px, 6.6vw, 26px)" />
     </div>
 </header>
-
-<nav class="menu" id="primary-nav" aria-label={t("nav.primary")} data-menu>
-    <ol class="menu__list" role="list">
-        {sections.map((section, index) => (
-            <li>
-                <a
-                    class="menu__item"
-                    href={anchor(section.id)}
-                    data-nav-section={section.id}
-                    data-nav-label={section.label}
-                    data-track="nav_click"
-                    data-track-nav-target={section.id}
-                >
-                    <span class="menu__check" aria-hidden="true">✓</span>
-                    <span class="menu__label">{section.label}</span>
-                    {/* Los números del teclado ya saltan a cada sección
-                        (`lib/shortcuts.ts`): el menú lo dice, como en macOS. */}
-                    <kbd class="menu__key" aria-hidden="true">{index + 1}</kbd>
-                </a>
-            </li>
-        ))}
-    </ol>
-
-    <hr class="menu__sep" />
-
-    <div class="menu__list">
-        {showBlog && (
-            <a
-                class="menu__item"
-                href={localizedPath(locale, "blog")}
-                data-track="nav_click"
-                data-track-nav-target="blog-index"
-                {...onBlog ? { "aria-current": "page" } : {}}
-            >
-                <span class="menu__check" aria-hidden="true">✓</span>
-                <span class="menu__label">{t("blog.all")}</span>
-            </a>
-        )}
-        <a class="menu__item" href="/links/" data-track="nav_click" data-track-nav-target="links">
-            <span class="menu__check" aria-hidden="true">✓</span>
-            <span class="menu__label">{t("qr.title")}</span>
-        </a>
-        <button class="menu__item" type="button" data-open-game>
-            <span class="menu__check" aria-hidden="true"></span>
-            <span class="menu__label">{t("game.launcher.label")}</span>
-            <kbd class="menu__key" aria-hidden="true">G</kbd>
-        </button>
-    </div>
-
-    {/* En el móvil los idiomas no caben en la cabecera: bajan aquí. */}
-    <div class="menu__lang">
-        <hr class="menu__sep" />
-        <LanguageSelector locale={locale} counterpartPaths={counterpartPaths} />
-    </div>
-</nav>
-
-<script>
-    import { initHeader } from "@/lib/header";
-    initHeader();
-    document.addEventListener("astro:page-load", () => initHeader());
-</script>
 
 <style>
     .header {
@@ -131,12 +44,10 @@ const onBlog = Astro.url.pathname.includes("/blog");
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--space-4);
         block-size: var(--header-height);
         padding-inline: var(--gutter);
-        /* Un degradado y no un fondo: la cabecera no es una barra, es texto
-           sobre la pantalla, pero tiene que leerse encima de una foto. */
-        background: linear-gradient(to bottom, var(--color-scrim), transparent);
+        /* Sobre papel, que se deshace por abajo: el contenido pasa por debajo. */
+        background: linear-gradient(to bottom, var(--color-bg) 75%, transparent);
         font-family: var(--font-pixel);
         font-size: var(--text-xs);
         letter-spacing: var(--tracking-wide);
@@ -148,196 +59,24 @@ const onBlog = Astro.url.pathname.includes("/blog");
         pointer-events: auto;
     }
 
-    .header__brand,
-    .header__contact,
-    .header__toggle {
+    .header__brand {
         display: inline-flex;
         align-items: center;
-        gap: var(--space-2);
         min-block-size: var(--tap-target);
         color: var(--color-text);
+        /* En los móviles más estrechos, un poco menos: tiene que caber en una
+           línea junto a lo demás. */
+        font-size: min(var(--text-sm), 3.9vw);
         text-decoration: none;
+        white-space: nowrap;
     }
 
-    .header__brand {
-        font-size: var(--text-sm);
-    }
-
-    .header__actions {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-4);
-    }
-
-    /* Los idiomas y el QR, con la letra del contacto: son herramientas, no
-       navegación. */
-    .header__lang :global(.lang) {
-        font-family: var(--font-pixel);
-    }
-
-    .header__actions :global(.qr__trigger svg) {
-        inline-size: 16px;
-        block-size: 16px;
-    }
-
-    .header__contact:hover {
+    .header__brand:hover {
         color: var(--color-accent);
     }
 
-    .header__dot {
-        inline-size: 6px;
-        block-size: 6px;
-        background: var(--color-accent);
-        box-shadow: 0 0 8px var(--color-accent);
-    }
-
-    .header__toggle {
-        padding: 0;
-        background: none;
-        border: 0;
-        letter-spacing: inherit;
-        text-transform: inherit;
-        font: inherit;
-        cursor: pointer;
-    }
-
-    .header__toggle:hover,
-    .header__toggle[aria-expanded="true"] {
-        color: var(--color-accent);
-    }
-
-    .header__bars {
-        font-size: 1.25em;
-        line-height: 1;
-    }
-
-    /* --- El menú: un desplegable de macOS --- */
-
-    .menu {
-        position: fixed;
-        inset-block-start: calc(var(--header-height) - var(--space-2));
-        inset-inline-end: var(--gutter);
-        z-index: var(--z-menu);
-        inline-size: 16.5rem;
-        max-block-size: calc(100svh - var(--header-height) - var(--space-4));
-        padding: 5px;
-        overflow-y: auto;
-        background: var(--color-bg);
-        border: 1px solid var(--color-border);
-        border-radius: 10px;
-        box-shadow: var(--mac-shadow);
-        font-family: var(--font-system);
-        font-size: 0.875rem;
-        transform-origin: top right;
-        /* Cerrado no debe ser alcanzable con Tab: `visibility` lo saca del orden
-           de foco, cosa que la opacidad sola no hace. */
-        visibility: hidden;
-        opacity: 0;
-        scale: 0.97;
-        transition:
-            opacity var(--duration-fast) var(--ease-out),
-            scale var(--duration-fast) var(--ease-out),
-            visibility var(--duration-fast);
-    }
-
-    .menu[data-open] {
-        visibility: visible;
-        opacity: 1;
-        scale: 1;
-    }
-
-    .menu__list {
+    .header__tools {
         display: flex;
-        flex-direction: column;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .menu__item {
-        display: grid;
-        grid-template-columns: 1.1rem minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--space-1);
-        inline-size: 100%;
-        min-block-size: 1.9rem;
-        padding: 0 0.6rem 0 0.35rem;
-        background: none;
-        border: 0;
-        border-radius: 5px;
-        color: var(--color-text);
-        font: inherit;
-        text-align: start;
-        text-decoration: none;
-        cursor: default;
-    }
-
-    /* El resaltado de los menús de macOS, en el morado de la web. */
-    .menu__item:hover,
-    .menu__item:focus-visible {
-        background: var(--color-accent);
-        color: var(--white);
-        outline: none;
-    }
-
-    .menu__check {
-        font-size: 0.8em;
-        text-align: center;
-        visibility: hidden;
-    }
-
-    .menu__item[data-active] .menu__check,
-    .menu__item[aria-current] .menu__check {
-        visibility: visible;
-    }
-
-    .menu__key {
-        font-family: var(--font-system);
-        font-size: 0.8125rem;
-    }
-
-    .menu__sep {
-        margin: 5px 0.6rem;
-        border: 0;
-        border-block-start: 1px solid var(--color-border);
-    }
-
-    .menu__lang {
-        display: none;
-    }
-
-    .menu__lang :global(.lang) {
-        padding-inline: 0.6rem;
-    }
-
-    @media (max-width: 48rem) {
-        .header__lang,
-        .header__contact {
-            display: none;
-        }
-
-        .menu__lang {
-            display: block;
-        }
-
-        .menu {
-            inset-inline: var(--gutter);
-            inline-size: auto;
-        }
-
-        .menu__item {
-            min-block-size: 2.6rem;
-            font-size: 1rem;
-        }
-    }
-
-    /* Con el interruptor de tema en la fila, en los móviles más estrechos
-       (360 px) ya no cabía todo y el nombre se partía en dos líneas. Se recorta
-       el aire entre las herramientas antes que tocar el nombre: el QR y el menú
-       siguen con su área táctil de 44 px, que ya los separa de sobra. */
-    @media (max-width: 24rem) {
-        .header__actions {
-            gap: var(--space-2);
-        }
     }
 </style>

@@ -82,7 +82,6 @@ const pageLabel = onHome || section
 
         <Header
             locale={locale}
-            showBlog={showBlog}
             onHome={onHome}
             counterpartPaths={counterpartPaths}
         />
@@ -106,7 +105,6 @@ const pageLabel = onHome || section
             import { initGameMode } from "@/lib/game-mode";
             import { initPageTransition } from "@/lib/page-transition";
             import { initSectionTransition } from "@/lib/section-transition";
-            import { initShortcuts } from "@/lib/shortcuts";
             import { initLocaleLinks } from "@/lib/locale-links";
             import { initPostMotion, destroyPostMotion } from "@/lib/post-motion";
             import { initAnalytics, destroyAnalytics } from "@/lib/analytics";
@@ -142,7 +140,6 @@ const pageLabel = onHome || section
                 initFavicon();
                 void initReveal();
                 initGameMode();
-                initShortcuts();
                 initLocaleLinks();
                 initPageTransition();
                 initSectionTransition();

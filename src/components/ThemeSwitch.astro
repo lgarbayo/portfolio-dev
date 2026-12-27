@@ -5,12 +5,12 @@ import "@/styles/ec.css";
 
 interface Props {
     locale: Locale;
-    /** Alto en píxeles; el ancho sale de la proporción de la referencia. */
-    size?: number;
+    /** El alto; el ancho sale de la proporción de la referencia. */
+    size?: string;
     class?: string;
 }
 
-const { locale, size = 44, class: className } = Astro.props;
+const { locale, size = "44px", class: className } = Astro.props;
 const t = useTranslations(locale);
 // La máscara del eclipse necesita un id propio: hay dos interruptores en la
 // misma página (la cabecera y la bienvenida).
@@ -34,7 +34,7 @@ const mask = `ec-eclipse-${Math.random().toString(36).slice(2, 8)}`;
  */
 ---
 
-<ec-theme-switch class={className} style={`--ec-ts-h: ${size}px`}>
+<ec-theme-switch class={className} style={`--ec-ts-h: ${size}`}>
     <button
         type="button"
         class="ec-theme-switch"

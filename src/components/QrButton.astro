@@ -30,7 +30,7 @@ const LINKS = "/links/";
         <>
             <button class="qr__trigger" type="button" data-qr-open aria-label={t("qr.open")}>
                 {/* Un QR estilizado: los tres ojos y unos módulos sueltos. El
-                    código de verdad tiene 33 módulos por lado y a 20 px no se
+                    código de verdad tiene 33 módulos por lado y a 16 px no se
                     leería nada, así que el icono sugiere la forma en vez de
                     intentar reproducirla. */}
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -82,7 +82,7 @@ const LINKS = "/links/";
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        inline-size: var(--tap-target);
+        inline-size: clamp(2rem, 10vw, var(--tap-target));
         min-block-size: var(--tap-target);
         padding: 0;
         background: none;
@@ -98,8 +98,8 @@ const LINKS = "/links/";
     }
 
     .qr__trigger svg {
-        inline-size: 20px;
-        block-size: 20px;
+        inline-size: 16px;
+        block-size: 16px;
         fill: currentColor;
     }
 

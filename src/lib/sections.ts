@@ -48,22 +48,3 @@ export function movedAnchors(locale: Locale): Record<string, string> {
         blog: `${sectionHref(locale, "press")}#blog`,
     };
 }
-
-/** Las de la portada, mientras siga habiendo menú y títulos con número. */
-export function homeSections(showBlog: boolean): Array<{ id: string; label: StringKey }> {
-    return [
-        { id: "hero", label: "nav.home" },
-        { id: "about", label: "nav.about" },
-        { id: "projects", label: "nav.projects" },
-        { id: "stack", label: "nav.stack" },
-        { id: "press", label: "nav.press" },
-        ...(showBlog ? [{ id: "blog", label: "nav.blog" } as const] : []),
-        { id: "contact", label: "nav.contact" },
-    ];
-}
-
-/** «03» para Proyectos: el número con el que sale en el menú. */
-export function sectionNumber(id: string, showBlog = true): string {
-    const index = homeSections(showBlog).findIndex((section) => section.id === id);
-    return String(index + 1).padStart(2, "0");
-}

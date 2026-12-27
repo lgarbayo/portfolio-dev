@@ -1,3 +1,4 @@
+import { canCarry, loadCarry, playCarry, prepareCarry } from "./carry";
 import { prefersReducedMotion } from "./reduced-motion";
 
 /**
@@ -13,14 +14,14 @@ import { prefersReducedMotion } from "./reduced-motion";
  *   la siguiente en los cambios del ClientRouter, que copia los atributos de
  *   `<html>` del documento nuevo y lo perdería.
  * - Este módulo: el interruptor y el cambio en sí.
- * - Quien pinta en canvas con colores del tema (la cortina, las junturas) los
+ * - Quien pinta en canvas con colores del tema (las junturas) los
  *   lee de los tokens en el momento de pintar, así que no necesita avisos.
  *
  * El cambio no es un corte. En el interruptor hay un eclipse: la sombra cruza
  * el astro, lo tapa entero y se enciende la corona. Justo en ese momento —la
- * totalidad— el tema nuevo se abre en un círculo desde el interruptor, con la
- * API de View Transitions. Sin esa API, el tema cambia de golpe en la
- * totalidad; con movimiento reducido, de golpe y sin eclipse.
+ * totalidad— el muñeco trae la página en el otro tema, como cuando trae otra
+ * página (`carry.ts`). Sin la API de View Transitions, el tema cambia de golpe en
+ * la totalidad; con movimiento reducido, de golpe y sin eclipse.
  *
  * El interruptor no es sólo un clic: el bloque acompaña al ratón. Al pasar por
  * encima se inclina un poco hacia el puntero, y se puede coger y arrastrar de
@@ -121,33 +122,29 @@ function eclipse(next: Theme): void {
 
 /**
  * Pone el tema nuevo cuando el eclipse llega a la totalidad (dentro de
- * `delay` ms): primero el eclipse, luego la luz —o la noche— que se extiende
- * por la página en un círculo desde el interruptor.
+ * `delay` ms): primero el eclipse, luego la hoja en el otro tema.
  */
 async function reveal(next: Theme, origin: Element, delay: number): Promise<void> {
     const root = document.documentElement;
     const host = origin.closest<HTMLElement>("ec-theme-switch");
     try {
-        if (delay > 0) await wait(delay);
-        if (!document.startViewTransition || prefersReducedMotion()) {
+        await Promise.all([delay > 0 && wait(delay), loadCarry()]);
+        if (!canCarry()) {
             applyTheme(next);
             return;
         }
-        const box = origin.getBoundingClientRect();
-        const x = box.left + box.width / 2;
-        const y = box.top + box.height / 2;
-        const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        const ink = () => getComputedStyle(root).getPropertyValue("--color-text").trim();
+        const before = ink();
 
         root.setAttribute("data-theme-transition", "");
         // El interruptor pulsado, en su propio grupo y en vivo: si no, se
         // quedaría congelado en la foto de la página vieja a mitad de eclipse.
         if (host) host.style.viewTransitionName = "ec-theme-switch";
-        const transition = document.startViewTransition(() => applyTheme(next));
-        await transition.ready;
-        root.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-            { duration: 700, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
-        );
+        prepareCarry();
+        const transition = document.startViewTransition(() => {
+            applyTheme(next);
+            playCarry(transition, { old: before, new: ink() });
+        });
         await transition.finished;
     } catch {
         // La transición puede saltarse (otra en marcha, pestaña oculta): el

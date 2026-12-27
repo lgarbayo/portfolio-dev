@@ -838,16 +838,10 @@ ec-theme-switch:not([data-ready]) *::after {
     transition: none !important;
 }
 
-/* --- Cambio de tema: un círculo que se abre desde el interruptor ---------
-   (`lib/theme.ts` lo anima con la API de View Transitions, justo en la
-   totalidad del eclipse). El interruptor pulsado va en su propio grupo y en
+/* --- Cambio de tema ------------------------------------------------------
+   La página en el otro tema la trae el muñeco (`lib/carry.ts`), justo en la
+   totalidad del eclipse. El interruptor pulsado va en su propio grupo y en
    vivo, por encima, para que el eclipse se siga viendo mientras tanto. */
-html[data-theme-transition]::view-transition-old(root),
-html[data-theme-transition]::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-}
-
 html[data-theme-transition]::view-transition-group(ec-theme-switch) {
     animation: none;
 }

@@ -1,75 +1,119 @@
 ---
 /*
- * La capa de la cortina de píxeles: una sola para todo el sitio, la usan tanto
- * las navegaciones entre páginas como los saltos entre secciones (ver
- * `wipe.ts`).
+ * La capa del muñeco que trae la página: una sola para todo el sitio. Sólo se ve
+ * mientras dura un cambio (ver `lib/carry.ts`).
  *
  * La navegación la hace el ClientRouter de Astro y esto sólo se engancha a sus
- * eventos de ciclo de vida: nada de interceptar clics ni de `pushState` propio,
- * que pelearía con el router y rompería el botón atrás.
+ * eventos: nada de interceptar clics ni de `pushState` propio, que pelearía con el
+ * router y rompería el botón atrás.
  */
 ---
-{/* `transition:persist` va aquí, en el elemento, no en el componente: el swap
-    del router sustituye el body entero, y sin esto la capa que se anima al
-    salir sería un nodo ya desechado cuando toca destaparla — la pantalla se
-    quedaría tapada y aparecería la página nueva de golpe. */}
-<div class="transition" data-page-transition aria-hidden="true" transition:persist>
-    <canvas class="transition__canvas" data-transition-canvas></canvas>
+
+{/* `transition:persist`: el router cambia el `<body>` entero, y así la capa que se
+    prepara antes del cambio es la misma que se anima después. */}
+<div class="carry" data-page-transition aria-hidden="true" transition:persist>
+    {/* El filo de la hoja que se mueve: va justo con ella. */}
+    <div class="carry__sheet" data-carry-sheet></div>
+    <svg class="carry__runner" data-carry-runner>
+        <g data-carry-body>
+            <path class="carry__rope" d="M-4 -70Q-40 -54 -74 -60" />
+            <path class="carry__figure" data-carry-figure />
+        </g>
+    </svg>
 </div>
 
 <style>
-    .transition {
+    .carry {
+        --carry-ink: var(--color-text);
+        --carry-paper: var(--color-bg);
         position: fixed;
         inset: 0;
         z-index: var(--z-transition);
-        /* Nunca intercepta clics: si una animación se quedase colgada, la página
-           de debajo sigue siendo usable. */
+        display: none;
+        overflow: hidden;
+        color: var(--carry-ink);
+        /* Nunca intercepta clics: si algo se quedase colgado, la página de debajo
+           sigue siendo usable. */
         pointer-events: none;
-        opacity: 0;
     }
 
-    .transition[data-active] {
-        opacity: 1;
-    }
-
-    /* Bloques duros: el navegador no debe suavizar el canvas al escalarlo. */
-    .transition__canvas {
+    .carry[data-active] {
         display: block;
-        image-rendering: pixelated;
     }
 
-    /* La imagen que vuelve tras la cortina: unos fotogramas de temblor y de
-       bordes dobles en morado, como un CRT que se enciende. */
-    :global(html[data-crt] main),
-    :global(html[data-crt] .header),
-    :global(html[data-crt] .hud) {
-        animation: crt-on 0.42s steps(6, end);
+    /* Por fuera de la hoja: cuando está en su sitio, el filo cae fuera de la
+       pantalla y no hay nada que quitar. */
+    .carry__sheet {
+        position: absolute;
+        inset: -2px;
+        border: 2px solid currentColor;
     }
 
-    @keyframes crt-on {
-        0% {
-            transform: translateX(-3px) scaleY(1.01);
-            filter: drop-shadow(3px 0 0 var(--color-accent)) drop-shadow(-3px 0 0 var(--color-accent)) brightness(1.4);
-        }
-        35% {
-            transform: translateX(2px);
-            filter: drop-shadow(-2px 0 0 var(--color-accent)) drop-shadow(2px 0 0 var(--color-accent)) brightness(1.15);
-        }
-        70% {
-            transform: translateX(-1px);
-            filter: drop-shadow(1px 0 0 var(--color-accent)) drop-shadow(-1px 0 0 var(--color-accent));
-        }
-        100% {
-            transform: none;
-            filter: none;
-        }
+    /* El punto (0, 0) del dibujo son sus pies. */
+    .carry__runner {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: visible;
+        fill: currentColor;
+        fill-rule: evenodd;
     }
 
-    /* Sin movimiento, la capa no existe: la navegación es un cambio de página
-       normal y corriente. */
-    @media (prefers-reduced-motion: reduce) {
-        .transition {
-            display: none;
-        }
+    /* Recortado, con un borde de papel: si no, al pasar por delante de otra silueta
+       las dos se hacen una mancha. */
+    .carry__figure {
+        stroke: var(--carry-paper);
+        stroke-width: 5;
+        stroke-linejoin: round;
+        paint-order: stroke;
+    }
+
+    .carry__rope {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        visibility: hidden;
+    }
+
+    .carry[data-rope] .carry__rope {
+        visibility: visible;
+    }
+</style>
+
+<style is:global>
+    /* Las fotos de las dos pantallas las mueve `lib/carry.ts`: aquí sólo se quita el
+       fundido que trae el navegador. */
+    html[data-carry]::view-transition-group(root),
+    html[data-carry]::view-transition-old(root),
+    html[data-carry]::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    html[data-carry="old"]::view-transition-old(root) {
+        z-index: 1;
+    }
+
+    /* El muñeco y el puntero, cada uno en su grupo, en vivo y por encima. */
+    html[data-carry] [data-page-transition] {
+        view-transition-name: carry;
+    }
+
+    html[data-carry] [data-cursor-mark] {
+        view-transition-name: carry-cursor;
+    }
+
+    html[data-carry]::view-transition-group(carry),
+    html[data-carry]::view-transition-new(carry),
+    html[data-carry]::view-transition-group(carry-cursor),
+    html[data-carry]::view-transition-new(carry-cursor) {
+        animation: none;
+    }
+
+    html[data-carry]::view-transition-old(carry-cursor) {
+        display: none;
     }
 </style>

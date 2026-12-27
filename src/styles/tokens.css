@@ -82,8 +82,8 @@
        Luz sobre negro: se suma con `screen`. En claro es sombra y se multiplica. */
     --fx-roll-blend: screen;
 
-    /* --- Cortina de píxeles (`lib/wipe.ts`) ---
-       Los destellos de cada bloque antes de asentarse en `--color-bg`. */
+    /* --- Bloques de píxeles (`lib/section-seams.ts`) ---
+       Los destellos de cada bloque antes de apagarse. */
     --wipe-spark: var(--color-text), var(--color-accent);
 
     /* Escala fluida: cada paso interpola entre móvil y escritorio, así que no

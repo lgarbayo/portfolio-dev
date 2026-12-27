@@ -1,47 +1,41 @@
-import { getWipe } from "./wipe";
+import { canCarry, loadCarry, playCarry, prepareCarry } from "./carry";
 
 /**
- * El wipe entre páginas, enganchado al ciclo de vida del ClientRouter de Astro.
+ * El muñeco que trae la página, enganchado al ClientRouter de Astro.
  *
- * La animación en sí vive en `wipe.ts`, compartida con los saltos entre
- * secciones. Aquí sólo queda el cableado: tapar antes de cargar la página nueva
- * y destapar después del swap.
- *
- * Lo que NO se copia del repo de referencia es su router: interceptaba clics,
- * llamaba a `history.pushState()` y cambiaba el DOM a mano. Eso pelearía con el
- * routing de Astro y rompería el botón atrás.
+ * El router ya cambia de página dentro de una View Transition: aquí sólo se le
+ * dice cómo se anima (`carry.ts`). Con la red lenta la página vieja se queda como
+ * está hasta que llega la nueva, y él sale entonces.
  */
 
 let installed = false;
+let arrival: Promise<unknown> = Promise.resolve();
 
-export async function initPageTransition(): Promise<void> {
+/** Resuelve cuando la página ya está puesta: él ha acabado de traerla, o no ha hecho falta. */
+export const pageArrived = () => arrival;
+
+export function initPageTransition(): void {
     // Los listeners del router son globales y sobreviven a los cambios de
     // página: una sola instalación por sesión.
     if (installed) return;
     installed = true;
 
-    const wipe = await getWipe();
-    if (!wipe) {
-        // Reduced motion, de momento. Si el visitante cambia la preferencia con
-        // la pestaña abierta, el siguiente arranque lo volverá a intentar.
-        installed = false;
-        return;
-    }
+    // Los dibujos, cuando no estorben: hacen falta en el primer cambio.
+    if ("requestIdleCallback" in window) requestIdleCallback(() => void loadCarry(), { timeout: 2000 });
+    else setTimeout(() => void loadCarry(), 600);
 
-    document.addEventListener("astro:before-preparation", (event) => {
-        const navigation = event as Event & { loader: () => Promise<void> };
-        const originalLoader = navigation.loader;
+    // Llega la página nueva y está a punto de cambiarse por la vieja.
+    document.addEventListener("astro:after-preparation", prepareCarry);
 
-        navigation.loader = async () => {
-            // Navegaciones encadenadas: si ya hay una cortina echada, esta se
-            // salta la animación y se queda con la última página pedida, que es
-            // lo que el visitante espera.
-            if (!wipe.isBusy()) await wipe.cover();
-            await originalLoader();
-        };
+    let transition: ViewTransition | null = null;
+    document.addEventListener("astro:before-swap", (event) => {
+        // Sin la API, el router pasa un objeto suyo que se le parece.
+        const { viewTransition } = event;
+        arrival = viewTransition.finished.catch(() => {});
+        transition = canCarry() && viewTransition instanceof ViewTransition ? viewTransition : null;
     });
-
     document.addEventListener("astro:after-swap", () => {
-        void wipe.reveal();
+        if (transition) playCarry(transition);
+        transition = null;
     });
 }

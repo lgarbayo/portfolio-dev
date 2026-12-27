@@ -1,20 +1,18 @@
-import { prefersReducedMotion } from "./reduced-motion";
-import { getWipe } from "./wipe";
+import { navigate } from "astro:transitions/client";
+import { canCarry, playCarry, prepareCarry } from "./carry";
 
 /**
- * El mismo wipe SVG que separa páginas, pero para los saltos de ancla dentro de
- * una misma página: los enlaces del header y los botones del hero.
+ * El mismo muñeco que trae las páginas (`carry.ts`), para los saltos de ancla
+ * dentro de una: el nombre de la cabecera, del índice a la portada.
  *
- * Entre secciones no hay swap de DOM que tapar, así que lo que se tapa es el
- * salto de scroll: cortina, salto instantáneo, cortina fuera. El scroll normal
- * —rueda, táctil, teclado— no se toca; esto sólo se mete cuando el visitante
- * pide ir a un sitio concreto.
+ * Aquí no cambia la página, sólo el sitio: la hoja que trae es la misma, ya en el
+ * destino. El scroll normal —rueda, táctil, teclado— no se toca; esto sólo se mete
+ * cuando el visitante pide ir a un sitio concreto.
  *
- * Lo que NO se hace es gestionar el historial a mano. Asignar `location.hash`
- * es exactamente lo que habría hecho el navegador con el clic que se acaba de
- * interceptar: crea la entrada de historial, respeta el `scroll-padding` del
- * header pegajoso y deja el botón atrás intacto. Un `pushState` propio se
- * pelearía con el ClientRouter de Astro por el mismo historial.
+ * El historial lo lleva el ClientRouter de Astro (`navigate`), que es quien tiene
+ * que entender luego el botón atrás. Asignar `location.hash` crea una entrada
+ * sin su marca, y él las pasa por alto: volviendo del blog a una de ellas cambiaba
+ * la dirección y la página no.
  */
 
 let installed = false;
@@ -31,9 +29,8 @@ export function initSectionTransition(): void {
     // cualquier listener de burbuja, así que llegamos primero; Astro se
     // encuentra el evento ya prevenido y se aparta solo.
     //
-    // Lo que no se hace es `stopPropagation()`: el menú móvil se cierra con su
-    // propio listener sobre el clic del enlace, y cortarle el evento lo dejaría
-    // abierto encima de la sección recién abierta.
+    // Lo que no se hace es `stopPropagation()`: hay más quien escucha los clics en
+    // enlaces (la analítica, el idioma elegido, el juego al cerrarse).
     document.addEventListener("click", onClick, { capture: true });
 }
 
@@ -48,14 +45,14 @@ function onClick(event: MouseEvent): void {
     if (link.hasAttribute("download")) return;
     if (link.target && link.target !== "_self") return;
     // El salto al contenido es una ayuda de teclado: tiene que llevar donde
-    // dice ya, sin medio segundo de cortina por delante.
+    // dice ya, sin medio segundo de animación por delante.
     if (link.classList.contains("skip-link")) return;
 
     const target = sameDocumentTarget(link);
     if (!target) return;
 
     event.preventDefault();
-    void jump(link.hash, target);
+    jump(link.hash, target);
 }
 
 /**
@@ -71,31 +68,26 @@ function sameDocumentTarget(link: HTMLAnchorElement): HTMLElement | null {
     return document.getElementById(id);
 }
 
-async function jump(hash: string, target: HTMLElement): Promise<void> {
-    // Se pregunta en cada clic, no una vez al arrancar: si el visitante activa
-    // la preferencia con la pestaña abierta, el CSS esconde la capa al momento y
-    // sin esto los saltos se quedarían esperando medio segundo a una cortina
-    // que ya no se ve.
-    const wipe = prefersReducedMotion() ? null : await getWipe();
-
-    // Sin wipe —o con uno ya en marcha, que sería encadenar cortinas sobre la
-    // pantalla ya tapada— el salto se hace igual: se ha llamado a
-    // `preventDefault()` y el navegador ya no va a hacerlo por su cuenta.
-    if (!wipe || wipe.isBusy()) {
+function jump(hash: string, target: HTMLElement): void {
+    if (!canCarry()) {
         goTo(hash, target);
         return;
     }
 
-    await wipe.cover();
-    goTo(hash, target);
-    await wipe.reveal();
+    prepareCarry();
+    const transition = document.startViewTransition(() => {
+        goTo(hash, target);
+        playCarry(transition);
+    });
+    // Otro cambio por medio la corta: el salto ya está hecho.
+    transition.ready.catch(() => {});
 }
 
 function goTo(hash: string, target: HTMLElement): void {
     // Volver a asignar el hash que ya está puesto no mueve nada ni añade
     // historial, así que ese caso se resuelve a mano.
     if (location.hash === hash) target.scrollIntoView();
-    else location.hash = hash;
+    else void navigate(hash);
 
     focusTarget(target);
 }
@@ -103,7 +95,7 @@ function goTo(hash: string, target: HTMLElement): void {
 /**
  * Deja el foco en la sección de destino, que es lo que habría hecho el salto de
  * ancla nativo. Sin esto el foco se queda en el enlace del header y el
- * siguiente Tab devuelve al menú en vez de entrar en lo que se acaba de abrir.
+ * siguiente Tab sigue por la cabecera en vez de entrar en lo que se acaba de abrir.
  */
 function focusTarget(target: HTMLElement): void {
     if (!target.hasAttribute("tabindex")) {

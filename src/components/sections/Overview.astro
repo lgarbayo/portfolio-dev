@@ -1,9 +1,9 @@
 ---
+import portrait from "@/assets/about/portrait.json";
+import poses from "@/assets/contents/poses.json";
 import CvViewer from "../CvViewer.astro";
 import Sheet from "../Sheet.astro";
 import { byCurrentThenRecent, getLocalizedEntries, getLocalizedEntry } from "@/lib/content";
-import { places } from "@/lib/places";
-import { sectionNumber } from "@/lib/sections";
 import { localeTags, useTranslations, type Locale } from "@/i18n/index";
 
 interface Props {
@@ -34,6 +34,8 @@ const period = (start?: Date, end?: Date, format = monthYear) => {
     // «2026 – 2026» no dice nada que «2026» no diga.
     return from === to ? from : `${from} – ${to}`;
 };
+/** En las listas, lo que sigue en marcha dice sólo eso. */
+const when = (start?: Date, end?: Date) => (start && isCurrent(end) ? t("experience.present") : period(start, end, year));
 
 const years = (dates: Array<Date | undefined>) => {
     const valid = dates.filter((date): date is Date => Boolean(date)).map((date) => date.getFullYear());
@@ -47,149 +49,133 @@ const typeLabel = {
     program: t("education.type.program"),
 };
 
-const first = places[0]!;
-const last = places[places.length - 1]!;
+const title = about?.data.title ?? t("about.title");
+const ongoing = experience.filter(({ data }) => data.startDate && isCurrent(data.endDate)).length;
+
+/** Las tres tarjetas. `id`: el ancla de siempre, que abre su ventana (`overview.ts`). */
+const cards = [
+    // El lema va en inglés en los tres idiomas.
+    { id: undefined, sheet: "overview-about", name: title, figure: t("overview.about.figure"), text: t("overview.about.text"), motto: "let’s build the future" },
+    { id: "experience", sheet: "overview-experience", name: t("experience.title"), figure: experience.length, text: t("overview.experience.text", { count: String(ongoing) }) },
+    { id: "education", sheet: "overview-education", name: t("education.title"), figure: certifications.length, text: t("overview.education.text") },
+];
 ---
 
 {/*
-  «Sobre mí», «Experiencia» y «Formación» en una pantalla, como tres paneles
-  sobre una ciudad. En escritorio la sección mide una pantalla por ciudad y se
-  queda clavada mientras se recorre: las fotos van pasando por detrás —Ourense,
-  A Coruña, Madrid— y los paneles se quedan. El detalle de cada entrada se abre
-  en una ficha (`Sheet`), no dentro del panel.
+  «Sobre mí»: la foto a la derecha (en el móvil, al final), asomándose de su viñeta,
+  y a la izquierda tres bocadillos con lo que hay que saber de un vistazo. Cada uno abre una ventana
+  (`Sheet`) con la lista entera, y cada línea de la lista, la suya con el detalle.
+
+  El muñeco va por encima de los bocadillos: salta de uno a otro y, si se señala
+  alguno, va a él y saluda (`overview.ts`). Sin JS o con movimiento reducido se
+  queda de pie en el primero.
 */}
-<section class="overview" id="about" aria-labelledby="about-title" style={`--places: ${places.length}`} data-overview>
-    <div class="overview__stage">
-        <div class="overview__backdrops" aria-hidden="true">
-            {places.map((place, index) => (
-                <picture class="overview__photo" data-place={index} {...index === 0 ? { "data-active": "" } : {}}>
-                    <source media="(max-width: 48rem)" srcset={place.photoNarrow} />
-                    <img src={place.photo} alt="" loading={index === 0 ? "lazy" : "lazy"} decoding="async" />
-                </picture>
-            ))}
-        </div>
-
-        <div class="overview__panels">
-            <article class="panel panel--about">
-                <header class="panel__head">
-                    <p class="label">{sectionNumber("about")}.1</p>
-                    <h2 class="panel__title" id="about-title">{about?.data.title ?? t("about.title")}</h2>
-                    <p class="label">{t("overview.label")}</p>
-                </header>
-                <p class="panel__lead">{t("overview.lead")}</p>
-                {about?.data.blocks.map((block) => <p class="panel__text">{block.body}</p>)}
-
-                <dl class="panel__coords label">
-                    <div><dt>{first.city}</dt><dd>{first.coords}</dd></div>
-                    <div><dt>{last.city}</dt><dd>{last.coords}</dd></div>
-                </dl>
-
-                {languages && (
-                    <ul class="panel__languages" role="list" aria-label={t("education.languages.title")}>
-                        {languages.data.items.map((item) => (
-                            <li>
-                                <span>{item.name}</span>
-                                <span class="label">{item.credential ?? item.level}</span>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-
-                <CvViewer locale={locale} compact />
-            </article>
-
-            <article class="panel" id="experience" aria-labelledby="experience-title">
-                <header class="panel__head">
-                    <p class="label">{sectionNumber("about")}.2</p>
-                    <h2 class="panel__title" id="experience-title">{t("experience.title")}</h2>
-                    <p class="label">{years(experience.map((entry) => entry.data.startDate))}</p>
-                </header>
-                <ul class="rows" role="list">
-                    {experience.map((entry) => (
-                        <li>
-                            <button class="row" type="button" data-sheet-open={`experience-${entry.data.slug}`}>
-                                <span class="row__logo" aria-hidden="true">
-                                    {entry.data.logo ? <img src={entry.data.logo} alt="" width="28" height="28" loading="lazy" decoding="async" /> : <span>{entry.data.organization.charAt(0)}</span>}
-                                </span>
-                                <span class="row__main">
-                                    <span class="row__title">{entry.data.organization}</span>
-                                    <span class="row__sub">{entry.data.role}</span>
-                                </span>
-                                <span class="row__meta label">
-                                    {entry.data.startDate && isCurrent(entry.data.endDate) ? (
-                                        <span class="row__live">{t("experience.present")}</span>
-                                    ) : (
-                                        entry.data.startDate && period(entry.data.startDate, entry.data.endDate, year)
-                                    )}
-                                </span>
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </article>
-
-            <article class="panel" id="education" aria-labelledby="education-title">
-                <header class="panel__head">
-                    <p class="label">{sectionNumber("about")}.3</p>
-                    <h2 class="panel__title" id="education-title">{t("education.title")}</h2>
-                    <p class="label">{years(education.map((entry) => entry.data.startDate))}</p>
-                </header>
-                <ul class="rows" role="list">
-                    {education.map((entry) => (
-                        <li>
-                            <button class="row" type="button" data-sheet-open={`education-${entry.data.slug}`}>
-                                <span class="row__main">
-                                    <span class="row__title">{entry.data.institution}</span>
-                                    <span class="row__sub">{entry.data.title}</span>
-                                </span>
-                                <span class="row__meta label">
-                                    {isCurrent(entry.data.endDate) ? (
-                                        <span class="row__live">{t("experience.present")}</span>
-                                    ) : (
-                                        period(entry.data.startDate, entry.data.endDate, year)
-                                    )}
-                                </span>
-                            </button>
-                        </li>
-                    ))}
-                    {certifications.length > 0 && (
-                        <li>
-                            <button class="row" type="button" data-sheet-open="education-certifications">
-                                <span class="row__main">
-                                    <span class="row__title">{t("education.certifications.title")}</span>
-                                    <span class="row__sub">{t("overview.certifications", { count: String(certifications.length) })}</span>
-                                </span>
-                                <span class="row__meta label">+</span>
-                            </button>
-                        </li>
-                    )}
-                </ul>
-            </article>
-        </div>
-
-        <div class="overview__captions" aria-hidden="true">
-            {places.map((place, index) => (
-                <div class="overview__caption" data-place={index} {...index === 0 ? { "data-active": "" } : {}}>
-                    <p class="overview__city">{place.city}</p>
-                    <p class="label">{place.landmark} · {place.coords}</p>
-                </div>
-            ))}
-        </div>
-
-        {/* El crédito no es decorado: la licencia lo exige. Va fuera del
-            `aria-hidden` y como enlace a la ficha de la foto. */}
-        <ul class="overview__credits" role="list">
-            {places.map((place, index) => (
-                <li data-place={index} {...index === 0 ? { "data-active": "" } : {}}>
-                    <a href={place.source} target="_blank" rel="noopener noreferrer">
-                        {place.city} — {t("overview.photoCredit", { author: place.author, license: place.license })}
-                    </a>
+<section class="overview" id="about" aria-label={title} data-overview>
+    <div class="cards" data-cards>
+        <ul class="cards__row" role="list">
+            {cards.map(({ id, sheet, name, figure, text, motto }) => (
+                <li id={id} data-card>
+                    <button class="card" type="button" aria-haspopup="dialog" data-sheet-open={sheet}>
+                        <span class="card__name">{name}</span>
+                        <span class="card__more" aria-hidden="true">+</span>
+                        <span class="card__figure">{figure}</span>
+                        <span class="card__text">{text}{motto && <em lang="en">{motto}</em>}</span>
+                        <svg class="card__tail" viewBox="0 0 30 26" aria-hidden="true">
+                            <path d="M1 0L28 24L19 0" />
+                        </svg>
+                    </button>
                 </li>
             ))}
         </ul>
+        {/* El suelo del muñeco es `y = 0`, el borde de arriba de los bocadillos. */}
+        <svg class="runner" aria-hidden="true">
+            <g data-runner transform="translate(72 0)">
+                <path class="runner__speed" d="M-34 -66H-52M-30 -46H-56M-34 -26H-48" data-runner-speed visibility="hidden" />
+                <path class="runner__figure" d={poses.wave} data-runner-figure />
+            </g>
+        </svg>
     </div>
 
-    {/* --- Fichas de detalle --- */}
+    <figure class="portrait">
+        {/* El contorno va aparte, en vector: tinta en claro y papel en oscuro. */}
+        <div class="portrait__cutout" style={`aspect-ratio: ${portrait.width} / ${portrait.height}`}>
+            <img
+                src="/assets/ui/luis-bn.webp"
+                alt={about?.data.profileImageAlt ?? ""}
+                width={portrait.width}
+                height={portrait.height}
+                fetchpriority="high"
+                decoding="async"
+            />
+            <svg viewBox={`0 0 ${portrait.width} ${portrait.height}`} aria-hidden="true">
+                <path d={portrait.outline} vector-effect="non-scaling-stroke" />
+            </svg>
+        </div>
+    </figure>
+
+    {/* --- Las ventanas de las tarjetas --- */}
+
+    <Sheet id="overview-about" locale={locale} title={title}>
+        <p class="lead">{t("overview.summary")}</p>
+        {about?.data.blocks.map((block) => <p>{block.body}</p>)}
+        {languages && (
+            <ul class="entries" role="list" aria-label={t("education.languages.title")}>
+                {languages.data.items.map((item) => (
+                    <li>
+                        <span>{item.name}</span>
+                        <span class="label">{item.credential ?? item.level}</span>
+                    </li>
+                ))}
+            </ul>
+        )}
+        <CvViewer locale={locale} compact />
+    </Sheet>
+
+    <Sheet id="overview-experience" locale={locale} title={t("experience.title")} kicker={years(experience.map((entry) => entry.data.startDate))}>
+        <ul class="entries" role="list">
+            {experience.map(({ data }) => (
+                <li>
+                    <span>
+                        <button class="entries__open" type="button" aria-haspopup="dialog" data-sheet-open={`experience-${data.slug}`}>{data.role}</button>
+                        <span class="label"><span class="entries__dot"> · </span>{data.organization}</span>
+                    </span>
+                    <span class="label">{when(data.startDate, data.endDate)}</span>
+                </li>
+            ))}
+        </ul>
+    </Sheet>
+
+    <Sheet id="overview-education" locale={locale} title={t("education.title")} kicker={years(education.map((entry) => entry.data.startDate))}>
+        <ul class="entries" role="list">
+            {education.map(({ data }) => (
+                <li>
+                    <span>
+                        <button class="entries__open" type="button" aria-haspopup="dialog" data-sheet-open={`education-${data.slug}`}>{data.title}</button>
+                        <span class="label"><span class="entries__dot"> · </span>{data.institution}</span>
+                    </span>
+                    <span class="label">{when(data.startDate, data.endDate)}</span>
+                </li>
+            ))}
+        </ul>
+        {certifications.length > 0 && (
+            <>
+                <h4 class="entries__title">{t("education.certifications.title")} <span class="label">{certifications.length}</span></h4>
+                <ul class="entries" role="list">
+                    {certifications.map(({ data }) => (
+                        <li>
+                            <span>
+                                {data.url ? <a href={data.url} target="_blank" rel="noopener noreferrer">{data.title}</a> : data.title}
+                                <span class="label"><span class="entries__dot"> · </span>{data.institution}</span>
+                            </span>
+                            <span class="label">{monthYear.format(data.startDate)}</span>
+                        </li>
+                    ))}
+                </ul>
+            </>
+        )}
+    </Sheet>
+
+    {/* --- El detalle de cada línea --- */}
 
     {experience.map((entry) => (
         <Sheet
@@ -247,24 +233,6 @@ const last = places[places.length - 1]!;
             )}
         </Sheet>
     ))}
-
-    {certifications.length > 0 && (
-        <Sheet id="education-certifications" locale={locale} title={t("education.certifications.title")} kicker={t("overview.certifications", { count: String(certifications.length) })}>
-            <ul class="certs" role="list">
-                {certifications.map((entry) => (
-                    <li>
-                        <span>
-                            {entry.data.url ? (
-                                <a href={entry.data.url} target="_blank" rel="noopener noreferrer">{entry.data.title}</a>
-                            ) : entry.data.title}
-                            <span class="label"> · {entry.data.institution}</span>
-                        </span>
-                        <span class="label">{monthYear.format(entry.data.startDate)}</span>
-                    </li>
-                ))}
-            </ul>
-        </Sheet>
-    )}
 </section>
 
 <script>
@@ -275,397 +243,319 @@ const last = places[places.length - 1]!;
 </script>
 
 <style>
+    /* Una pantalla, entre la cabecera y la barra de abajo, en papel liso como el
+       índice. Todo se apoya en el mismo suelo: el del marco de la foto. */
     .overview {
-        position: relative;
-        /* Una pantalla por ciudad: es el recorrido que tarda en pasar Ourense →
-           A Coruña → Madrid con la sección clavada. */
-        block-size: calc(var(--places) * 100svh);
-    }
-
-    .overview__stage {
-        position: sticky;
-        inset-block-start: 0;
         display: grid;
-        grid-template-rows: 1fr auto;
-        block-size: 100svh;
-        padding: calc(var(--header-height) + var(--space-4)) var(--gutter) calc(var(--hud-height) + var(--space-3));
-        overflow: hidden;
-        isolation: isolate;
+        grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+        align-items: end;
+        gap: clamp(1.5rem, 4vw, 4.5rem);
+        min-block-size: 100svh;
+        padding: calc(var(--header-height) + var(--space-4)) var(--gutter) calc(var(--hud-height) + var(--space-2));
+        background: var(--color-bg);
     }
 
-    /* --- Fotos de fondo --- */
+    /* --- Los bocadillos --- */
 
-    .overview__backdrops {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
+    .cards {
+        /* El muñeco mide 100 px; `overview.ts` lee de aquí a qué escala va. */
+        --runner-scale: 1;
+        position: relative;
+        /* La punta cuelga por debajo. */
+        padding-block-end: 26px;
     }
 
-    /* La foto se funde arriba y abajo con el fondo de la página, y un velo del
-       mismo fondo la apaga un poco entera. Es el fondo y no negro para que en
-       claro se funda con el papel: con negro, la ciudad, el crédito y la cabecera
-       quedaban en tinta oscura sobre una franja negra. */
-    .overview__backdrops::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background:
-            linear-gradient(
-                to bottom,
-                color-mix(in srgb, var(--color-bg) 75%, transparent),
-                transparent 30%,
-                transparent 65%,
-                color-mix(in srgb, var(--color-bg) 85%, transparent)
-            ),
-            color-mix(in srgb, var(--color-bg) 15%, transparent);
-    }
-
-    .overview__photo,
-    .overview__caption,
-    .overview__credits li {
-        opacity: 0;
-        transition: opacity var(--duration-slower) var(--ease-in-out);
-    }
-
-    /* La foto cambia al instante: la transición es la de la foto que se va,
-       que se deshace en píxeles encima (`overview.ts`). */
-    .overview__photo {
-        transition: none;
-    }
-
-    .overview__photo[data-active],
-    .overview__caption[data-active],
-    .overview__credits li[data-active] {
-        opacity: 1;
-    }
-
-    .overview__photo {
-        position: absolute;
-        inset: 0;
-    }
-
-    .overview__photo img {
-        inline-size: 100%;
-        block-size: 100%;
-        object-fit: cover;
-    }
-
-    /* --- Paneles --- */
-
-    /* El cristal de los paneles. En claro, con el del token la foto oscura se
-       transparentaba hasta dejar el panel en un gris medio: algo más opaco,
-       vuelve a ser papel. */
-    .overview {
-        --panel-glass: var(--color-glass-surface);
-    }
-
-    :global(:root[data-theme="light"]) .overview {
-        --panel-glass: color-mix(in srgb, var(--color-bg) 92%, transparent);
-    }
-
-    .overview__panels {
+    .cards__row {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--space-4);
-        align-items: start;
-        max-inline-size: 78rem;
+        gap: clamp(0.5rem, 1vw, 1rem);
+        margin: 0;
+        padding: 0;
+        list-style: none;
     }
 
-    .panel {
+    .cards__row li {
+        container-type: inline-size;
+    }
+
+    .card {
+        --paper: var(--color-bg);
+        --ink: var(--color-text);
+        position: relative;
         display: flex;
         flex-direction: column;
-        gap: var(--space-4);
-        min-inline-size: 0;
-        max-block-size: calc(100svh - var(--header-height) - var(--hud-height) - 9rem);
-        padding: var(--space-5);
-        background: var(--panel-glass);
-        border: 1px solid var(--color-border);
-        backdrop-filter: blur(14px) saturate(110%);
-        -webkit-backdrop-filter: blur(14px) saturate(110%);
-        overflow-y: auto;
-        scrollbar-width: thin;
+        align-items: center;
+        inline-size: 100%;
+        block-size: 100%;
+        padding: var(--space-4) var(--space-4) var(--space-5);
+        background: var(--paper);
+        border: 2px solid var(--color-text);
+        border-radius: 0;
+        color: var(--ink);
+        font: inherit;
+        text-align: center;
+        cursor: pointer;
     }
 
-    .panel__head {
+    /* Al señalarlo se pone en negativo, de golpe, como los cuadros del índice. */
+    @media (hover: hover) {
+        .card:hover {
+            --paper: var(--color-text);
+            --ink: var(--color-bg);
+        }
+    }
+
+    .card:focus-visible,
+    .card:active {
+        --paper: var(--color-text);
+        --ink: var(--color-bg);
+    }
+
+    .card__name,
+    .card__more,
+    .card__figure {
+        font-family: var(--font-pixel);
+        text-transform: uppercase;
+    }
+
+    .card__name {
+        font-size: var(--text-base);
+        line-height: var(--leading-tight);
+    }
+
+    .card__more {
+        position: absolute;
+        inset-block-start: var(--space-4);
+        inset-inline-end: var(--space-4);
+        color: var(--color-accent);
+        font-size: var(--text-base);
+        line-height: var(--leading-tight);
+    }
+
+    .card__figure {
+        margin-block: var(--space-5) var(--space-3);
+        font-size: clamp(3.5rem, 6.4vw, 6.5rem);
+        line-height: 0.9;
+    }
+
+    .card__text {
+        max-inline-size: 24ch;
+        font-size: var(--text-sm);
+        line-height: var(--leading-snug);
+        text-wrap: balance;
+    }
+
+    .card__text em {
+        display: block;
+        font-style: italic;
+    }
+
+    /* Con poco ancho no caben centrados el nombre y su «+». */
+    @container (max-width: 12.5rem) {
+        .card {
+            align-items: start;
+            padding: var(--space-3) var(--space-3) var(--space-4);
+            text-align: start;
+        }
+
+        .card__name,
+        .card__more {
+            font-size: var(--text-sm);
+        }
+
+        .card__more {
+            inset-block-start: var(--space-3);
+            inset-inline-end: var(--space-3);
+        }
+
+        .card__figure {
+            margin-block: var(--space-4) var(--space-2);
+        }
+
+        .card__text {
+            font-size: var(--text-xs);
+            text-wrap: wrap;
+        }
+    }
+
+    /* Monta sobre el borde para taparlo, y así queda abierto hacia la punta. Mira
+       a la foto, que es quien habla. */
+    .card__tail {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-end: 14%;
+        inline-size: 30px;
+        block-size: 26px;
+        overflow: visible;
+    }
+
+    .card__tail path {
+        fill: var(--paper);
+        stroke: var(--color-text);
+        stroke-width: 2;
+        stroke-linejoin: round;
+    }
+
+    /* --- El muñeco --- */
+
+    .runner {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: 100%;
+        block-size: 1px;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .runner path {
+        transform: scale(var(--runner-scale));
+    }
+
+    .runner__figure {
+        fill: var(--color-text);
+        fill-rule: evenodd;
+    }
+
+    .runner__speed {
+        fill: none;
+        stroke: var(--color-accent);
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+
+    /* --- La foto --- */
+
+    .portrait {
+        position: relative;
         display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: baseline;
-        column-gap: var(--space-3);
-        padding-block-end: var(--space-3);
-        border-block-end: 1px solid var(--color-border);
+        justify-items: center;
+        margin: 0;
     }
 
-    .panel__head > .label:last-child {
-        grid-column: 1 / -1;
-        margin-block-start: var(--space-1);
+    /* La viñeta se queda a la altura de la barbilla: la cabeza se sale. */
+    .portrait::before {
+        content: "";
+        position: absolute;
+        inset: 32% 0 0;
+        border: 2px solid var(--color-text);
     }
 
-    .panel__title {
-        font-size: var(--text-2xl);
-        color: var(--color-text);
+    /* El suelo, otra vez por delante: la foto se mete un píxel debajo, y así no
+       queda una rendija cuando la altura no sale entera. */
+    .portrait::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        block-size: 2px;
+        background: var(--color-text);
     }
 
-    .panel__lead {
+    .portrait__cutout {
+        position: relative;
+        margin-block-end: 1px;
+        inline-size: min(88%, (100svh - var(--header-height) - var(--hud-height) - var(--space-7)) * 0.8);
+    }
+
+    .portrait__cutout img,
+    .portrait__cutout svg {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    .portrait__cutout path {
+        fill: none;
+        stroke: var(--color-text);
+        stroke-width: 2;
+        stroke-linejoin: round;
+    }
+
+    /* --- Dentro de las ventanas --- */
+
+    .lead {
         font-family: var(--font-pixel);
         font-size: var(--text-lg);
         line-height: var(--leading-snug);
-        color: var(--color-text);
     }
 
-    .panel__text {
-        color: var(--color-text);
-        line-height: var(--leading-normal);
-    }
-
-    .panel__coords {
-        display: flex;
-        justify-content: space-between;
-        gap: var(--space-3);
-        padding-block: var(--space-3);
-        border-block: 1px solid var(--color-border);
-    }
-
-    .panel__coords dd {
-        margin: 0;
-        color: var(--color-text);
-    }
-
-    .panel__languages {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-1);
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .panel__languages li {
-        display: flex;
-        justify-content: space-between;
-        gap: var(--space-3);
-    }
-
-    /* --- Filas de los paneles --- */
-
-    .rows {
-        display: flex;
-        flex-direction: column;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .row {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: var(--space-3);
-        inline-size: 100%;
-        padding: var(--space-2) var(--space-1);
-        background: none;
-        border: 0;
-        border-block-end: 1px solid var(--color-border);
-        color: inherit;
-        font: inherit;
-        text-align: start;
-        cursor: pointer;
-        transition: background-color var(--duration-fast) var(--ease-out);
-    }
-
-    .row:not(:has(.row__logo)) {
-        grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .row:hover,
-    .row:focus-visible {
-        background: var(--color-tint);
-    }
-
-    /* La placa del logo es blanca en los dos temas: los logos están hechos para
-       ir sobre blanco. El filo la recorta en claro, donde el panel también es
-       blanco; la inicial de los que no tienen logo va en negro por lo mismo. */
-    .row__logo {
-        display: grid;
-        place-items: center;
-        inline-size: 28px;
-        block-size: 28px;
-        background: var(--white);
-        box-shadow: inset 0 0 0 1px var(--color-border);
-        overflow: hidden;
-    }
-
-    .row__logo img {
-        inline-size: 100%;
-        block-size: 100%;
-        object-fit: contain;
-        padding: 3px;
-    }
-
-    .row__logo span {
-        font-family: var(--font-pixel);
-        color: var(--black);
-    }
-
-    .row__main {
-        display: flex;
-        flex-direction: column;
-        min-inline-size: 0;
-    }
-
-    .row__title {
-        overflow: hidden;
-        color: var(--color-text);
-        font-size: var(--text-sm);
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-
-    .row__sub {
-        overflow: hidden;
-        color: var(--color-text);
-        font-size: var(--text-xs);
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-
-    .row__meta {
-        white-space: nowrap;
-    }
-
-    .row__live {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4em;
-    }
-
-    .row__live::before {
-        content: "";
-        inline-size: 6px;
-        block-size: 6px;
-        background: var(--color-accent);
-        box-shadow: 0 0 6px var(--color-accent);
-    }
-
-    /* --- Ciudad y créditos --- */
-
-    .overview__captions {
-        position: relative;
-        align-self: end;
-        justify-self: end;
-        text-align: end;
-        min-block-size: 5rem;
-        min-inline-size: 20rem;
-        /* Un halo del color del fondo, para que la ciudad se despegue de la foto
-           en los dos temas: sombra en oscuro, luz en claro. */
-        text-shadow: 0 2px 20px color-mix(in srgb, var(--color-bg) 80%, transparent);
-    }
-
-    .overview__caption {
-        position: absolute;
-        inset-block-end: 0;
-        inset-inline-end: 0;
-    }
-
-    .overview__city {
-        font-family: var(--font-pixel);
-        font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem);
-        line-height: 1;
-        text-transform: uppercase;
-        color: var(--color-text);
-    }
-
-    .overview__credits {
-        position: absolute;
-        inset-block-end: calc(var(--hud-height) + var(--space-1));
-        inset-inline-start: var(--gutter);
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        font-size: 0.6875rem;
-    }
-
-    .overview__credits li {
-        position: absolute;
-        inset-block-end: 0;
-        white-space: nowrap;
-    }
-
-    .overview__credits li:not([data-active]) {
-        visibility: hidden;
-    }
-
-    .overview__credits a {
-        color: var(--color-text);
-        text-decoration: none;
-    }
-
-    .overview__credits a:hover {
-        color: var(--color-accent);
-    }
-
-    .certs {
-        padding: 0 !important;
-        list-style: none;
-    }
-
-    .certs li {
-        display: flex;
-        justify-content: space-between;
-        gap: var(--space-4);
-        padding-block: var(--space-2);
-        border-block-end: 1px solid var(--color-border);
-    }
-
-    .certs li::marker {
+    /* Los currículums ya traen su «>». */
+    .overview :global(.cv__inline li::marker) {
         content: none;
     }
 
-    /* --- Estrecho: sin clavar, paneles uno debajo de otro --- */
-    @media (max-width: 62rem) {
+    .overview :global(.cv__inline) {
+        flex-direction: row;
+        gap: var(--space-2) var(--space-6);
+        padding: 0;
+    }
+
+    .overview :global(.cv--compact) {
+        margin: 0;
+    }
+
+    /* Con poco alto (un móvil tumbado) la página crece para que quepa el muñeco. */
+    @media (max-height: 34rem) {
         .overview {
-            block-size: auto;
+            padding-block-start: calc(var(--header-height) + 7rem);
         }
+    }
 
-        .overview__stage {
-            position: relative;
-            block-size: auto;
-            min-block-size: 100svh;
-            gap: var(--space-6);
-            /* `clip` y no `hidden`: con `hidden` el escenario sería su propio
-               contenedor de scroll y la foto de abajo no se quedaría clavada. */
-            overflow: clip;
-        }
-
-        /* La foto va clavada detrás mientras los paneles pasan por encima, y
-           va cambiando de ciudad con el scroll como en ancho. Ocupa todas las
-           filas para poder quedarse quieta durante toda la sección; los
-           márgenes negativos la sacan del relleno del escenario, a sangre. */
-        .overview__backdrops {
-            position: sticky;
-            inset: auto;
-            inset-block-start: 0;
-            grid-area: 1 / 1 / -1 / -1;
-            align-self: start;
-            block-size: 100svh;
-            margin-block-start: calc(-1 * (var(--header-height) + var(--space-4)));
-            margin-inline: calc(-1 * var(--gutter));
-        }
-
-        /* Con la foto ocupando toda la rejilla, el resto va en su sitio a
-           mano: si no, la colocación automática los echaría a otra celda. */
-        .overview__panels {
-            grid-area: 1 / 1;
+    /* --- Estrecho: los bocadillos arriba y la foto al final --- */
+    @media (max-width: 62rem) and (orientation: portrait) {
+        .overview {
             grid-template-columns: minmax(0, 1fr);
+            align-content: end;
+            gap: var(--space-7);
+            /* Lo que mide el muñeco, saltando. */
+            padding-block-start: calc(var(--header-height) + 10rem);
         }
 
-        .panel {
-            max-block-size: none;
-            overflow: visible;
+        .portrait__cutout {
+            inline-size: min(78%, 26rem);
+        }
+    }
+
+    @media (max-width: 40rem) and (orientation: portrait) {
+        .overview {
+            padding-block-start: calc(var(--header-height) + 5rem);
         }
 
-        .overview__captions {
-            grid-area: 2 / 1;
-            min-inline-size: 0;
+        .cards {
+            --runner-scale: 0.62;
+        }
+
+        .cards__row {
+            grid-template-columns: minmax(0, 1fr);
+            /* El muñeco también se para en los de abajo: entre uno y otro, cabe. */
+            gap: 4.75rem;
+        }
+
+        .card {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: var(--space-1) var(--space-4);
+            padding: var(--space-4);
+            text-align: start;
+        }
+
+        .card__figure {
+            grid-row: 1 / 3;
+            margin: 0;
+            font-size: 3.5rem;
+        }
+
+        .card__name {
+            align-self: end;
+        }
+
+        .card__text {
+            grid-column: 2;
+            align-self: start;
+            max-inline-size: none;
+            text-wrap: wrap;
         }
     }
 </style>

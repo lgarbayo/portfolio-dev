@@ -38,12 +38,6 @@
     --color-text: var(--white);
     --color-border: var(--color-text);
 
-    /* --- El fondo sobre una foto ---
-       Los paneles de «Sobre mí» y los degradados de la cabecera y de la barra de
-       abajo. Papel translúcido con desenfoque: lo que asoma es la foto. */
-    --color-glass-surface: color-mix(in srgb, var(--color-bg) 74%, transparent);
-    --color-scrim: color-mix(in srgb, var(--color-bg) 88%, transparent);
-
     /* --- Esqueletos ---
        Lo que ocupa el sitio de algo que aún está cargando: una placa
        gris, por la que pasa a saltos una franja más encendida. Opaca: también tapa fotos. */

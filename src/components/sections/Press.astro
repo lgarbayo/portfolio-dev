@@ -119,6 +119,9 @@ const WRITTEN = ["M54 -128H112", "M54 -116H126", "M54 -104H122", "M54 -92H92"];
             <a class="sheet__link" href={MEDIUM_PROFILE} target="_blank" rel="noopener noreferrer" data-track="medium_click">
                 &gt; {t("blog.alsoMedium")} ↗
             </a>
+            <a class="sheet__link" href={`/${locale}/rss.xml`} data-track="rss_click" data-track-feed-language={locale}>
+                &gt; {t("blog.feed")}
+            </a>
         </Sheet>
     )}
 </section>

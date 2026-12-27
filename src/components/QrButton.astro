@@ -42,8 +42,14 @@ const LINKS = "/links/";
             <dialog class="qr__dialog" data-qr-dialog aria-label={t("qr.title")}>
                 <div class="qr__window mac-window">
                     <div class="mac-titlebar">
-                        <span class="mac-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-                        <span class="mac-title">{t("qr.title")}</span>
+                        <span class="mac-lights">
+                            <button class="mac-close" type="button" data-qr-close aria-label={`${t("qr.close")} (Esc)`}>
+                                <span aria-hidden="true">×</span>
+                            </button>
+                            <i aria-hidden="true"></i>
+                            <i aria-hidden="true"></i>
+                        </span>
+                        <span class="mac-title" aria-hidden="true">{t("qr.title")}</span>
                     </div>
                 <div class="qr__panel">
                     {/* Sin `lazy`: dentro de un diálogo cerrado el navegador

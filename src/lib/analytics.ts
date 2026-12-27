@@ -20,13 +20,14 @@
  *     cada navegación cuenta dos veces.
  *
  *  2. **Casi todo lo interesante no es un enlace.** El QR, el visor del CV, el
- *     modo juego, la figura 3D, la escena del teclado, los atajos. Nada de eso
- *     cambia de URL, así que sin eventos propios la sesión entera se ve como
- *     una visita quieta.
+ *     modo juego, el teclado de Stack. Nada de eso cambia de URL, así que sin
+ *     eventos propios la sesión entera se ve como una visita quieta.
  *
  * Ningún evento lleva datos personales: son identificadores de la interfaz
  * —qué ficha, qué sección, qué idioma—, nunca texto escrito por nadie.
  */
+
+import { SECTION_PAGES } from "./sections";
 
 type ParamValue = string | number | boolean | undefined;
 export type EventParams = Record<string, ParamValue>;
@@ -124,8 +125,8 @@ function sendPageView(): void {
  * Qué tipo de página es esta.
  *
  * `content_group` es una dimensión que GA ya entiende, y agrupa por lo que de
- * verdad separa a estas páginas: la portada larga, el índice del blog, un
- * artículo y la página del QR se leen de maneras distintas y mezclarlas en un
+ * verdad separa a estas páginas: la portada, una sección, el índice del blog,
+ * un artículo y la página del QR se leen de maneras distintas y mezclarlas en un
  * único informe de rutas no dice nada.
  */
 function contentGroup(pathname: string): string {
@@ -138,6 +139,7 @@ function contentGroup(pathname: string): string {
     // Fuera el prefijo de idioma, que ya viaja aparte en `language`.
     const rest = segments.slice(1);
     if (rest.length === 0) return "home";
+    if (rest.length === 1 && (SECTION_PAGES as readonly string[]).includes(rest[0]!)) return "section";
     if (rest[0] !== "blog") return "other";
     if (rest.length === 1) return "blog-index";
     if (rest[1] === "tag") return "blog-tag";
@@ -147,10 +149,10 @@ function contentGroup(pathname: string): string {
 /**
  * Cómo es el navegador que está mirando, que aquí no es un dato de curiosidad.
  *
- * La portada tiene tres capas que sólo existen si el entorno da la talla: la
- * figura 3D, la escena del teclado y las animaciones. Saber qué proporción de
- * visitas puede verlas es la diferencia entre "esto no lo usa nadie" y "esto no
- * lo llega a ver nadie", que llevan a decisiones opuestas.
+ * El muñeco, el teclado y las transiciones sólo se mueven si el entorno da la
+ * talla. Saber qué proporción de visitas puede verlos es la diferencia entre
+ * "esto no lo usa nadie" y "esto no lo llega a ver nadie", que llevan a
+ * decisiones opuestas.
  */
 function sendUserProperties(): void {
     window.gtag?.("set", "user_properties", {
@@ -208,11 +210,8 @@ function snakeCase(name: string): string {
 // --- Secciones vistas ---------------------------------------------------------
 
 /**
- * Qué secciones de la portada llega a ver la gente.
- *
- * La portada es una sola URL con seis secciones, así que el informe de páginas
- * dice "vio la home" y se queda tan ancho. Esto es lo que distingue a quien se
- * asoma de quien baja hasta formación.
+ * Qué secciones llega a ver la gente. La portada son dos en una URL, el nombre y
+ * el índice, y esto es lo que distingue a quien se asoma de quien baja.
  *
  * Una vez por carga y con la mitad de la sección a la vista: pasar de largo
  * mientras se va a otro sitio no cuenta como haberla visto.
@@ -302,7 +301,7 @@ function trackReadingProgress(): () => void {
  * clics a GitHub" en "9 desde las fichas de proyecto y 3 desde el pie".
  *
  * Se apunta en captura y sin tocar el evento: esto observa, no decide. Cualquier
- * `preventDefault` de otro listener —el wipe entre secciones, el router— sigue
+ * `preventDefault` de otro listener —el salto dentro de la página, el router— sigue
  * mandando.
  */
 function trackOutboundAndDownloads(): () => void {

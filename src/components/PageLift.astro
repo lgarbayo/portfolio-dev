@@ -1,0 +1,46 @@
+---
+/*
+ * Una hoja encima de otra: la primera (`cover`) tapa a la segunda y se levanta
+ * para enseñarla.
+ *
+ * Con `data-lift="on"` —lo pone el guion de `Hero.astro`— la portada deja de
+ * ocupar sitio y se coloca sobre la sección siguiente, que se queda quieta
+ * arriba (`sticky`) durante una pantalla de scroll: es lo que tarda la hoja en
+ * levantarse. Esa pantalla es justo la que ocupaba la portada, así que la página
+ * mide lo mismo de una forma que de otra.
+ */
+---
+
+<div class="lift" data-lift>
+    <slot name="cover" />
+    <div class="lift__next" data-lift-next>
+        <slot />
+    </div>
+</div>
+
+<style>
+    .lift {
+        position: relative;
+    }
+
+    /* Es lo último de la página. En el móvil la pantalla crece cuando se esconde
+       la barra del navegador: sin este alto no quedaría scroll para levantar la
+       hoja entera. */
+    .lift__next {
+        min-block-size: 100lvh;
+        background: var(--color-bg);
+    }
+
+    .lift[data-lift="on"] .lift__next {
+        position: sticky;
+        inset-block-start: 0;
+    }
+
+    /* El recorrido. Es un elemento y no un `padding`: lo que se clava no puede
+       salirse del contenido de su caja. */
+    .lift[data-lift="on"]::after {
+        content: "";
+        display: block;
+        block-size: 100svh;
+    }
+</style>

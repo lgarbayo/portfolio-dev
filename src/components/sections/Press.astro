@@ -1,74 +1,338 @@
 ---
-import Section from "../Section.astro";
+import poses from "@/assets/contents/poses.json";
+import Sheet from "../Sheet.astro";
+import { getPublishedPosts } from "@/lib/content";
+import { MEDIUM_PROFILE } from "@/lib/medium";
 import { pressArticles } from "@/lib/press";
-import { localeTags, useTranslations, type Locale } from "@/i18n/index";
+import { readingMinutes } from "@/lib/reading-time";
+import { localeTags, localizedPath, useTranslations, type Locale } from "@/i18n/index";
 
-interface Props { locale: Locale; }
+interface Props {
+    locale: Locale;
+}
+
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-const date = new Intl.DateTimeFormat(localeTags[locale], {
-    day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
-});
+
+// Los del blog, los últimos: el índice entero está a un clic, en la misma ventana.
+const MOST = 8;
+const posts = await getPublishedPosts(locale);
+const count = posts.length === 1 ? t("blog.countOne") : t("blog.count", { count: posts.length });
+
+const day = (date: Date, timeZone?: string) =>
+    new Intl.DateTimeFormat(localeTags[locale], { day: "2-digit", month: "short", year: "numeric", timeZone }).format(date);
+
+/** Las dos tarjetas. `id`: el ancla de siempre; la del blog abre su ventana (`press-blog.ts`). */
+const cards = [
+    { id: "press", sheet: "press-list", name: t("nav.press"), figure: pressArticles.length, text: t("press.card") },
+    ...(posts.length > 0
+        ? [{ id: "blog", sheet: "blog-list", name: t("nav.blog"), figure: posts.length, text: t("blog.card") }]
+        : []),
+];
+
+/** Lo que se dice y lo que se escribe: renglones, en las unidades de las poses. */
+const SAID = ["M27 -149L94 -151", "M27 -139L96 -140.500", "M27 -129L90 -130", "M27 -119L68 -120"];
+const WRITTEN = ["M54 -128H112", "M54 -116H126", "M54 -104H122", "M54 -92H92"];
 ---
 
-<Section id="press" title={t("press.title")}>
-    <ul class="press" role="list">
-        {pressArticles.map((article) => (
-            <li data-reveal>
-                <a class="press__row" href={article.url} target="_blank" rel="noopener noreferrer"
-                    data-track="press_link_click" data-track-publisher={article.publisher}>
-                    <time class="label" datetime={article.published}>{date.format(new Date(article.published))}</time>
-                    <span class="press__publisher">{article.publisher}</span>
-                    <span class="press__headline" lang={article.language}>{article.title}</span>
-                    <span class="press__go label" aria-hidden="true">{t("press.readArticle")} ↗</span>
-                </a>
+{/*
+  Prensa y blog: dos viñetas en una pantalla, una con lo que cuentan de mí y otra
+  con lo que cuento yo. Cada una abre su ventana (`Sheet`) con la lista.
+
+  El muñeco va de una a otra por el suelo, que es el marco: en la primera coge el
+  micrófono y habla; en la segunda, el lápiz, y llena la hoja. Si se señala una, va
+  a ella (`press-blog.ts`). Está dibujado en las dos y cada marco enseña el suyo:
+  así cruza de viñeta y toma la tinta de cada una. Sin JS o con movimiento reducido
+  se queda al micrófono.
+*/}
+<section class="duo" aria-label={posts.length > 0 ? t("nav.pressBlog") : t("nav.press")} data-duo>
+    <ul class="duo__row" role="list">
+        {cards.map(({ id, sheet, name, figure, text }) => (
+            <li id={id} class={`duo__cell duo__cell--${id}`}>
+                <button class="panel" type="button" aria-haspopup="dialog" data-sheet-open={sheet} data-duo-panel={id}>
+                    <span class="panel__name">{name}</span>
+                    <span class="panel__more" aria-hidden="true">+</span>
+                    <span class="panel__figure">{figure}</span>
+                    <span class="panel__text">{text}</span>
+                    <svg class="panel__stage" viewBox="-60 -175 120 175" aria-hidden="true">
+                        {id === "press" ? (
+                            <>
+                                {/* El pie del micrófono se queda cuando él se va, con el micrófono puesto. */}
+                                <path class="line" d="M44 -2V-70M34 0Q44 -5 54 0Z" />
+                                <path class="ink" d="M39.500 -78Q39.500 -88 45 -88Q50.500 -88 50.500 -78ZM40.500 -76H49.500L47.500 -60H42.500Z" transform="rotate(-14 45 -66)" visibility="hidden" data-duo-prop />
+                                <g data-duo-said>
+                                    <path class="line" d="M16 -158L106 -161L108 -110L42 -108L25 -94L28 -108L17 -109Z" />
+                                    {SAID.map((d) => <path class="line" d={d} pathLength="1" data-duo-line />)}
+                                </g>
+                            </>
+                        ) : (
+                            <>
+                                <path class="line" d="M42 -146L122 -148L136 -134L138 -14L40 -12Z" />
+                                <path class="line" d="M122 -148L123 -133L136 -134" />
+                                {WRITTEN.map((d) => <path class="line" d={d} pathLength="1" data-duo-line />)}
+                                {/* El lápiz: la punta en el origen. Mientras no lo coge, apoyado en la hoja. */}
+                                <g class="line" transform="translate(16 -1) rotate(114)" data-duo-prop>
+                                    <path d="M0 0L-10 -3.500H-60V3.500H-10Z" />
+                                    <path d="M-52 -3.500V3.500" />
+                                    <path class="ink" d="M0 0L-5 -1.750V1.750Z" />
+                                </g>
+                            </>
+                        )}
+                        <path class="ink" d={poses.mic[0]} transform="translate(0 0)" {...(id === "press" ? {} : { visibility: "hidden" })} data-duo-figure />
+                    </svg>
+                </button>
             </li>
         ))}
     </ul>
-</Section>
+
+    <Sheet id="press-list" locale={locale} title={t("press.title")}>
+        <ul class="entries" role="list">
+            {pressArticles.map((article) => (
+                <li>
+                    <span>
+                        <a class="entries__open" href={article.url} target="_blank" rel="noopener noreferrer" lang={article.language}
+                            data-track="press_link_click" data-track-publisher={article.publisher}>{article.title}</a>
+                        <span class="label">{article.publisher}</span>
+                    </span>
+                    <time class="label" datetime={article.published}>{day(new Date(article.published), "UTC")}</time>
+                </li>
+            ))}
+        </ul>
+    </Sheet>
+
+    {posts.length > 0 && (
+        <Sheet id="blog-list" locale={locale} title={t("blog.title")} kicker={count}>
+            <p>{t("blog.description")}</p>
+            <ul class="entries" role="list">
+                {posts.slice(0, MOST).map(({ data, body }) => (
+                    <li>
+                        <span>
+                            <a class="entries__open" href={localizedPath(data.locale, `blog/${data.slug}`)} lang={data.locale}>{data.title}</a>
+                            <span class="label">{t("blog.readingTime", { minutes: readingMinutes(body ?? "") })}</span>
+                        </span>
+                        <time class="label" datetime={data.pubDate.toISOString()}>{day(data.pubDate)}</time>
+                    </li>
+                ))}
+            </ul>
+            <a class="sheet__link" href={localizedPath(locale, "blog")}>&gt; {t("blog.all")} →</a>
+            {/* Los artículos de Medium no se listan aquí: sólo se enlaza el perfil. */}
+            <a class="sheet__link" href={MEDIUM_PROFILE} target="_blank" rel="noopener noreferrer" data-track="medium_click">
+                &gt; {t("blog.alsoMedium")} ↗
+            </a>
+        </Sheet>
+    )}
+</section>
+
+<script>
+    import { initPressBlog, destroyPressBlog } from "@/lib/press-blog";
+    initPressBlog();
+    document.addEventListener("astro:page-load", initPressBlog);
+    document.addEventListener("astro:before-swap", destroyPressBlog);
+</script>
 
 <style>
-    .press {
+    /* Una pantalla justa, entre la cabecera y la barra de abajo, como el índice. */
+    .duo {
+        display: grid;
+        min-block-size: 100svh;
+        padding: calc(var(--header-height) + var(--space-2)) var(--gutter) calc(var(--hud-height) + var(--space-2));
+        background: var(--color-bg);
+    }
+
+    .duo__row {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-columns: 5fr 6fr;
+        gap: clamp(0.5rem, 1vw, 1rem);
         margin: 0;
         padding: 0;
         list-style: none;
     }
 
-    .press__row {
+    .duo__row:has(> :only-child) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .duo__cell {
         display: grid;
-        grid-template-columns: 9rem 11rem minmax(0, 1fr) auto;
-        align-items: baseline;
-        gap: var(--space-2) var(--space-5);
-        padding: var(--space-4) var(--space-2);
-        border-block-end: 1px solid var(--color-border);
-        color: var(--color-text);
-        text-decoration: none;
-        transition: background-color var(--duration-fast) var(--ease-out);
+        min-inline-size: 0;
     }
 
-    .press__row:hover,
-    .press__row:focus-visible {
-        background: var(--color-tint);
-        color: var(--color-text);
+    /* --- La viñeta --- */
+
+    .panel {
+        --paper: var(--color-bg);
+        --ink: var(--color-text);
+        /* Lo que ocupa el dibujo por abajo —también manda el ancho, que tiene que
+           caber el bocadillo— y dónde está el muñeco. */
+        --stage: clamp(12rem, min(45svh, 34vw), 25rem);
+        --at: 42%;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        min-inline-size: 0;
+        padding: var(--space-4) var(--space-4) calc(var(--stage) + var(--space-3));
+        overflow: hidden;
+        background: var(--paper);
+        border: 2px solid var(--color-text);
+        border-radius: 0;
+        color: var(--ink);
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
     }
 
-    .press__publisher {
+    .duo__cell--blog .panel {
+        --at: 36%;
+    }
+
+    /* Al señalarla se pone en negativo, de golpe, como los cuadros del índice. */
+    @media (hover: hover) {
+        .panel:hover {
+            --paper: var(--color-text);
+            --ink: var(--color-bg);
+        }
+    }
+
+    .panel:focus-visible,
+    .panel:active {
+        --paper: var(--color-text);
+        --ink: var(--color-bg);
+    }
+
+    .panel__name,
+    .panel__more,
+    .panel__figure {
         font-family: var(--font-pixel);
         text-transform: uppercase;
-        letter-spacing: var(--tracking-wide);
     }
 
-    @media (max-width: 62rem) {
-        .press__row {
-            grid-template-columns: minmax(0, 1fr) auto;
+    .panel__name,
+    .panel__more {
+        font-size: var(--text-base);
+        line-height: var(--leading-tight);
+    }
+
+    .panel__more {
+        position: absolute;
+        inset-block-start: var(--space-4);
+        inset-inline-end: var(--space-4);
+        color: var(--color-accent);
+    }
+
+    .panel__figure {
+        margin-block: var(--space-5) var(--space-3);
+        font-size: clamp(3.5rem, 6.4vw, 6.5rem);
+        line-height: 0.9;
+    }
+
+    .panel__text {
+        max-inline-size: 24ch;
+        font-size: var(--text-sm);
+        line-height: var(--leading-snug);
+    }
+
+    /* El suelo es el marco: el dibujo se apoya en él. */
+    .panel__stage {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-start: var(--at);
+        block-size: var(--stage);
+        inline-size: auto;
+        max-inline-size: none;
+        aspect-ratio: 120 / 175;
+        overflow: visible;
+        translate: -50% 0;
+        pointer-events: none;
+    }
+
+    .ink {
+        fill: var(--ink);
+        fill-rule: evenodd;
+        stroke: none;
+    }
+
+    .line {
+        fill: var(--paper);
+        stroke: var(--ink);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .line[pathLength] {
+        fill: none;
+        stroke-dasharray: 1;
+    }
+
+    /* Los titulares son largos: de quién es, o cuánto se tarda, va debajo. */
+    .duo .entries li > span > .label {
+        display: block;
+        margin-block-start: var(--space-1);
+    }
+
+    /* --- De pie: una encima de otra --- */
+    @media (max-width: 62rem) and (orientation: portrait) {
+        .duo__row {
+            grid-auto-flow: row;
+            grid-template-columns: minmax(0, 1fr);
+            grid-auto-rows: minmax(0, 1fr);
         }
 
-        .press__headline {
-            grid-column: 1 / -1;
+        .panel {
+            --stage: clamp(9.5rem, min(24svh, 62vw), 20rem);
+        }
+    }
+
+    /* En el móvil, todo más junto, para que quepan las dos; y en las listas, la
+       fecha también va debajo. */
+    @media (max-width: 40rem) and (orientation: portrait) {
+        .panel {
+            --stage: clamp(8rem, min(20svh, 62vw), 20rem);
+            padding-block-end: calc(var(--stage) + var(--space-2));
         }
 
-        .press__go {
-            display: none;
+        .panel__figure {
+            margin-block: var(--space-3) var(--space-2);
+        }
+
+        .duo .entries li {
+            flex-direction: column;
+            gap: var(--space-1);
+        }
+    }
+
+    /* Con poco alto (un móvil tumbado), el texto a un lado y el dibujo al otro. */
+    @media (max-height: 34rem) and (orientation: landscape) {
+        .panel {
+            --stage: 62svh;
+            --at: 54%;
+            padding-block-end: var(--space-4);
+        }
+
+        .duo__cell--blog .panel {
+            --at: 50%;
+        }
+
+        .panel__figure {
+            margin-block: var(--space-3) var(--space-2);
+            font-size: 3.5rem;
+        }
+
+        .panel__text {
+            max-inline-size: 10ch;
+            font-size: var(--text-xs);
+        }
+    }
+
+    /* Sin JS no hay quien abra las ventanas: las listas, debajo. */
+    @media (scripting: none) {
+        .duo :global(.sheet) {
+            position: static;
+            display: block;
+            max-block-size: none;
+            margin-block-start: var(--space-6);
         }
     }
 </style>

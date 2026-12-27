@@ -4,7 +4,6 @@ import Overview from "@/components/sections/Overview.astro";
 import Projects from "@/components/sections/Projects.astro";
 import Stack from "@/components/sections/Stack.astro";
 import Press from "@/components/sections/Press.astro";
-import Blog from "@/components/sections/Blog.astro";
 import Contact from "@/components/sections/Contact.astro";
 import { hasPublishedPosts } from "@/lib/content";
 import { SECTION_PAGES, siteSections, type SectionPage } from "@/lib/sections";
@@ -45,6 +44,5 @@ const description = {
     {section === "projects" && <Projects locale={locale} />}
     {section === "stack" && <Stack locale={locale} />}
     {section === "press" && <Press locale={locale} />}
-    {section === "press" && showBlog && <Blog locale={locale} />}
     {section === "contact" && <Contact locale={locale} />}
 </BaseLayout>

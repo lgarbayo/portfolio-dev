@@ -48,12 +48,7 @@ body {
     display: flex;
     flex-direction: column;
     min-block-size: 100dvh;
-    /* El fondo con una rejilla de píxeles, fija: no se desplaza con el
-       contenido, así que se lee como la pantalla y no como el papel. */
-    background-color: var(--color-bg);
-    background-image: var(--pixel-lit), var(--pixel-grid);
-    background-position: 11px 11px, 11px 11px;
-    background-attachment: fixed;
+    background: var(--color-bg);
     color: var(--color-text);
     /* Monoespaciada para todo el texto de la web, blog incluido: es una
        interfaz, no una revista. */
@@ -283,11 +278,9 @@ samp {
 .skeleton,
 img[data-loading] {
     background-color: var(--skeleton-base);
-    background-image: var(--skeleton-sweep), var(--pixel-grid);
-    background-size:
-        300% 100%,
-        24px 24px;
-    background-repeat: no-repeat, repeat;
+    background-image: var(--skeleton-sweep);
+    background-size: 300% 100%;
+    background-repeat: no-repeat;
     animation: skeleton-sweep 1.5s steps(15) infinite;
 }
 

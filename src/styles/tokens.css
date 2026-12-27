@@ -44,14 +44,6 @@
     --color-glass-surface: color-mix(in srgb, var(--color-bg) 74%, transparent);
     --color-scrim: color-mix(in srgb, var(--color-bg) 88%, transparent);
 
-    /* --- Fondo de píxeles ---
-       Una rejilla de puntos de 2 px cada 24 px y, por encima, unos pocos más
-       encendidos en una baldosa grande, para que no se lea como una malla
-       perfecta sino como una pantalla. El mismo dibujo en los dos temas: el
-       gris se ve igual sobre blanco que sobre negro. */
-    --pixel-grid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><rect width='2' height='2' fill='%23767676' fill-opacity='.3'/></svg>");
-    --pixel-lit: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='264' height='264' fill='%23767676'><rect x='120' y='48' width='2' height='2' fill-opacity='.8'/><rect x='240' y='0' width='2' height='2' fill-opacity='.6'/><rect x='192' y='24' width='2' height='2' fill-opacity='.8'/><rect x='216' y='0' width='2' height='2'/><rect x='72' y='0' width='2' height='2' fill-opacity='.6'/><rect x='144' y='144' width='2' height='2' fill-opacity='.6'/><rect x='72' y='24' width='2' height='2'/></svg>");
-
     /* --- Esqueletos ---
        Lo que ocupa el sitio de algo que aún está cargando: una placa
        gris, por la que pasa a saltos una franja más encendida. Opaca: también tapa fotos. */

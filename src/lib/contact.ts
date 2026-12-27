@@ -1,3 +1,4 @@
+import { copyText } from "./copy-text";
 import { prefersReducedMotion } from "./reduced-motion";
 import { supportsWebGL } from "./three/support";
 
@@ -27,17 +28,14 @@ export function initContact(): void {
     let reset = 0;
     const onCopy = async () => {
         if (!copyButton) return;
-        try {
-            await navigator.clipboard.writeText(copyButton.dataset.copy ?? "");
-            if (status) status.textContent = copyButton.dataset.copiedLabel ?? idle;
-            window.clearTimeout(reset);
-            reset = window.setTimeout(() => {
-                if (status) status.textContent = idle;
-            }, 1800);
-        } catch {
-            // Sin permiso para el portapapeles, el correo se abre como enlace.
-            window.location.href = `mailto:${copyButton.dataset.copy}`;
-        }
+        const copied = await copyText(copyButton.dataset.copy ?? "");
+        // No se deja: el correo queda seleccionado, a falta de Ctrl+C.
+        if (!copied) window.getSelection()?.selectAllChildren(copyButton.firstElementChild ?? copyButton);
+        if (status) status.textContent = (copied ? copyButton.dataset.copiedLabel : copyButton.dataset.failedLabel) ?? idle;
+        window.clearTimeout(reset);
+        reset = window.setTimeout(() => {
+            if (status) status.textContent = idle;
+        }, 1800);
     };
     copyButton?.addEventListener("click", onCopy);
     disposers.push(() => {

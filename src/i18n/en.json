@@ -143,6 +143,7 @@
     "contact.copied": "Copied",
     "contact.backToTop": "Scroll back",
     "contact.globeAlt": "Dotted globe with a route between Ourense, A Coruña and Madrid",
+    "contact.copyFailed": "Can’t copy it for you: it’s selected",
     "trail.label": "Page path",
     "pageLinks.label": "Keep browsing",
     "pageLinks.previous": "Previous",

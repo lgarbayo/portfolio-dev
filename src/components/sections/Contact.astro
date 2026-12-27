@@ -36,7 +36,7 @@ const last = places[places.length - 1]!;
         <h2 class="contact__title" id="contact-title">{t("contact.heading")}</h2>
         <p>{t("contact.description")}</p>
 
-        <button class="contact__email" type="button" data-copy={EMAIL} data-copied-label={t("contact.copied")}>
+        <button class="contact__email" type="button" data-copy={EMAIL} data-copied-label={t("contact.copied")} data-failed-label={t("contact.copyFailed")}>
             <span>{EMAIL}</span>
             <span class="label" data-copy-status>{t("contact.copy")}</span>
         </button>

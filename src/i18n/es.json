@@ -143,6 +143,7 @@
     "contact.copied": "Copiado",
     "contact.backToTop": "Volver arriba",
     "contact.globeAlt": "Globo de puntos con una ruta entre Ourense, A Coruña y Madrid",
+    "contact.copyFailed": "No se deja copiar: ya está seleccionado",
     "trail.label": "Ruta de la página",
     "pageLinks.label": "Seguir navegando",
     "pageLinks.previous": "Anterior",

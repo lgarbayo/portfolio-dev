@@ -1,14 +1,11 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Hero from "@/components/sections/Hero.astro";
-import Overview from "@/components/sections/Overview.astro";
-import Projects from "@/components/sections/Projects.astro";
-import Stack from "@/components/sections/Stack.astro";
-import Press from "@/components/sections/Press.astro";
-import Blog from "@/components/sections/Blog.astro";
-import Contact from "@/components/sections/Contact.astro";
+import Contents from "@/components/sections/Contents.astro";
+import PageLift from "@/components/PageLift.astro";
 import PersonSchema from "@/components/PersonSchema.astro";
 import { hasPublishedPosts } from "@/lib/content";
+import { movedAnchors } from "@/lib/sections";
 import { locales, useTranslations, type Locale } from "@/i18n/index";
 
 export function getStaticPaths() {
@@ -24,6 +21,8 @@ const showBlog = await hasPublishedPosts(locale);
 const title = t("site.title");
 ---
 
+{/* La portada y, al levantarla, el índice. Ahí se acaba: cada sección tiene su
+    página y se entra por su cuadro. */}
 <BaseLayout
     locale={locale}
     title={title}
@@ -31,13 +30,16 @@ const title = t("site.title");
     showBlog={showBlog}
     onHome
 >
-    <PersonSchema slot="head" locale={locale} />
+    <Fragment slot="head">
+        <PersonSchema locale={locale} />
+        <script is:inline define:vars={{ moved: movedAnchors(locale) }}>
+            const target = moved[location.hash.slice(1)];
+            if (target) location.replace(target);
+        </script>
+    </Fragment>
 
-    <Hero locale={locale} />
-    <Overview locale={locale} />
-    <Projects locale={locale} />
-    <Stack locale={locale} />
-    <Press locale={locale} />
-    {showBlog && <Blog locale={locale} />}
-    <Contact locale={locale} showBlog={showBlog} />
+    <PageLift>
+        <Hero slot="cover" locale={locale} />
+        <Contents locale={locale} showBlog={showBlog} />
+    </PageLift>
 </BaseLayout>

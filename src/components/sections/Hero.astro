@@ -1,380 +1,300 @@
 ---
-import { byCurrentThenRecent, getLocalizedEntries } from "@/lib/content";
+import name from "@/assets/hero/name.json";
+import { desk, sit } from "@/assets/hero/stickman.json";
 import { useTranslations, type Locale } from "@/i18n/index";
 
 interface Props {
     locale: Locale;
 }
 
-const { locale } = Astro.props;
-const t = useTranslations(locale);
+const t = useTranslations(Astro.props.locale);
 
 /*
- * Lo que estoy haciendo ahora: el primer puesto en curso de la cronología y la
- * titulación que sigue abierta. Salen del contenido, no del marcado, para que
- * el hero no se quede contando un trabajo que ya terminó. Lo que se baja con
- * `order` positivo (el voluntariado) no cuenta; lo que se sube con negativo,
- * sí, y va primero.
+ * Dos escalones: LUIS y, debajo, GARBAYO, que asoma por la derecha. En ese
+ * rellano está el muñeco con su escritorio. Las letras salen de
+ * `scripts/hero/draw_name.py`; el muñeco, de los planos del vídeo de la intro,
+ * vectorizados. Todo va en las unidades del rótulo.
  */
-const now = new Date();
-const currentJob = (await getLocalizedEntries("experience", locale))
-    .filter((entry) => entry.data.startDate && !entry.data.endDate && entry.data.order <= 0)
-    .sort(byCurrentThenRecent)[0];
-const currentDegree = (await getLocalizedEntries("education", locale)).find(
-    (entry) => entry.data.type === "degree" && (!entry.data.endDate || entry.data.endDate > now),
-);
-
-const lines = [
-    currentJob &&
-        t("hero.roleAt", {
-            role: currentJob.data.role,
-            organization: currentJob.data.displayName ?? currentJob.data.organization,
-        }),
-    currentDegree && `${currentDegree.data.title}, ${currentDegree.data.institution}.`,
-].filter((line): line is string => Boolean(line));
-
-const PROMPT = "luis@garbayo ~ %";
-// Tamaño de `portrait.webp`: lo escribe `scripts/portrait/make_portrait.py`.
-import portraitMeta from "../../../public/assets/ui/portrait.json";
-const PORTRAIT_WIDTH = portraitMeta.width;
-const PORTRAIT_HEIGHT = portraitMeta.height;
-const SILHOUETTE = portraitMeta.silhouette;
+const FIRST_NAME = 4;
+const STEP = 122;
+const WIDTH = 591;
+const HEIGHT = name.height + STEP;
+/** Donde se sienta el muñeco: de ahí sale la onda cuando cae. */
+const SEAT_X = 290;
+const letters = name.letters.map(({ x: left, w, d }, index) => {
+    const surname = index >= FIRST_NAME;
+    const x = left - (surname ? 314.2 : 10);
+    return {
+        d,
+        w,
+        id: `hero-letter-${index}`,
+        at: `translate(${x.toFixed(1)} ${surname ? STEP : 0})`,
+        // Dónde empieza el degradado, visto desde la letra: es uno solo para las
+        // dos líneas y cada una lleva pegado el trozo que le toca.
+        fadeY: surname ? -STEP : 0,
+        // En letras de distancia; bajar o subir de escalón cuenta como una más.
+        reach: (Math.abs(x + w / 2 - SEAT_X) / 80 + (surname ? 0 : 1)).toFixed(2),
+    };
+});
 ---
 
-<section class="hero" id="hero" aria-labelledby="hero-title">
-    {/*
-      Una ventana de Terminal de macOS: el nombre, el rol y lo de ahora salen
-      como la respuesta a tres órdenes. El texto está entero en el HTML; la
-      animación de escribir es `hero-terminal.ts`.
-    */}
-    <div class="hero__terminal mac-window" data-terminal>
-        <div class="mac-titlebar">
-            <span class="mac-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="mac-title">luis — -zsh — 80×24</span>
-        </div>
-        <div class="term">
-            <p class="term__line" data-step aria-hidden="true">
-                <span class="term__prompt">{PROMPT}</span> <span data-type="whoami">whoami</span>
-            </p>
-            <h1 class="term__name" id="hero-title" data-step>Luis Garbayo</h1>
+{/*
+  La portada: el nombre, el muñeco de la intro y papel. Nada más.
 
-            <p class="term__line" data-step aria-hidden="true">
-                <span class="term__prompt">{PROMPT}</span> <span data-type="cat role.txt">cat role.txt</span>
-            </p>
-            <p data-step>
-                {t("hero.role")} · {t("hero.location")}
-            </p>
+  Es una hoja puesta encima del índice. Se levanta tirando de la esquina de
+  abajo a la derecha, pulsándola o bajando con el scroll (`page-lift.ts`), y
+  debajo ya está la sección siguiente, con la cabecera y la barra de abajo.
 
-            {lines.length > 0 && (
-                <>
-                    <p class="term__line" data-step aria-hidden="true">
-                        <span class="term__prompt">{PROMPT}</span> <span data-type="cat now.md">cat now.md</span>
-                    </p>
-                    {lines.map((line) => (
-                        <p data-step>
-                            <span class="term__arrow" aria-hidden="true">→</span> {line}
-                        </p>
+  Quieta se ve igual que cuando acaba la entrada. Sin JS o con movimiento
+  reducido no hay hoja que levantar: es la primera sección de la página y se baja
+  como a cualquier otra.
+*/}
+<section class="hero" id="hero" aria-labelledby="hero-title" data-hero>
+    <div class="sheet" data-lift-sheet>
+        <div class="sheet__page" data-lift-page>
+            <h1 class="visually-hidden" id="hero-title">Luis Garbayo</h1>
+
+            <svg class="name" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+                <defs>
+                    {/* De la tinta al papel pasando por los grises, a lo alto del
+                        nombre entero: LUIS es la mitad oscura y GARBAYO la clara.
+                        Arranca despacio para que la tinta siga siendo tinta. */}
+                    <linearGradient id="hero-fade" x1="0" y1="0" x2="0" y2="1">
+                        {[[0, 0], [0.25, 0.05], [0.5, 0.2], [0.7, 0.42], [0.87, 0.7], [1, 0.9]].map(([offset, opacity]) => (
+                            <stop class="paper-stop" offset={offset} stop-opacity={opacity} />
+                        ))}
+                    </linearGradient>
+                    {letters.map(({ id, d }) => (
+                        <clipPath id={id}>
+                            <path d={d} clip-rule="evenodd" />
+                        </clipPath>
                     ))}
-                </>
-            )}
+                </defs>
 
-            <p class="term__line" data-step aria-hidden="true" data-cursor-home>
-                <span class="term__prompt">{PROMPT}</span> <span class="term__cursor" data-cursor></span>
-            </p>
+                {/* La letra se mueve entera, con su color: el degradado va dentro. */}
+                {letters.map(({ id, w, at, reach, fadeY }) => (
+                    <g class="letter" transform={at}>
+                        <g class="letter__key">
+                            <g clip-path={`url(#${id})`} data-letter={reach}>
+                                <rect class="ink" width={w} height={name.height} />
+                                <rect y={fadeY} width={w} height={HEIGHT} fill="url(#hero-fade)" />
+                            </g>
+                        </g>
+                        {/* Fuera de lo que se mueve: si se hundiera con la letra, en el
+                            borde el puntero entraría y saldría sin parar. */}
+                        <rect class="hit" width={w} height={name.height} />
+                    </g>
+                ))}
+
+                <g class="figure" data-hero-figure>
+                    <path class="ink" fill-rule="evenodd" d={desk} />
+                    <path class="ink figure__seated" fill-rule="evenodd" d={sit[0]} data-sit />
+                    <path class="ink figure__jump" fill-rule="evenodd" data-jump />
+                </g>
+            </svg>
         </div>
-    </div>
-    {/* Antes del primer pintado: si toca animar, se esconden los pasos aquí y no
-        en el módulo, que llega tarde y dejaría ver el texto un instante. */}
-    <script is:inline>
-        (function () {
-            try {
-                if (sessionStorage.getItem("hero-typed")) return;
-                if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-                document.querySelector("[data-terminal]").setAttribute("data-typing", "");
-            } catch (e) {}
-        })();
-    </script>
 
-    {/*
-      El retrato: la foto recortada a color. Encima la anima un shader
-      (`hero-portrait.ts`); sin JS, sin WebGL o con movimiento reducido se queda
-      esta misma foto, fija.
-    */}
-    <div class="hero__portrait" data-hero-portrait>
-        {/* El esqueleto: la silueta en bloques, mientras llega la escena. */}
-        <svg
-            class="hero__portrait-skeleton"
-            viewBox={`0 0 ${PORTRAIT_WIDTH} ${PORTRAIT_HEIGHT}`}
-            preserveAspectRatio="xMidYMax meet"
-            aria-hidden="true"
-        >
-            <path class="skel-base" d={SILHOUETTE.path} />
-            {SILHOUETTE.lit.map((d) => <path class="skel-lit" d={d} />)}
-        </svg>
-        <img
-            class="hero__portrait-still"
-            src="/assets/ui/portrait.webp"
-            alt={t("hero.portraitAlt")}
-            width={PORTRAIT_WIDTH}
-            height={PORTRAIT_HEIGHT}
-            fetchpriority="high"
-            decoding="async"
-        />
+        {/* El dorso de la hoja y sus sombras. */}
+        <canvas class="sheet__curl" aria-hidden="true" data-lift-curl></canvas>
+        <button class="sheet__corner" type="button" aria-label={t("hero.turn")} data-lift-corner></button>
     </div>
-    {/* Si va a haber escena, la foto fija se esconde hasta que la escena entra:
-        si no, se vería nítida, luego en mosaico y luego nítida otra vez. */}
-    <script is:inline>
+
+    {/* Antes del primer pintado: si va a haber entrada, el muñeco se esconde
+        aquí, y la hoja se pone encima de la sección siguiente. Los módulos
+        llegan tarde y se vería el cambio. `rerun`: también al volver desde otra
+        página, que si no el router lo da por hecho y sale sin hoja. */}
+    <script is:inline data-astro-rerun>
         (function () {
             try {
                 if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-                document.querySelector("[data-hero-portrait]").setAttribute("data-pending", "");
+                document.querySelector("[data-hero]").setAttribute("data-pending", "");
+                document.querySelector("[data-lift]").setAttribute("data-lift", "on");
+                // De vuelta al índice, la hoja ya está levantada.
+                if (location.hash === "#contents") document.querySelector("[data-lift-sheet]").setAttribute("data-lifted", "");
             } catch (e) {}
         })();
     </script>
 </section>
 
 <script>
-    import { initHeroPortrait, destroyHeroPortrait } from "@/lib/hero-portrait";
-    import { initHeroTerminal, destroyHeroTerminal } from "@/lib/hero-terminal";
+    import { initHeroName, destroyHeroName } from "@/lib/hero-name";
+    import { initPageLift, destroyPageLift } from "@/lib/page-lift";
     const start = () => {
-        void initHeroTerminal();
-        void initHeroPortrait();
+        initHeroName();
+        initPageLift();
     };
     start();
     document.addEventListener("astro:page-load", start);
     document.addEventListener("astro:before-swap", () => {
-        destroyHeroTerminal();
-        destroyHeroPortrait();
+        destroyHeroName();
+        destroyPageLift();
     });
 </script>
 
 <style>
+    /* Tapa la barra de abajo, que se quedaría escrita encima del nombre. Con la
+       hoja puesta tapa además la cabecera; sin ella no, que arriba no estorba. */
     .hero {
         position: relative;
-        display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-        align-items: center;
-        gap: var(--space-7);
-        min-block-size: 100svh;
-        padding: calc(var(--header-height) + var(--space-4)) var(--gutter) calc(var(--hud-height) + var(--space-4));
+        z-index: calc(var(--z-sticky) + 1);
+        block-size: 100svh;
+    }
+
+    .sheet {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+        block-size: 100%;
         overflow: hidden;
     }
 
-    /* --- La ventana de Terminal --- */
-
-    .hero__terminal {
-        z-index: 1;
-        max-inline-size: 40rem;
-    }
-
-    .term {
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-        padding: var(--space-5) var(--space-5) var(--space-6);
-        font-family: var(--font-mono);
-        font-size: var(--text-sm);
-        line-height: 1.5;
-        color: var(--color-text);
-    }
-
-    .term__prompt {
-        color: var(--color-accent);
-    }
-
-    .term__line:not(:first-child) {
-        margin-block-start: var(--space-3);
-    }
-
-    .term__name {
-        margin-block: var(--space-1);
-        font-size: clamp(2.25rem, 1.3rem + 3.4vw, 4.5rem);
-        line-height: 1;
-        color: var(--color-text);
-    }
-
-    .term__arrow {
-        color: var(--color-accent);
-    }
-
-    .term__cursor {
-        display: inline-block;
-        inline-size: 0.6em;
-        block-size: 1.15em;
-        margin-inline-start: 0.15em;
-        vertical-align: text-bottom;
-        background: var(--color-text);
-        animation: term-blink 1.06s steps(1) infinite;
-    }
-
-    @keyframes term-blink {
-        50% {
-            opacity: 0;
-        }
-    }
-
-    /* Mientras escribe: los pasos que aún no tocan, escondidos pero ocupando
-       su sitio, para que la ventana no crezca a saltos. Si el módulo no llega
-       a ejecutarse, a los 6 s aparece todo de todas formas. */
-    .hero__terminal[data-typing] [data-step]:not([data-shown]) {
-        visibility: hidden;
-        animation: term-fallback 0s 6s forwards;
-    }
-
-    /* Los 6 s cuentan desde que se entra: detrás de la bienvenida y de su intro
-       se cumplían sin que nadie mirara, y al entrar el texto ya estaba entero. */
-    :global(html[data-gate]) .hero__terminal[data-typing] [data-step]:not([data-shown]) {
-        animation: none;
-    }
-
-    @keyframes term-fallback {
-        to {
-            visibility: visible;
-        }
-    }
-
-    /* --- El retrato --- */
-
-    .hero__portrait {
-        position: relative;
-        align-self: stretch;
-        display: flex;
-        justify-content: center;
-        align-items: flex-end;
-        min-block-size: 0;
-        --portrait-fade: linear-gradient(to top, transparent, #000 16%);
-    }
-
-    /* En claro, la camiseta negra fundida en lineal contra el papel pasaba por
-       una franja gris espesa, como de humo, con los cortes del recorte a los
-       lados. Más largo y con la curva hecha para que lo oscuro se aclare pronto,
-       la foto se disuelve en el papel. */
-    :global(:root[data-theme="light"]) .hero__portrait {
-        --portrait-fade: linear-gradient(
-            to top,
-            transparent,
-            rgba(0, 0, 0, 0.1) 6%,
-            rgba(0, 0, 0, 0.35) 14%,
-            rgba(0, 0, 0, 0.7) 22%,
-            #000 30%
-        );
-    }
-
-    /* La foto se funde con el fondo por abajo: el recorte acaba en la camiseta
-       y un corte recto quedaría pegado. */
-    .hero__portrait-still,
-    .hero__portrait :global(.hero__portrait-canvas) {
-        mask-image: var(--portrait-fade);
-    }
-
-    .hero__portrait-still {
-        max-block-size: 100%;
-        inline-size: auto;
-        max-inline-size: 100%;
-        object-fit: contain;
-        transition: opacity var(--duration-fast) var(--ease-out);
-    }
-
-    .hero__portrait :global(.hero__portrait-canvas) {
+    .sheet__page {
         position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: var(--color-bg);
+    }
+
+    .sheet__curl,
+    .sheet__corner {
+        display: none;
+    }
+
+    /* --- La hoja encima de la página ---
+       La sección no ocupa sitio: está sobre la siguiente, y su pantalla de alto es
+       el recorrido de scroll en el que se levanta (`PageLift.astro`). Por encima
+       de la cabecera y de la barra de abajo, que son de lo de debajo. */
+    :global([data-lift="on"]) .hero {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: calc(var(--z-menu) + 1);
         pointer-events: none;
     }
 
-    /* Mientras llega la escena, la foto no se ve; si no llega, aparece sola. */
-    .hero__portrait[data-pending] .hero__portrait-still {
-        opacity: 0;
-        animation: portrait-fallback 0s 2.5s forwards;
+    /* El alto, dicho y no con `inset`: mientras una transición mueve `main`, lo
+       fijo se mide contra él, que es la página entera. */
+    :global([data-lift="on"]) .sheet {
+        position: fixed;
+        block-size: 100dvh;
     }
 
-    .hero__portrait[data-live] .hero__portrait-still {
-        opacity: 0;
-        animation: none;
+    :global([data-lift="on"]) .sheet__page {
+        pointer-events: auto;
     }
 
-    @keyframes portrait-fallback {
-        to {
-            opacity: 1;
-        }
+    :global([data-lift="on"]) .sheet[data-lifted] {
+        visibility: hidden;
     }
 
-    /* La silueta ocupa la misma caja que la foto (abajo y centrada, sin pasar
-       de su tamaño natural) y sólo se ve mientras la foto espera. Si la escena
-       no llega, se va a la vez que aparece la foto fija. */
-    .hero__portrait-skeleton {
+    :global([data-lift="on"]) .sheet__curl {
         position: absolute;
-        inset-block-end: 0;
-        inset-inline: 0;
-        margin-inline: auto;
+        inset: 0;
+        display: block;
         inline-size: 100%;
         block-size: 100%;
-        max-inline-size: 900px;
-        max-block-size: 1076px;
-        mask-image: var(--portrait-fade);
         pointer-events: none;
+    }
+
+    :global([data-lift="on"]) .sheet__corner {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-end: 0;
+        display: block;
+        inline-size: clamp(5.5rem, 12vw, 9rem);
+        aspect-ratio: 1;
+        padding: 0;
+        background: none;
+        border: 0;
+        cursor: grab;
+        pointer-events: auto;
+        /* El dedo tira de la hoja, no de la página. */
+        touch-action: none;
+    }
+
+    .sheet__corner:focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: -6px;
+    }
+
+    /* --- El nombre: abajo a la izquierda, contra el borde ---
+       Manda el ancho hasta que el alto se queda corto. El píxel de más evita que
+       asome una rendija de papel por el redondeo. */
+    .name {
+        position: absolute;
+        inset-block-end: -1px;
+        inset-inline-start: clamp(0.75rem, 1.6vw, 2rem);
+        inline-size: min(58vw, 100svh);
+        max-inline-size: none;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    @media (max-width: 48rem) {
+        .name {
+            inline-size: min(80vw, 100svh);
+        }
+    }
+
+    .ink {
+        fill: var(--color-text);
+    }
+
+    .paper-stop {
+        stop-color: var(--color-bg);
+    }
+
+    .hit {
+        fill: transparent;
+        pointer-events: all;
+    }
+
+    .letter__key {
+        transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+
+    /* Al señalar una letra se hunde como una tecla, sin cambiar de color. */
+    @media (hover: hover) {
+        .letter:hover .letter__key {
+            transform: translateY(5px);
+        }
+    }
+
+    /* --- El muñeco --- */
+
+    .figure {
+        transform: translate(232px, -157px) scale(0.92);
+        pointer-events: auto;
+        cursor: pointer;
+    }
+
+    .figure__jump {
+        display: none;
+    }
+
+    /* En el aire: la silueta del salto en lugar de la sentada. */
+    .figure[data-falling] .figure__jump {
+        display: inline;
+    }
+
+    .figure[data-falling] .figure__seated {
         visibility: hidden;
     }
 
-    .hero__portrait[data-pending] .hero__portrait-skeleton {
-        visibility: visible;
-        animation: skeleton-out 0s 2.5s forwards;
+    /* --- Antes de la entrada ---
+       Sin muñeco: queda la silla vacía. Con el atributo vacío, el módulo aún no
+       ha llegado: si no llega, a los pocos segundos aparece él. */
+    .hero[data-pending] .figure__seated {
+        visibility: hidden;
     }
 
-    @keyframes skeleton-out {
+    .hero[data-pending=""] .figure__seated {
+        animation: hero-fallback 0s 5s forwards;
+    }
+
+    @keyframes hero-fallback {
         to {
-            visibility: hidden;
-        }
-    }
-
-    .skel-base {
-        fill: var(--skeleton-base);
-    }
-
-    /* Unos pocos bloques se encienden por turnos, a golpes. */
-    .skel-lit {
-        fill: var(--skeleton-lit);
-        opacity: 0;
-        animation: skel-blink 1.2s steps(1) infinite;
-    }
-
-    .skel-lit:nth-child(3) {
-        animation-delay: 0.4s;
-    }
-
-    .skel-lit:nth-child(4) {
-        animation-delay: 0.8s;
-    }
-
-    @keyframes skel-blink {
-        0%,
-        33% {
-            opacity: 1;
-        }
-        34% {
-            opacity: 0;
-        }
-    }
-
-    /* En estrecho: la terminal arriba y el retrato debajo. */
-    @media (max-width: 56rem) {
-        .hero {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: auto minmax(22rem, 1fr);
-            gap: var(--space-5);
-        }
-
-        .hero__terminal {
-            max-inline-size: none;
-        }
-
-        .term {
-            padding: var(--space-4);
-            font-size: var(--text-xs);
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .term__cursor {
-            animation: none;
+            visibility: visible;
         }
     }
 </style>

@@ -1,7 +1,7 @@
 // Avisos de assets que el sitio espera pero todavía no están.
 //
 // No rompe el build: el sitio funciona sin ellos —la imagen social cae en el
-// genérico, el hero se queda con su retrato fijo— pero conviene que se vea,
+// genérico— pero conviene que se vea,
 // o se despliega con un hueco y nadie se entera hasta que alguien lo mira.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -21,8 +21,6 @@ const expected = [
     // acompañan a la tarjeta salen en inglés y la imagen tiene que ir a juego.
     { path: "og-image.jpg", why: "imagen de previsualización al compartir enlaces" },
     { path: "favicon-32.png", why: "el icono de la pestaña" },
-    { path: "assets/ui/portrait.webp", why: "el retrato recortado del hero; se genera con scripts/portrait/make_portrait.py" },
-    { path: "assets/ui/portrait.json", why: "el tamaño del retrato, del mismo script" },
     { path: "fonts/departure-mono.woff2", why: "la fuente pixelada de títulos y etiquetas" },
     { path: "assets/ui/gate-intro.mp4", why: "la intro que se ve entre la bienvenida y la portada" },
     { path: "assets/ui/gate-intro-dark.mp4", why: "la misma intro en negativo, para el tema oscuro" },

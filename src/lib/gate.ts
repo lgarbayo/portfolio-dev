@@ -14,8 +14,8 @@ import { currentTheme } from "./theme";
  * el cristal se acerca y se deshace, se ve la intro —el vídeo del muñeco, sin
  * sonido— y debajo está la web.
  *
- * Lo que está detrás —la terminal del hero, el retrato— espera a que se entre
- * con `gateOpened()`: animarlo a escondidas sería gastarlo.
+ * Lo que está detrás —el muñeco que cae sobre el nombre, en la portada— espera a
+ * que se entre con `gateOpened()`: animarlo a escondidas sería gastarlo.
  */
 
 const OPEN_EVENT = "gate:open";
@@ -286,8 +286,8 @@ async function open(gate: HTMLElement): Promise<void> {
 
     for (const element of blocked) element.inert = false;
     blocked = [];
-    // Lo de debajo empieza ya —la terminal del hero tarda un poco en teclear—,
-    // mientras el cristal, o el final de la intro, se va.
+    // Lo de debajo empieza ya —el muñeco tarda un poco en caer—, mientras el
+    // cristal, o el final de la intro, se va.
     opened = true;
     document.dispatchEvent(new Event(OPEN_EVENT));
 

@@ -2,8 +2,8 @@
  * Fuente única de verdad para "este visitante no quiere movimiento".
  *
  * El CSS ya neutraliza transiciones y animaciones declarativas, pero lo que
- * corre en JS —el observer de revelado, el wipe entre páginas, la figura del
- * hero, la escena 3D— tiene que consultarlo por su cuenta antes de arrancar
+ * corre en JS —el observer de revelado, el muñeco que trae las páginas, el de
+ * la portada, la escena 3D— tiene que consultarlo por su cuenta antes de arrancar
  * nada.
  */
 

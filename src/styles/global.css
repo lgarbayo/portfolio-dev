@@ -325,10 +325,9 @@ img[data-loaded] {
 }
 
 /* --- Ventana de macOS ---
-   Cromo compartido: el hero (Terminal), la pantalla de proyectos (Safari), las
-   fichas y la página de enlaces. Cada sitio pone su contenido; esto pone el
-   marco, la barra de título y el semáforo, que son los tres colores de la web:
-   morado, tinta y papel.
+   Cromo compartido por las fichas y la página de enlaces. Cada sitio pone su
+   contenido; esto pone el marco, la barra de título y el semáforo, que va de gris
+   a tinta y a papel.
 
        <div class="mac-window">
          <div class="mac-titlebar">

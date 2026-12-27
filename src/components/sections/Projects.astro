@@ -1,7 +1,7 @@
 ---
+import poses from "@/assets/contents/poses.json";
 import Sheet from "../Sheet.astro";
 import { getLocalizedEntries, getPortfolioProjects } from "@/lib/content";
-import { sectionNumber } from "@/lib/sections";
 import { localeTags, useTranslations, type Locale } from "@/i18n/index";
 import type { CollectionEntry } from "astro:content";
 
@@ -41,608 +41,417 @@ const links = (data: Project["data"]) =>
         data.repoUrl && { href: data.repoUrl, label: t("projects.viewRepo"), kind: "repo" },
     ].filter((link): link is { href: string; label: string; kind: string } => Boolean(link));
 
-// La barra de direcciones de la ventana de Safari: la web del proyecto si la
-// tiene, y si no el primer enlace que haya (el repo, Devpost…).
-const address = (data: Project["data"]) => {
-    const href = data.landingUrl ?? data.demoUrl ?? links(data)[0]?.href;
-    if (!href) return "lgarbayo.com";
-    const url = new URL(href);
-    return (url.host.replace(/^www\./, "") + url.pathname).replace(/\/$/, "");
-};
-
-// Capturas que no son 16:9 —un móvil en vertical, un mapa panorámico— se
-// enseñan enteras en vez de recortadas.
-const CONTAIN = new Set(["pepon-bot", "taiafox"]);
-const number = (index: number) => String(index + 1).padStart(2, "0");
 // «HackUDC 2026 · 2026» repite el año: si el contexto ya lo lleva, no se añade.
 const meta = (data: Project["data"]) =>
     [data.context, data.year && !data.context?.includes(String(data.year)) ? data.year : null]
         .filter(Boolean)
         .join(" · ");
+
+/*
+ * Dónde cuelga cada tarjeta, en tanto por ciento de la pared: izquierda, arriba,
+ * ancho y alto. `wide` es la pantalla apaisada y `tall` el móvil de pie; `tilt`,
+ * lo torcida que está. `size` es lo que mide su vídeo
+ * (`clips/<slug>.mp4`) y `focus`, por dónde se recorta: las webs, por la derecha.
+ */
+type Box = [x: number, y: number, w: number, h: number];
+interface Spot {
+    wide: Box;
+    tall: Box;
+    tilt: number;
+    size?: [width: number, height: number];
+    focus?: string;
+}
+const SPOTS: Record<string, Spot> = {
+    "agentic-smart-health": { wide: [0, 4, 27, 33], tall: [0, 0, 64, 13.5], tilt: -1.2, size: [960, 538] },
+    mecena: { wide: [30.5, 0, 12.5, 51], tall: [68, 2, 32, 21], tilt: 1, size: [520, 988], focus: "0 0" },
+    "gdg-gal": { wide: [46.5, 3, 25, 34], tall: [4, 15, 60, 12.5], tilt: -0.6, size: [960, 600], focus: "0 0" },
+    payperphase: { wide: [75, 0, 25, 38], tall: [30, 29.5, 70, 14.5], tilt: 1.2, size: [960, 600], focus: "0 0" },
+    "product-walkthrough-video": { wide: [2.5, 76.5, 22, 23.5], tall: [0, 87, 62, 12], tilt: 0.8, size: [960, 540], focus: "0 0" },
+    taiafox: { wide: [76.5, 47, 22.5, 39], tall: [44, 46.5, 56, 14], tilt: -1, size: [840, 628] },
+    "pepon-bot": { wide: [28.5, 56, 15, 44], tall: [0, 45.5, 39, 18.5], tilt: -1.4, size: [480, 732] },
+    "seed-algorithm": { wide: [4, 40.5, 21, 32.5], tall: [66, 86.5, 34, 11], tilt: 1.4, size: [840, 606] },
+    more: { wide: [47, 42.5, 26, 57.5], tall: [10, 65.5, 82, 19.5], tilt: 0.5 },
+};
+const spot = (slug: string) => {
+    const place = SPOTS[slug];
+    if (!place) throw new Error(`Projects.astro: «${slug}» está destacado y no tiene sitio en la pared ni vídeo (SPOTS).`);
+    const [x, y, w, h] = place.wide;
+    const [tx, ty, tw, th] = place.tall;
+    return {
+        size: place.size,
+        style: `--x:${x}%;--y:${y}%;--w:${w}%;--h:${h}%;--tx:${tx}%;--ty:${ty}%;--tw:${tw}%;--th:${th}%;--tilt:${place.tilt}deg;--focus:${place.focus ?? "50% 50%"}`,
+    };
+};
+const clip = (slug: string) => `/assets/projects/clips/${slug}`;
+
+/** Un «+» de brazos rectos, centrado en el origen. */
+const plus = (size: number, arm: number) => {
+    const [r, a] = [size / 2, arm / 2];
+    return `M${-a} ${-r}H${a}V${-a}H${r}V${a}H${a}V${r}H${-a}V${a}H${-r}V${-a}H${-a}Z`;
+};
 ---
 
-<section class="work" id="projects" aria-labelledby="projects-title" style={`--count: ${featured.length}`} data-work>
-    <div class="work__pin">
-        <div class="work__stage">
-            <div class="work__index">
-                <header class="work__head">
-                    <p class="label">{sectionNumber("projects")}</p>
-                    <h2 class="work__title" id="projects-title">{t("projects.selected")}</h2>
-                </header>
-                <ol class="work__list" role="list">
-                    {featured.map((project, index) => (
-                        <li>
-                            <button
-                                class="work__item"
-                                type="button"
-                                data-work-pick={index}
-                                {...index === 0 ? { "aria-current": "true" } : {}}
-                            >
-                                <span class="work__number">[{number(index)}]</span>
-                                <span>{project.data.title}</span>
-                            </button>
-                        </li>
-                    ))}
-                </ol>
-                <p class="label work__hint">{t("projects.hint")}</p>
-            </div>
+{/*
+  Proyectos: una pared con una tarjeta por proyecto destacado, cada una de un
+  tamaño, y dentro sólo su vídeo, en blanco y negro. Al señalarla se enciende y
+  coge su color; al abrirla sale su ventana (`Sheet`), con el vídeo, la
+  explicación y los enlaces.
 
-            <ol class="work__slides" role="list">
-                {featured.map((project, index) => (
-                    <li class="slide" data-work-slide={index} {...index === 0 ? { "data-active": "" } : {}}>
-                        <div class="slide__screen mac-window">
-                            {/* Una ventana de Safari: semáforo y la dirección
-                                del proyecto en la barra. */}
-                            <div class="mac-titlebar slide__bar" aria-hidden="true">
-                                <span class="mac-lights"><i></i><i></i><i></i></span>
-                                <span class="slide__address">{address(project.data)}</span>
-                            </div>
-                            <div class="slide__view">
-                            {project.data.thumbnail ? (
-                                <img
-                                    class:list={["slide__image", { "slide__image--contain": CONTAIN.has(project.data.slug) }]}
-                                    src={project.data.thumbnail}
-                                    alt={project.data.thumbnailAlt!}
-                                    loading="lazy"
-                                    decoding="async"
-                                />
-                            ) : (
-                                <span class="slide__placeholder">{project.data.title}</span>
-                            )}
-                            </div>
-                        </div>
-                        <div class="slide__info">
-                            <p class="label">{number(index)} · {meta(project.data)}</p>
-                            <h3 class="slide__title">{project.data.title}</h3>
-                            <p class="slide__description">{project.data.description}</p>
-                            <div class="slide__actions">
-                                {links(project.data).map((link) => (
-                                    <a
-                                        class="slide__link"
-                                        href={link.href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        data-track="project_link_click"
-                                        data-track-project-slug={project.data.slug}
-                                        data-track-link-kind={link.kind}
-                                    >
-                                        &gt; {link.label} ↗
-                                    </a>
-                                ))}
-                                <button class="slide__link slide__open" type="button" data-sheet-open={`project-${project.data.slug}`}>
-                                    {t("projects.open")} +
-                                </button>
-                            </div>
-                        </div>
-                    </li>
-                ))}
-            </ol>
-        </div>
-    </div>
+  La mayor es «Más proyectos»: el muñeco salta y le da al «+». Los dos se
+  encienden en morado, el único sitio donde sale fuera de la bienvenida.
 
-    <div class="work__more">
+  Los vídeos sólo se cargan si están a la vista, después de la bienvenida
+  (`projects.ts`). Sin JS o con movimiento reducido queda su primer fotograma.
+*/}
+<section class="work" id="projects" aria-labelledby="projects-title" data-projects>
+    <h2 class="visually-hidden" id="projects-title">{t("projects.selected")}</h2>
+
+    <ul class="wall" role="list">
+        {featured.map(({ data }) => {
+            const { style, size } = spot(data.slug);
+            return (
+                <li class="shot" style={style} data-shot data-name={data.title}>
+                    <button class="shot__open" type="button" aria-haspopup="dialog" aria-label={data.title} data-sheet-open={`project-${data.slug}`}>
+                        <video
+                            class="shot__clip"
+                            src={`${clip(data.slug)}.mp4`}
+                            poster={`${clip(data.slug)}.webp`}
+                            width={size![0]}
+                            height={size![1]}
+                            preload="none"
+                            muted
+                            loop
+                            playsinline
+                            tabindex="-1"
+                            data-clip
+                        />
+                    </button>
+                </li>
+            );
+        })}
         {others.length > 0 && (
-            <div class="more">
-                <h3 class="label more__title">{t("projects.others")}</h3>
-                <ul class="more__list" role="list">
-                    {others.map((project) => (
-                        <li>
-                            <button class="more__row" type="button" data-sheet-open={`project-${project.data.slug}`}>
-                                <span>{project.data.title}</span>
-                                <span class="more__tags">{project.data.tags.slice(0, 3).join(" · ")}</span>
-                                <span class="label">{project.data.year ?? ""} +</span>
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            <li class="shot shot--more" style={spot("more").style} data-shot data-name={t("projects.others")}>
+                <button class="shot__open" type="button" aria-haspopup="dialog" aria-label={t("projects.others")} data-sheet-open="projects-more" data-more>
+                    {/* El suelo del muñeco es `y = 0`, el marco. Los «+» pequeños son los proyectos que hay dentro. */}
+                    <svg class="more" viewBox="-80 -222 160 222" aria-hidden="true">
+                        <g data-more-sparks>
+                            {others.map(() => <path d={plus(17, 6)} visibility="hidden" />)}
+                        </g>
+                        <path d={plus(82, 27)} transform="translate(14 -174)" data-more-plus />
+                        <path d={poses.up} fill-rule="evenodd" transform="translate(-24 -30)" data-more-figure />
+                    </svg>
+                </button>
+            </li>
         )}
+    </ul>
 
-        {activities.length > 0 && (
-            <div class="more">
-                <h3 class="label more__title">{t("projects.activities.title")}</h3>
-                <ul class="more__list" role="list">
-                    {activities.map((item) => (
-                        <li class="activity">
-                            <div>
-                                <p>{item.data.title}</p>
-                                {item.data.description && <p class="activity__text">{item.data.description}</p>}
-                                {item.data.award && <p class="activity__award">★ {item.data.award}</p>}
-                            </div>
-                            <p class="label">
-                                {item.data.context && <>{item.data.context} · </>}
-                                {formatPeriod(item.data.startDate, item.data.endDate)}
-                            </p>
-                        </li>
-                    ))}
-                </ul>
+    {activities.length > 0 && (
+        <section class="news" aria-labelledby="activities-title">
+            <h2 class="news__title" id="activities-title">{t("projects.activities.title")}</h2>
+            {/* Pasa sola y se para al señalarla, al tocarla o con el foco. La
+                segunda vuelta es la misma, para que no se vea la costura. */}
+            <div class="news__band" role="region" aria-labelledby="activities-title" tabindex="0">
+                {[false, true].map((again) => (
+                    <ul class="news__round" role="list" {...(again ? { "aria-hidden": "true" } : {})}>
+                        {activities.map(({ data }) => (
+                            <li class="news__item">
+                                <p class="label">{formatPeriod(data.startDate, data.endDate)}</p>
+                                <p class="news__name">{data.title}</p>
+                                {data.context && <p class="label">{data.context}</p>}
+                                {data.award && <p class="news__award">★ {data.award}</p>}
+                                {data.description && <p class="news__text">{data.description}</p>}
+                            </li>
+                        ))}
+                    </ul>
+                ))}
             </div>
-        )}
-    </div>
+        </section>
+    )}
 
-    {projects.map((project) => (
-        <Sheet id={`project-${project.data.slug}`} locale={locale} title={project.data.title} kicker={meta(project.data)}>
-            {project.isFallback && <p class="label">{t("content.fallbackNotice")}</p>}
-            {project.data.thumbnail && (
-                <img class="sheet-shot" src={project.data.thumbnail} alt={project.data.thumbnailAlt!} loading="lazy" decoding="async" />
-            )}
-            <p>{project.data.description}</p>
-            {project.data.highlights.length > 0 && (
-                <>
-                    <p class="label">{t("projects.highlights")}</p>
-                    <ul>{project.data.highlights.map((line) => <li>{line}</li>)}</ul>
-                </>
-            )}
-            <p class="label">{t("projects.tags")}</p>
-            <ul class="sheet__tags" role="list">{project.data.tags.map((tag) => <li>{tag}</li>)}</ul>
-            {links(project.data).map((link) => (
-                <a class="sheet__link" href={link.href} target="_blank" rel="noopener noreferrer"
-                    data-track="project_link_click" data-track-project-slug={project.data.slug} data-track-link-kind={link.kind}>
-                    &gt; {link.label} ↗
-                </a>
+    {/* --- Las ventanas --- */}
+
+    <Sheet id="projects-more" locale={locale} title={t("projects.others")}>
+        <ul class="entries" role="list">
+            {others.map(({ data }) => (
+                <li>
+                    <span>
+                        <button class="entries__open" type="button" aria-haspopup="dialog" data-sheet-open={`project-${data.slug}`}>{data.title}</button>
+                        <span class="label"><span class="entries__dot"> · </span>{data.tags.slice(0, 3).join(", ")}</span>
+                    </span>
+                    {data.year && <span class="label">{data.year}</span>}
+                </li>
             ))}
-        </Sheet>
-    ))}
+        </ul>
+    </Sheet>
+
+    {projects.map((project) => {
+        const { data } = project;
+        const size = data.featured ? spot(data.slug).size! : null;
+        return (
+            <Sheet id={`project-${data.slug}`} locale={locale} title={data.title} kicker={meta(data)}>
+                {project.isFallback && <p class="label">{t("content.fallbackNotice")}</p>}
+                {size ? (
+                    <video
+                        class="sheet-shot"
+                        src={`${clip(data.slug)}.mp4`}
+                        poster={`${clip(data.slug)}.webp`}
+                        width={size[0]}
+                        height={size[1]}
+                        preload="none"
+                        muted
+                        loop
+                        playsinline
+                        aria-hidden="true"
+                        data-clip-open
+                    />
+                ) : data.thumbnail && (
+                    <img class="sheet-shot" src={data.thumbnail} alt={data.thumbnailAlt!} loading="lazy" decoding="async" />
+                )}
+                <p>{data.description}</p>
+                {data.highlights.length > 0 && (
+                    <>
+                        <p class="label">{t("projects.highlights")}</p>
+                        <ul>{data.highlights.map((line) => <li>{line}</li>)}</ul>
+                    </>
+                )}
+                <p class="label">{t("projects.tags")}</p>
+                <ul class="sheet__tags" role="list">{data.tags.map((tag) => <li>{tag}</li>)}</ul>
+                {links(data).map((link) => (
+                    <a class="sheet__link" href={link.href} target="_blank" rel="noopener noreferrer"
+                        data-track="project_link_click" data-track-project-slug={data.slug} data-track-link-kind={link.kind}>
+                        &gt; {link.label} ↗
+                    </a>
+                ))}
+            </Sheet>
+        );
+    })}
 </section>
 
 <script>
-    import { initWork, destroyWork } from "@/lib/work";
-    initWork();
-    document.addEventListener("astro:page-load", initWork);
-    document.addEventListener("astro:before-swap", destroyWork);
+    import { initProjects, destroyProjects } from "@/lib/projects";
+    initProjects();
+    document.addEventListener("astro:page-load", initProjects);
+    document.addEventListener("astro:before-swap", destroyProjects);
 </script>
 
 <style>
-    /* --- Clavado: una franja de scroll por proyecto destacado --- */
-
-    .work__pin {
-        position: relative;
-        block-size: calc(var(--count) * 55svh + 45svh);
-    }
-
-    .work__stage {
-        position: sticky;
-        inset-block-start: 0;
-        display: grid;
-        grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 2fr);
-        align-items: center;
-        gap: var(--space-8);
-        block-size: 100svh;
-        padding: calc(var(--header-height) + var(--space-4)) var(--gutter) calc(var(--hud-height) + var(--space-4));
-    }
-
-    .work__head {
-        display: flex;
-        align-items: baseline;
-        gap: var(--space-3);
-        margin-block-end: var(--space-5);
-    }
-
-    .work__title {
-        font-size: var(--text-2xl);
-        color: var(--color-text);
-    }
-
-    .work__list {
-        display: flex;
-        flex-direction: column;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .work__item {
-        display: flex;
-        gap: var(--space-3);
-        inline-size: 100%;
-        padding: var(--space-2) 0;
-        background: none;
-        border: 0;
-        border-block-end: 1px solid var(--color-border);
-        color: var(--color-text);
-        font-family: var(--font-pixel);
-        font-size: var(--text-sm);
-        letter-spacing: var(--tracking-wide);
-        text-align: start;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: color var(--duration-fast) var(--ease-out);
-    }
-
-    .work__item:hover,
-    .work__item[aria-current] {
-        color: var(--color-accent);
-    }
-
-    .work__item[aria-current] .work__number::before {
-        content: "▸ ";
-    }
-
-    .work__hint {
-        margin-block-start: var(--space-4);
-    }
-
-    /* --- Diapositivas: todas en la misma celda, se ve la activa --- */
-
-    .work__slides {
-        display: grid;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        perspective: 1600px;
-    }
-
-    /* El cambio es al instante: la transición la pone la captura que se va,
-       deshaciéndose en píxeles (`work.ts`). El texto entra a saltos. */
-    .slide {
-        grid-area: 1 / 1;
-        display: grid;
-        gap: var(--space-5);
-        visibility: hidden;
-    }
-
-    .slide[data-active] {
-        visibility: visible;
-    }
-
-    .slide[data-active] .slide__info {
-        animation: slide-info-in 0.3s steps(3, end);
-    }
-
-    @keyframes slide-info-in {
-        from {
-            opacity: 0;
-        }
-    }
-
-    /* La pantalla curva: girada hacia dentro, con viñeta y líneas, como un
-       monitor de tubo visto de lado. */
-    /* La barra de direcciones: una píldora centrada, como la de Safari. */
-    .slide__bar {
-        justify-content: flex-start;
-    }
-
-    .slide__address {
-        flex: 0 1 26rem;
-        margin-inline: auto;
-        padding: 0.2rem 0.9rem;
-        overflow: hidden;
-        background: var(--color-tint);
-        border-radius: 6px;
-        font-weight: 400;
-        text-align: center;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .slide__address::before {
-        content: "⌕ ";
-        color: var(--color-accent);
-    }
-
-    /* La captura en 16:9 y la ventana a su medida: el ancho sale del alto que
-       cabe, para que no quede ventana vacía al lado de la captura. (Con
-       `max-block-size` sobre la captura, Firefox estrechaba la imagen y la
-       ventana se quedaba ancha.) Lo que asoma alrededor de una captura entera
-       (`--contain`) es la página que enseña el navegador: el fondo de la web,
-       negro o papel según el tema. */
-    .slide__view {
-        position: relative;
-        aspect-ratio: 16 / 9;
-        overflow: hidden;
+    .work {
+        padding-block-start: calc(var(--header-height) + var(--space-3));
         background: var(--color-bg);
     }
 
-    .slide__screen {
+    /* --- La pared --- */
+
+    /* Una pantalla menos lo que asoma de las actividades por debajo. */
+    .wall {
         position: relative;
-        inline-size: min(100%, calc(var(--view-height, 50svh) * 16 / 9));
-        transform: rotateY(-10deg) rotateX(2deg);
-        transform-origin: left center;
-        transition: transform var(--duration-slower) var(--ease-out);
+        block-size: max(34rem, 100svh - var(--header-height) - var(--hud-height) - 5rem);
+        margin: 0 var(--gutter);
+        padding: 0;
+        list-style: none;
     }
 
-    .slide[data-active] .slide__screen:hover {
-        transform: rotateY(-4deg) rotateX(1deg);
+    .shot {
+        position: absolute;
+        inset-block-start: var(--y);
+        inset-inline-start: var(--x);
+        inline-size: var(--w);
+        block-size: var(--h);
+        rotate: var(--tilt);
+        transition:
+            rotate var(--duration-fast) var(--ease-out),
+            scale var(--duration-fast) var(--ease-out);
     }
 
-    .slide__screen::after,
-    .slide__view::after {
+    .shot__open {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        position: relative;
+        padding: 0;
+        overflow: hidden;
+        background: var(--color-bg);
+        border: 0;
+        border-radius: 0;
+        color: var(--color-text);
+        cursor: pointer;
+    }
+
+    /* El marco va por encima del vídeo: torcida, entre los dos se veía una rendija. */
+    .shot__open::after {
         content: "";
         position: absolute;
         inset: 0;
-        background:
-            repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 7%, transparent) 0 1px, transparent 1px 3px),
-            radial-gradient(ellipse at center, transparent 60%, var(--color-tint) 100%);
+        border: 2px solid var(--color-text);
         pointer-events: none;
     }
 
-    /* En oscuro el tubo es la ventana entera: la barra de título es casi negra
-       y la viñeta apenas la toca. En claro le ennegrecía las esquinas, así que
-       las líneas y la viñeta se quedan en la página y el cromo sale limpio; y
-       la viñeta es más suave, como las sombras del tema, porque sobre el papel
-       que rodea una captura entera se veía como una mancha gris. */
-    .slide__view::after,
-    :global(:root[data-theme="light"]) .slide__screen::after {
-        display: none;
-    }
-
-    :global(:root[data-theme="light"]) .slide__view::after {
-        display: block;
-    }
-
-    .slide__image {
+    /* Apagada: sin color y con menos luz. */
+    .shot__clip {
         inline-size: 100%;
         block-size: 100%;
         object-fit: cover;
-        object-position: top;
+        object-position: var(--focus);
+        filter: grayscale(1) brightness(0.86);
+        pointer-events: none;
+        transition: filter var(--duration-fast) var(--ease-out);
     }
 
-    .slide__image--contain {
-        object-fit: contain;
-        object-position: center;
+    /* Encendida: al señalarla, con el teclado o, donde no hay cursor, según
+       se baja (`data-lit`). */
+    .shot:has(:focus-visible),
+    .shot[data-lit] {
+        z-index: 1;
+        rotate: 0deg;
+        scale: 1.05;
     }
 
-    .slide__placeholder {
-        display: grid;
-        place-items: center;
-        block-size: 100%;
-        font-family: var(--font-pixel);
-        font-size: var(--text-2xl);
-        text-transform: uppercase;
+    .shot:has(:focus-visible) .shot__clip,
+    .shot[data-lit] .shot__clip {
+        filter: none;
     }
 
-    .slide__info {
+    .shot:has(:focus-visible) .more,
+    .shot[data-lit] .more {
+        fill: var(--violet);
+    }
+
+    @media (hover: hover) {
+        .shot:hover {
+            z-index: 2;
+            rotate: 0deg;
+            scale: 1.05;
+        }
+
+        .shot:hover .shot__clip {
+            filter: none;
+        }
+
+        .shot:hover .more {
+            fill: var(--violet);
+        }
+    }
+
+    .more {
+        display: block;
+        inline-size: 100%;
+        block-size: 84%;
+        margin-block-start: auto;
+        overflow: visible;
+        fill: var(--color-text);
+    }
+
+    .shot--more .shot__open {
         display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-        max-inline-size: 48rem;
+        align-items: end;
     }
 
-    .slide__title {
-        font-family: var(--font-pixel);
-        font-size: var(--text-xl);
-        font-weight: 400;
-        text-transform: uppercase;
-        color: var(--color-text);
+    /* --- Otras actividades: el rótulo que pasa --- */
+
+    .news {
+        /* Por debajo va la barra fija: se le deja su hueco. */
+        padding-block: var(--space-6) calc(var(--hud-height) + var(--space-5));
     }
 
-    .slide__description {
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
+    .news__title {
+        margin-inline: var(--gutter);
+        font-size: var(--text-base);
+        line-height: var(--leading-tight);
+    }
+
+    .news__band {
+        display: flex;
+        margin-block-start: var(--space-3);
         overflow: hidden;
-        color: var(--color-text);
+        border-block: 2px solid var(--color-text);
     }
 
-    .slide__actions {
+    .news__round {
         display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-2) var(--space-5);
-        margin-block-start: var(--space-2);
-    }
-
-    .slide__link {
-        padding: 0;
-        background: none;
-        border: 0;
-        color: var(--color-text);
-        font-family: var(--font-pixel);
-        font-size: var(--text-xs);
-        letter-spacing: var(--tracking-wide);
-        text-transform: uppercase;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .slide__link:hover {
-        color: var(--color-accent);
-        text-decoration: underline;
-    }
-
-    /* --- Más proyectos y actividades --- */
-
-    .work__more {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-7);
-        padding: var(--space-6) var(--gutter) var(--space-9);
-    }
-
-    .more__title {
-        margin-block-end: var(--space-3);
-    }
-
-    .more__list {
+        flex: none;
+        min-inline-size: 100%;
         margin: 0;
         padding: 0;
         list-style: none;
-        border-block-start: 1px solid var(--color-border);
+        animation: news-pass 70s linear infinite;
     }
 
-    .more__row,
-    .activity {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: var(--space-1) var(--space-4);
-        inline-size: 100%;
-        padding: var(--space-3) var(--space-1);
-        border-block-end: 1px solid var(--color-border);
+    @keyframes news-pass {
+        to {
+            translate: -100% 0;
+        }
     }
 
-    .more__row {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        align-items: baseline;
-        background: none;
-        border-inline: 0;
-        border-block-start: 0;
-        color: inherit;
-        font: inherit;
-        text-align: start;
-        cursor: pointer;
+    .news__band:hover .news__round,
+    .news__band:focus .news__round {
+        animation-play-state: paused;
     }
 
-    .more__row:hover {
-        background: var(--color-tint);
+    .news__item {
+        flex: 1 0 auto;
+        inline-size: min(25rem, 82vw);
+        padding: var(--space-4) var(--space-5) var(--space-5);
+        border-inline-end: 2px solid var(--color-text);
     }
 
-    .more__tags {
-        color: var(--color-text);
-        font-size: var(--text-xs);
+    .news__name {
+        margin-block: var(--space-1);
+        font-family: var(--font-pixel);
+        font-size: var(--text-lg);
+        line-height: var(--leading-snug);
+        text-transform: uppercase;
     }
 
-    /* Una sola columna: con el contexto y la fecha al lado, la etiqueta —que
-       puede ser larga, «Facultad de Matemáticas · Universidade de…»— se
-       llevaba todo el ancho y el título quedaba en una letra por línea. Va
-       encima, como antetítulo. */
-    .activity {
-        grid-template-columns: minmax(0, 1fr);
+    .news__award,
+    .news__text {
+        margin-block-start: var(--space-2);
+        font-size: var(--text-sm);
+        line-height: var(--leading-snug);
     }
 
-    .activity > .label {
-        order: -1;
+    /* Quieta, se pasa a mano. */
+    @media (prefers-reduced-motion: reduce) {
+        .news__band {
+            overflow-x: auto;
+        }
+
+        .news__round {
+            animation: none;
+        }
+
+        .news__round[aria-hidden] {
+            display: none;
+        }
     }
 
-    .activity__text {
-        margin-block-start: var(--space-1);
-        color: var(--color-text);
-        font-size: var(--text-xs);
-    }
+    /* --- En la ventana --- */
 
-    .activity__award {
-        margin-block-start: var(--space-1);
-        color: var(--color-text);
-        font-size: var(--text-xs);
-    }
-
+    /* El vídeo entero: los de móvil, de pie, no pasan de media pantalla. */
     .sheet-shot {
+        inline-size: auto;
+        max-inline-size: 100%;
+        block-size: auto;
+        max-block-size: 56svh;
+        margin-inline: auto;
+        border: 2px solid var(--color-text);
+    }
+
+    img.sheet-shot {
         inline-size: 100%;
-        border: 1px solid var(--color-border);
+        max-block-size: none;
     }
 
-    /* --- Estrecho: clavado igual, en una columna ---
-       Arriba el título y la lista convertida en una fila de números; debajo la
-       ventana del proyecto. Los proyectos pasan con el scroll como en ancho, y
-       tocar un número lleva a su tramo. */
-    @media (max-width: 62rem) {
-        .work__stage {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: auto auto;
-            align-items: start;
-            align-content: center;
-            gap: var(--space-4);
+    /* --- De pie: la pared sigue hacia abajo --- */
+    @media (max-width: 62rem) and (orientation: portrait) {
+        .wall {
+            block-size: calc((100vw - 2 * var(--gutter)) * 2.9);
         }
 
-        .work__head {
-            margin-block-end: var(--space-3);
-        }
-
-        .work__list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            column-gap: var(--space-5);
-        }
-
-        .work__hint {
-            display: none;
-        }
-
-        .slide {
-            gap: var(--space-3);
-        }
-
-        .slide__screen,
-        .slide[data-active] .slide__screen:hover {
-            transform: none;
-        }
-
-        .slide__screen {
-            --view-height: 34svh;
-        }
-
-        .work__more {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-
-    /* En móvil la lista son sólo los números: con los nombres no cabría la
-       ventana debajo. El nombre del activo ya sale en la ficha. */
-    @media (max-width: 36rem) {
-        .work__title {
-            font-size: var(--text-xl);
-        }
-
-        .work__list {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            gap: var(--space-1);
-        }
-
-        .work__item {
-            inline-size: auto;
-            padding: var(--space-1) var(--space-2);
-            border: 1px solid var(--color-border);
-        }
-
-        .work__item > span:not(.work__number),
-        .work__item[aria-current] .work__number::before {
-            display: none;
-        }
-
-        .work__item[aria-current] {
-            border-color: var(--color-accent);
-        }
-
-        .slide__screen {
-            --view-height: 30svh;
-        }
-
-        .slide__title {
-            font-size: var(--text-lg);
-        }
-    }
-
-    /* Pantallas bajas: la descripción se queda en dos líneas. */
-    @media (max-width: 62rem) and (max-height: 46rem) {
-        .slide__description {
-            -webkit-line-clamp: 2;
-        }
-
-        .slide__screen {
-            --view-height: 26svh;
-        }
-    }
-
-    /* En móvil las etiquetas bajan a su propia línea: en la misma fila se
-       comían el nombre del proyecto. */
-    @media (max-width: 36rem) {
-        .more__row {
-            grid-template-columns: minmax(0, 1fr) auto;
-        }
-
-        .more__tags {
-            grid-row: 2;
-            grid-column: 1 / -1;
+        .shot {
+            inset-block-start: var(--ty);
+            inset-inline-start: var(--tx);
+            inline-size: var(--tw);
+            block-size: var(--th);
         }
     }
 </style>

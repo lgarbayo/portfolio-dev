@@ -5,9 +5,9 @@
  * —`ec-btn`, `ec-primary`, `ec-dialog`, `ec-stack`, `ec-row`, `<ec-icon>` y
  * `<ec-theme-switch>`—, con sus mismos nombres para que el marcado sea el de la
  * referencia. La forma es la de allí —cristal, letra Inter y todo en píldora—;
- * los colores, los tres de la web (`tokens.css`): el cristal es papel con humo
- * morado dentro, el filo va de la tinta al morado y el botón principal es tinta
- * maciza.
+ * los colores salen de `tokens.css`: el cristal es papel con humo del acento
+ * dentro —morado en la bienvenida, gris en la cabecera—, el filo va de la tinta al
+ * acento y el botón principal es tinta maciza.
  *
  * Casi todo sale de los tokens y cambia solo con el tema. La excepción es el
  * interruptor, que lleva los dos temas a la vez —la pista de noche y la de día
@@ -18,15 +18,17 @@
  * `mask-composite: exclude`): `border-image` no respeta el radio de la píldora.
  */
 
-:root {
+/* En `.gate` otra vez, para que las mezclas se rehagan con su acento. */
+:root,
+.gate {
     --ec-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
 
-    /* El morado en las diluciones que usa el cristal. */
-    --ec-v-10: color-mix(in srgb, var(--violet) 10%, transparent);
-    --ec-v-20: color-mix(in srgb, var(--violet) 20%, transparent);
-    --ec-v-35: color-mix(in srgb, var(--violet) 35%, transparent);
-    --ec-v-55: color-mix(in srgb, var(--violet) 55%, transparent);
-    --ec-v-80: color-mix(in srgb, var(--violet) 80%, transparent);
+    /* El acento en las diluciones que usa el cristal. */
+    --ec-v-10: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    --ec-v-20: color-mix(in srgb, var(--color-accent) 20%, transparent);
+    --ec-v-35: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    --ec-v-55: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    --ec-v-80: color-mix(in srgb, var(--color-accent) 80%, transparent);
 
     /* Cristal del panel de diálogo. */
     --ec-glass: linear-gradient(180deg, var(--ec-v-20) 0%, transparent 50%, var(--ec-v-20) 100%);
@@ -42,11 +44,11 @@
     --ec-btn-glass: linear-gradient(168deg, var(--ec-v-20) 0%, var(--ec-v-10) 45%, var(--ec-v-35) 100%);
     --ec-btn-shadow: 0 3px 10px var(--ec-v-20);
 
-    /* Principal: tinta maciza, con el canto de abajo recogiendo el morado. */
+    /* Principal: tinta maciza, con el canto de abajo recogiendo el acento. */
     --ec-primary-shadow: inset 0 -4px 5px -2px var(--ec-v-80), 0 4px 14px var(--ec-v-35);
 
     /* Interruptor, apagado (tema oscuro: la luna). El humo de la pista es una
-       «S»: un arco morado que baja por la izquierda y sigue por el borde de
+       «S»: un arco encendido que baja por la izquierda y sigue por el borde de
        abajo, una zona encendida arriba y entre los dos una banda negra en
        diagonal que se mete bajo el bloque. */
     --ec-track-dark-smoke:
@@ -63,12 +65,12 @@
             var(--ec-v-55) 134%
         );
     /* El canto recoge la luz por abajo y por la izquierda; arriba y a la
-       derecha es morado. */
+       derecha es del acento. */
     --ec-track-dark-rim:
         radial-gradient(ellipse 20% 60% at 31% 100%, var(--white), transparent),
         radial-gradient(ellipse 12% 60% at 74% 100%, var(--white), transparent),
         radial-gradient(ellipse 9% 50% at 0% 52%, var(--white), transparent),
-        linear-gradient(var(--violet), var(--violet));
+        linear-gradient(var(--color-accent), var(--color-accent));
     /* El bloque es una lente: deja ver el humo de la pista, con la cuña de luz
        de abajo a la derecha, de canto nítido, y lo de arriba a la izquierda
        algo más encendido. */
@@ -77,11 +79,11 @@
         radial-gradient(ellipse 70% 60% at 22% 8%, var(--ec-v-35), transparent),
         linear-gradient(172deg, var(--ec-v-20) 0%, var(--ec-v-20) 45%, transparent 70%);
     /* El canto, con sombras de dentro: blanco arriba a la izquierda (cae
-       deprisa hacia la derecha) y morado en el resto. */
+       deprisa hacia la derecha) y del acento en el resto. */
     --ec-knob-dark-rim:
         inset 1.48px 3.17px 0 -2px var(--white),
         inset 2px 3px 3px -2px var(--ec-v-80),
-        inset 0 0 0 1px var(--violet),
+        inset 0 0 0 1px var(--color-accent),
         0 1px 3px var(--ec-v-35);
 
     /* Encendido (tema claro: el sol). */
@@ -206,7 +208,7 @@ ec-icon svg {
     content: none;
 }
 
-/* Lo que se señala se pone morado, como en el resto de la web. */
+/* Lo que se señala toma el acento, como en el resto de la web. */
 .ec-btn:hover,
 .ec-btn.ec-primary:hover {
     background-color: var(--color-accent);
@@ -381,7 +383,7 @@ ec-theme-switch {
     inset: 0;
     padding: 1.5px;
     border-radius: inherit;
-    background: linear-gradient(170deg, var(--black), var(--violet));
+    background: linear-gradient(170deg, var(--black), var(--color-accent));
     -webkit-mask:
         linear-gradient(#000 0 0) content-box,
         linear-gradient(#000 0 0);
@@ -539,7 +541,7 @@ ec-theme-switch {
     /* Tantas sombras de dentro como el canto de noche, para que la
        transición se interpole. */
     box-shadow:
-        inset 0 0 0 1px var(--violet),
+        inset 0 0 0 1px var(--color-accent),
         inset 0 -3px 6px var(--ec-v-20),
         inset 0 0 0 transparent,
         0 4px 12px var(--ec-v-35);
@@ -592,7 +594,7 @@ ec-theme-switch {
     stroke: var(--white);
     stroke-width: 1.1;
     opacity: 0;
-    filter: drop-shadow(0 0 1.2px var(--violet)) drop-shadow(0 0 3.5px var(--violet));
+    filter: drop-shadow(0 0 1.2px var(--color-accent)) drop-shadow(0 0 3.5px var(--color-accent));
 }
 
 .ec-theme-switch[aria-checked="true"] .ec-orb {

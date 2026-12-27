@@ -210,7 +210,7 @@ samp {
 }
 
 /* --- Al cambiar de sección (`lib/section-fx.ts`) ---
-   La franja de barrido: una banda morada con líneas de barrido que baja por la
+   La franja de barrido: una banda gris con líneas de barrido que baja por la
    pantalla una vez, por encima de todo y sin recibir eventos. */
 .fx-roll {
     position: fixed;

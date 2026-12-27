@@ -25,12 +25,11 @@ const BLOCK = 24;
 /** Alto de la franja a cada lado de la frontera, en fracción de pantalla. */
 const BAND = 0.22;
 /**
- * Los destellos: la primera luz de la cortina entre páginas (`--wipe-spark`) y
- * el morado de `--color-accent`, cada uno con su opacidad. Si los tokens no se
- * pueden leer, los del tema oscuro.
+ * Los destellos: la primera luz de `--wipe-spark` y el gris de `--color-accent`,
+ * cada uno con su opacidad. Si los tokens no se pueden leer, los del tema oscuro.
  */
 const SPARK_ALPHA = [0.55, 0.75];
-const FALLBACK = { fill: "#000", spark: ["#ffffff", "#8757ef"] };
+const FALLBACK = { fill: "#000", spark: ["#ffffff", "#767676"] };
 /** Tras el último evento de scroll, cuánto aguanta entera y cuánto tarda en irse. */
 const HOLD_MS = 140;
 const FADE_MS = 420;

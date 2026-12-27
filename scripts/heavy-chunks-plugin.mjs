@@ -1,5 +1,5 @@
 /**
- * Marca qué chunks contienen los motores pesados.
+ * Marca qué chunks contienen el motor del juego, que es lo único pesado.
  *
  * Se hace desde un plugin de Vite y no leyendo el JS generado porque, después de
  * minificar, en el bundle no queda ninguna cadena fiable que buscar: el primer
@@ -12,7 +12,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const HEAVY_PACKAGES = ["phaser", "three"];
+const HEAVY_PACKAGES = ["phaser"];
 
 export function heavyChunksPlugin({ outDir = "dist" } = {}) {
     const heavy = new Set();

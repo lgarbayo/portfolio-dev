@@ -43,13 +43,9 @@ export default defineConfig({
     ],
 
     vite: {
-        // El teclado carga Three al entrar en Stack. Optimizarlo al arrancar
-        // evita invalidar dependencias cuando esa importación llega tarde.
-        optimizeDeps: { include: ["three"] },
-        // Anota qué chunks llevan Phaser o Three dentro; el build falla después
-        // si alguna página los pide de entrada (ver assert-bundle-budget.mjs).
-        // El segundo sirve los logos de las teclas dentro del chunk del teclado
-        // en vez de en el HTML, que son 10 KB gzip por visita de diferencia.
+        // Anota qué chunks llevan Phaser dentro; el build falla después si alguna
+        // página los pide de entrada (ver assert-bundle-budget.mjs). El segundo
+        // sirve los logos de las teclas, que se dibujan en el HTML de Stack.
         plugins: [heavyChunksPlugin(), keycapIconsPlugin()],
     },
 

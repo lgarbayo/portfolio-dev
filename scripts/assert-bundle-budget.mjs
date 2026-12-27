@@ -1,8 +1,7 @@
-// El portfolio web se carga sin motores: Phaser entra al pulsar el launcher y
-// Three al entrar en viewport la sección que lo necesita. Si alguno se cuela en
-// el arranque de una página por un import estático despistado, la migración
-// pierde justo lo que vino a ganar — así que el build falla aquí en vez de en
-// producción.
+// El portfolio web se carga sin motores: Phaser entra al pulsar el launcher. Si
+// se cuela en el arranque de una página por un import estático despistado, la
+// migración pierde justo lo que vino a ganar — así que el build falla aquí en
+// vez de en producción.
 //
 // Qué chunk es "pesado" lo decide `heavy-chunks-plugin.mjs` preguntando al grafo
 // de módulos de Vite. Buscar nombres de paquete en el JS minificado no vale: se

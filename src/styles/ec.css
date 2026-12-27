@@ -489,14 +489,9 @@ ec-theme-switch {
         box-shadow 220ms ease;
 }
 
-/* Los reflejos de la lente: un arco paralelo al canto arriba a la izquierda
-   (el borde, sólo arriba y a la izquierda) y, dentro de la cuña, dos arcos de
-   circunferencias que tienen el centro fuera, abajo a la derecha (el fondo).
-   La máscara deja sólo esas dos esquinas. */
+/* El reflejo de la lente: un arco paralelo al canto, arriba a la izquierda (el
+   borde, sólo por ese lado; la máscara lo deja en la esquina). */
 .ec-theme-switch__knob::after {
-    --ec-arc-1: calc(var(--ec-ts-kh) * 0.613);
-    --ec-arc-2: calc(var(--ec-ts-kh) * 0.747);
-
     content: "";
     position: absolute;
     inset: calc(var(--ec-ts-kh) * 0.06);
@@ -505,21 +500,8 @@ ec-theme-switch {
     border-block-start-color: var(--ec-v-80);
     border-inline-start-color: var(--ec-v-80);
     border-radius: inherit;
-    background: radial-gradient(
-        circle at 120% 136%,
-        transparent calc(var(--ec-arc-1) - 2.5px),
-        var(--ec-v-55) var(--ec-arc-1),
-        transparent calc(var(--ec-arc-1) + 2.5px),
-        transparent calc(var(--ec-arc-2) - 2.5px),
-        var(--ec-v-80) var(--ec-arc-2),
-        transparent calc(var(--ec-arc-2) + 2.5px)
-    );
-    -webkit-mask:
-        linear-gradient(154deg, #000 0%, rgba(0, 0, 0, 0.85) 10%, transparent 24%),
-        linear-gradient(156deg, transparent 64%, #000 72%);
-    mask:
-        linear-gradient(154deg, #000 0%, rgba(0, 0, 0, 0.85) 10%, transparent 24%),
-        linear-gradient(156deg, transparent 64%, #000 72%);
+    -webkit-mask: linear-gradient(154deg, #000 0%, rgba(0, 0, 0, 0.85) 10%, transparent 24%);
+    mask: linear-gradient(154deg, #000 0%, rgba(0, 0, 0, 0.85) 10%, transparent 24%);
     pointer-events: none;
 }
 
@@ -548,6 +530,11 @@ ec-theme-switch {
     transition:
         translate 620ms cubic-bezier(0.34, 1.32, 0.5, 1),
         box-shadow 320ms ease 520ms;
+}
+
+/* De día el bloque es de papel: no hay lente. */
+.ec-theme-switch[aria-checked="true"] .ec-theme-switch__knob::after {
+    opacity: 0;
 }
 
 .ec-theme-switch[aria-checked="true"] .ec-theme-switch__knob::before {

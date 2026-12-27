@@ -35,7 +35,6 @@ dist-ssr
 .gstack/
 openspec/
 
-# Fuentes pesadas de los modelos 3D: lo que despliega la web es el GLB
-# optimizado de `public/`, y estos originales suman 11,7 MB que se quedarían
-# en el historial para siempre.
+# Los originales de los que salen los dibujos y los mapas. Pesan, y lo que
+# despliega la web es lo que se genera con ellos.
 assets-src/

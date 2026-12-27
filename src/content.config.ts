@@ -187,7 +187,7 @@ const stack = defineCollection({
         name: z.string(),
         category: z.enum(["languages", "backend", "frontend", "data", "devops"]),
         logo: z.string().optional(),
-        /** Texto de la tecla en la escena 3D; sin él va sólo a la lista. */
+        /** Texto de la tecla en el teclado; sin él va sólo a la lista. */
         keycap: z.string().optional(),
         /**
          * Slug de Simple Icons para el logo de la tecla. Es opcional a

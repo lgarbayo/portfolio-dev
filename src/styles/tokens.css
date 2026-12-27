@@ -141,7 +141,7 @@
      * midiera 100svh, asomaría por abajo el principio de la siguiente.
      */
     --header-height: 4rem;
-    /* La barra de abajo: contador de sección y hora de Ourense. */
+    /* La barra de abajo: la sección y la hora de Madrid. */
     --hud-height: 2.75rem;
     --gutter: clamp(1.5rem, 5vw, 7rem);
 

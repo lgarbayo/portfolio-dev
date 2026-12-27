@@ -93,7 +93,6 @@
     "blog.readingTime": "{minutes} min read",
     "blog.tag.title": "Posts tagged \"{tag}\"",
     "blog.feed": "RSS feed",
-    "game.launch": "Play the portfolio as a game",
     "game.launcher.label": "Game mode",
     "game.overlay.label": "Playable portfolio",
     "game.close": "Close game",

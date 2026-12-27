@@ -10,6 +10,7 @@ import ConsentBanner from "@/components/ConsentBanner.astro";
 import CursorGlow from "@/components/CursorGlow.astro";
 import Gate from "@/components/Gate.astro";
 import { ClientRouter } from "astro:transitions";
+import type { SectionPage } from "@/lib/sections";
 import { useTranslations, type Locale } from "@/i18n/index";
 import "@/styles/global.css";
 
@@ -24,6 +25,8 @@ interface Props {
     alternateLocales?: readonly Locale[];
     showBlog?: boolean;
     onHome?: boolean;
+    /** La sección, si es la página de una. */
+    section?: SectionPage;
     counterpartPaths?: Partial<Record<Locale, string>>;
     /**
      * Si al entrar (o al recargar) se pasa por la pantalla de bienvenida.
@@ -43,14 +46,14 @@ const {
     alternateLocales,
     showBlog = false,
     onHome = false,
+    section,
     counterpartPaths,
     gate = true,
 } = Astro.props;
 
 const t = useTranslations(locale);
-// Fuera de la home la barra de abajo no tiene secciones que contar: dice dónde
-// se está en su lugar.
-const pageLabel = onHome
+// La barra de abajo dice dónde se está: la sección o, en las demás páginas, esto.
+const pageLabel = onHome || section
     ? undefined
     : Astro.url.pathname.includes("/blog")
       ? t("nav.blog")
@@ -89,7 +92,7 @@ const pageLabel = onHome
         </main>
 
         <Footer locale={locale} />
-        <Hud locale={locale} pageLabel={pageLabel} />
+        <Hud locale={locale} showBlog={showBlog} current={section} pageLabel={pageLabel} />
 
         <GameOverlay locale={locale} />
         <PageTransition />

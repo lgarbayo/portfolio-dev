@@ -16,16 +16,9 @@ export default defineConfig({
     // la página mientras se trabaja.
     devToolbar: { enabled: false },
 
-    i18n: {
-        locales: ["en", "es"],
-        defaultLocale: "en",
-        routing: {
-            // Ambos idiomas llevan prefijo: `/` queda como redirect que resuelve
-            // idioma, y así no hay dos URLs para la misma página en inglés.
-            prefixDefaultLocale: true,
-            redirectToDefaultLocale: false,
-        },
-    },
+    // Sin `i18n` de Astro: los idiomas los lleva `src/i18n`, las rutas salen de
+    // `[locale]/` y `/` elige el suyo (`pages/index.astro`). Con él puesto, en
+    // local rechazaba lo que no tiene idioma delante, como `/links/`.
 
     integrations: [
         mdx(),

@@ -1,13 +1,13 @@
 import { prefersReducedMotion } from "./reduced-motion";
 
 /**
- * Al pasar de una sección a otra haciendo scroll en la portada:
+ * Al llegar a una sección, y al pasar de una a otra si comparten página:
  *
  *  - Una franja de barrido baja por la pantalla, como la de un CRT con la
- *    sincronía vertical suelta.
+ *    sincronía vertical suelta. A la primera se llega con el muñeco
+ *    (`page-transition.ts`), así que ésa no lleva franja.
  *  - Los títulos de la sección se teclean letra a letra con un cursor de
- *    bloque, como en la Terminal del inicio. Sólo la primera vez que se ve
- *    cada sección.
+ *    bloque. Sólo la primera vez que se ve cada sección.
  *
  * El texto de los títulos no se quita nunca del DOM: lo que falta por teclear
  * va en transparente, así que el título ocupa desde el principio lo mismo que
@@ -57,9 +57,8 @@ export function initSectionFx(): void {
     destroySectionFx();
     if (prefersReducedMotion() || !("IntersectionObserver" in window)) return;
 
-    const sections = [...document.querySelectorAll<HTMLAnchorElement>("[data-nav-section]")]
-        .map((link) => document.getElementById(link.dataset.navSection!))
-        .filter((section): section is HTMLElement => section !== null && section.id !== "hero");
+    // La home, que son la portada y el índice, tiene su propia manera de pasar.
+    const sections = [...document.querySelectorAll<HTMLElement>("main section[id]:not([data-lift] *)")];
     if (sections.length === 0) return;
 
     roll = document.createElement("div");
@@ -74,10 +73,11 @@ export function initSectionFx(): void {
         (entries) => {
             for (const entry of entries) {
                 if (!entry.isIntersecting || entry.target === current) continue;
+                const arriving = current === null;
                 current = entry.target;
 
                 const now = performance.now();
-                if (roll && now - lastRoll > ROLL_COOLDOWN_MS) {
+                if (roll && !arriving && now - lastRoll > ROLL_COOLDOWN_MS) {
                     lastRoll = now;
                     roll.removeAttribute("data-run");
                     // Forzar un reflow para que la animación vuelva a empezar.

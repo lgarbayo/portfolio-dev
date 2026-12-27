@@ -1,11 +1,10 @@
 import { prefersReducedMotion } from "./reduced-motion";
 
 /**
- * La juntura entre secciones de la portada: una franja de píxeles que aparece
- * al hacer scroll y se deshace al parar.
+ * La juntura entre dos secciones de la misma página: una franja de píxeles que
+ * aparece al hacer scroll y se deshace al parar.
  *
- * Sin esto cada sección empezaba con un borde recto —del negro del inicio se
- * pasaba de golpe a la foto de Ourense—. Aquí, alrededor de cada frontera, se
+ * Sin esto cada sección empezaba con un borde recto. Aquí, alrededor de cada frontera, se
  * pintan bloques del color del fondo, del paso de su rejilla: densos en la
  * propia frontera y cada vez menos al alejarse. La sección que sale se deshace
  * en píxeles hacia el fondo y la que entra se materializa desde él; en el
@@ -17,8 +16,7 @@ import { prefersReducedMotion } from "./reduced-motion";
  * transición y no un adorno es que sólo vive mientras hay scroll: al parar, la
  * densidad baja a saltos y los bloques se apagan uno a uno, y lo que queda en
  * pantalla está limpio. Tampoco se pinta en los bordes de la pantalla: una
- * frontera que asoma por abajo —la de «Sobre mí» con la portada recién
- * cargada— o que se va por arriba no tapa nada.
+ * frontera que asoma por abajo o que se va por arriba no tapa nada.
  */
 
 const BLOCK = 24;
@@ -64,9 +62,8 @@ export function initSectionSeams(): void {
     destroySectionSeams();
     if (prefersReducedMotion()) return;
 
-    const sections = [...document.querySelectorAll<HTMLAnchorElement>("[data-nav-section]")]
-        .map((link) => document.getElementById(link.dataset.navSection!))
-        .filter((section): section is HTMLElement => section !== null);
+    // La home, que son la portada y el índice, tiene su propia manera de pasar.
+    const sections = [...document.querySelectorAll<HTMLElement>("main section[id]:not([data-lift] *)")];
     // La frontera de cada sección con la anterior: su borde de arriba.
     const edges = sections.slice(1);
     if (edges.length === 0) return;
@@ -114,8 +111,8 @@ export function initSectionSeams(): void {
             const edge = section.getBoundingClientRect().top;
             if (edge < -band || edge > height + band) continue;
             // Según la frontera sube hacia el borde de arriba, la juntura se
-            // disuelve: una sección asentada arriba —tras un salto del menú, o
-            // clavada— queda limpia, sin bloques encima.
+            // disuelve: una sección asentada arriba —tras un salto, o clavada—
+            // queda limpia, sin bloques encima.
             // Y lo mismo por abajo: la frontera que sólo asoma no pinta nada.
             const fromTop = edge / (height * 0.35);
             const fromBottom = (height - edge) / (height * 0.3);

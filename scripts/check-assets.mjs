@@ -25,6 +25,16 @@ const expected = [
     { path: "assets/ui/gate-intro.mp4", why: "la intro que se ve entre la bienvenida y la portada" },
     { path: "assets/ui/gate-intro-dark.mp4", why: "la misma intro en negativo, para el tema oscuro" },
     { path: "assets/ui/luis-bn.webp", why: "la foto en blanco y negro de «Sobre mí»" },
+    ...[
+        "agentic-smart-health",
+        "gdg-gal",
+        "mecena",
+        "payperphase",
+        "pepon-bot",
+        "product-walkthrough-video",
+        "seed-algorithm",
+        "taiafox",
+    ].map((slug) => ({ path: `assets/projects/clips/${slug}.mp4`, why: "el vídeo de su tarjeta en Proyectos" })),
     { path: "assets/ui/links-qr.svg", why: "el QR de la cabecera; se genera con scripts/make-links-qr.mjs" },
 ];
 

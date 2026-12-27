@@ -74,5 +74,47 @@
   "gdg-gal": {
     "source": "https://gdg.gal/",
     "kind": "application-screenshot"
+  },
+  "clips": {
+    "agentic-smart-health": {
+      "asset": "/assets/projects/clips/agentic-smart-health.mp4",
+      "source": "https://github.com/ANFAIA/Agentic-Smart-Health",
+      "kind": "repository-video, cropped, sped up and looped"
+    },
+    "mecena": {
+      "asset": "/assets/projects/clips/mecena.mp4",
+      "source": "https://github.com/lgarbayo/mecena",
+      "kind": "screen recording of the app running locally with its example artist (AI and purchases mocked)"
+    },
+    "gdg-gal": {
+      "asset": "/assets/projects/clips/gdg-gal.mp4",
+      "source": "https://gdg.gal/",
+      "kind": "screen recording of the live site"
+    },
+    "payperphase": {
+      "asset": "/assets/projects/clips/payperphase.mp4",
+      "source": "https://payperphase.onrender.com/",
+      "kind": "screen recording of the live site and its demo plan"
+    },
+    "product-walkthrough-video": {
+      "asset": "/assets/projects/clips/product-walkthrough-video.mp4",
+      "source": "stills of the skill's own video style",
+      "kind": "montage"
+    },
+    "taiafox": {
+      "asset": "/assets/projects/clips/taiafox.mp4",
+      "source": "https://github.com/lgarbayo/HACKSPAIN-2026",
+      "kind": "screen recording of its dashboard replaying a simulated run; map © OpenStreetMap contributors"
+    },
+    "pepon-bot": {
+      "asset": "/assets/projects/clips/pepon-bot.mp4",
+      "source": "https://github.com/lgarbayo/pepon-bot",
+      "kind": "screen recording of its phone interface, without the robot"
+    },
+    "seed-algorithm": {
+      "asset": "/assets/projects/clips/seed-algorithm.mp4",
+      "source": "https://github.com/lgarbayo/seed-algorithm",
+      "kind": "animation of the project's own map (1000 points); map © OpenStreetMap contributors"
+    }
   }
 }

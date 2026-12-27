@@ -13,7 +13,8 @@ interest in healthcare and building technology that improves people's lives.
 
 The site is available in **English, Spanish and Galician**, dark only, and styled like a
 screen: a black background lit by a grid of pixels, a pixel typeface, a header with the
-languages and a QR code, and a bottom bar with the current section and the time in Madrid.
+languages and a QR code, and a bottom bar with the current section, the copyright, a link to
+this code and the time in Madrid.
 Some pieces borrow the look of macOS windows — the Terminal in the hero, a Safari window
 for the projects, the detail sheets, the QR and the links page. Its original 2D game
 remains available through **Game Mode**, using the same portfolio content as the main
@@ -47,16 +48,17 @@ rest of the projects and other activities.
 
 ### Interactive stack
 
-A 3D keyboard displays technology logos in color. Hover or tap a key to explore it,
-drag to rotate the board, and optionally enable key sounds. The technology lists remain
-readable when WebGL or animation is unavailable.
+An ink keyboard, drawn as SVG, with the ink figure hopping from key to key. Point at, tap or
+type a key to call it over, drag to turn the board, and optionally enable key sounds. Each
+group opens the full list of technologies.
 
-![Interactive 3D keyboard surrounded by technology categories](docs/images/stack.png)
+![Interactive keyboard surrounded by technology categories](docs/images/stack.png)
 
 <details>
 <summary>Contact and mobile hero</summary>
 
-A dotted globe facing Galicia draws the route Ourense → A Coruña → Madrid.
+A line-drawn globe you can turn. The ink figure runs home to Ourense, the marked point, and
+then to wherever you point.
 
 ![Contact: email, links and résumé on the left, a dotted globe with the route on the right](docs/images/contact.png)
 
@@ -71,8 +73,9 @@ Screenshots are stored in `docs/images/` and show the local production build.
 
 ## Motion
 
-- **Between pages:** the screen dissolves into pixel blocks, the new page loads behind
-  them, and it comes back with a CRT flicker.
+- **Between pages:** the ink figure brings the new page in, a different way each time —
+  towing it on a rope, pulling it down like a blind, pushing the old one out. It moves the
+  browser's own View Transition snapshots (`src/lib/carry.ts`).
 - **Between sections:** while scrolling, the edge between two sections breaks into pixels
   and a scan band rolls down the screen; when you stop, the blocks switch off and nothing
   is left on top of the content. Section titles type themselves the first time they show.
@@ -110,14 +113,12 @@ with the keyboard or with touch controls.
 
 ## Tech Stack
 
-**Astro** and **TypeScript** for the site, **Phaser 3** for the game, **Three.js** for
-the keyboard and the globe, **GSAP** for the reveals, and plain WebGL for the portrait.
+**Astro** and **TypeScript** for the site, **Phaser 3** for the game and **GSAP** for the
+reveals. The keyboard is SVG and the globe a 2D canvas, both without libraries.
 Titles and labels use **Departure Mono**; body text uses **JetBrains Mono**.
 
-The engines load on demand: Phaser only when you open game mode, Three.js only when the
-keyboard or the globe is about to scroll into view — on any device, with WebGL and without
-reduced motion; everyone else gets the same content without the 3D. `npm run build` fails
-if either engine ends up in a page's initial payload.
+Phaser loads only when you open game mode: `npm run build` fails if it ends up in a page's
+initial payload.
 
 ## Development
 
@@ -146,9 +147,9 @@ src/
   content/      portfolio content as validated collections (one file per entry, per locale)
   data/         a saved copy of the Medium feed, used when Medium does not answer
   i18n/         interface strings (en.json is the contract; es.json and gl.json translate it)
-  components/   layout, sections, the header menu, the bottom bar and page links
+  components/   layout, sections, the header, the bottom bar and page links
   game/         the Phaser game — host.ts is its only entry point
-  lib/          shared data and client behaviour (sections, transitions, portrait, 3D, game)
+  lib/          shared data and client behaviour (sections, transitions, keyboard, globe, game)
 public/assets/  committed images, logos, flags, city photos and game assets
 docs/images/    website screenshots used in this README
 scripts/        build-time checks, the Medium sync and the portrait and globe generators
@@ -215,7 +216,7 @@ Two things the default GA setup would get wrong here, both handled in code:
   *Page changes based on browser history events* in Enhanced Measurement or every navigation
   counts twice.
 - **Most of the site isn't a link.** The QR, the CV viewer, game mode, the detail sheets, the
-  keyboard scene, the shortcuts — none of them change the URL. They send their own events,
+  Stack keyboard, the shortcuts — none of them change the URL. They send their own events,
   declared either as `data-track` attributes in the markup or as `track()` calls in the
   module that owns the interaction.
 
@@ -242,13 +243,8 @@ python scripts/portrait/make_portrait.py            # uses the cached mask
 python scripts/portrait/make_portrait.py --refresh  # runs SAM again (CUDA if available)
 ```
 
-**Contact globe** — `scripts/globe/make_globe.py` rasterizes Natural Earth's 1:50m land
-polygons (downloaded on first run) into a 720×360 mask, `globe-land.png`, which the browser
-samples into dots, and draws the static `contact-globe.webp`.
-
-**City photos** — `public/assets/places/` holds the three backgrounds of the About section,
-resized and slightly darkened. Their authors, licences and source pages are in
-`public/assets/places/sources.json` and are credited on the page.
+**Contact globe** — `scripts/globe/make_world.py` turns Natural Earth's public domain
+polygons into the outlines in `src/assets/contact/world.json`, which the browser draws.
 
 **Favicon** — a minifigure of me, cut out with the same SAM model and cropped to the head
 and shoulders, in the three sizes the site uses (`public/favicon-16.png`, `-32` and `-180`).

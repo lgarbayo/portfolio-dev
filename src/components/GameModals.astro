@@ -1,8 +1,9 @@
 ---
 import { byCurrentThenRecent, getLocalizedEntries, getLocalizedEntry, getPortfolioProjects } from "@/lib/content";
 import { publicAssetExists } from "@/lib/assets";
-import { localeNames, localeTags, localizedPath, useTranslations, type Locale } from "@/i18n/index";
-import { channels } from "@/lib/channels";
+import { localeNames, localeTags, useTranslations, type Locale } from "@/i18n/index";
+import { channels, isExternal } from "@/lib/channels";
+import { sectionHref } from "@/lib/sections";
 import "@/styles/game-modals.css";
 
 interface Props {
@@ -20,13 +21,15 @@ const t = useTranslations(locale);
  * proyectos destacados y el contacto) y un enlace a la sección completa, que
  * cierra el juego y lleva hasta ella.
  *
+ * El juego tiene sus colores; estas ventanas, los de la web (`.mac-window`), con el
+ * morado de acento.
+ *
  * Contrato con el resto:
  * - `WorldScene` busca cada panel por `${worldId}Modal` y le añade `.open`.
  * - `lib/game-mode.ts` cierra con `[data-close]`, sale del juego con
  *   `[data-game-exit]` y deja que A/B en la carcasa cierren el panel abierto.
  */
 
-const home = localizedPath(locale);
 const now = new Date();
 const year = new Intl.DateTimeFormat(localeTags[locale], { year: "numeric" });
 
@@ -55,20 +58,30 @@ const email = channels.find((channel) => channel.href.startsWith("mailto:"));
 const social = channels.filter((channel) => channel !== email);
 
 const dialogs = [
-    { id: "about", title: about?.data.title ?? t("about.title"), color: "#ffc857", anchor: "about" },
-    { id: "projects", title: t("projects.selected"), color: "#00bfb2", anchor: "projects" },
-    { id: "experience", title: t("experience.title"), color: "#ff6b6b", anchor: "experience" },
-    { id: "contact", title: t("contact.heading"), color: "#a98ae6", anchor: "contact" },
+    { id: "about", title: about?.data.title ?? t("about.title"), href: sectionHref(locale, "about") },
+    { id: "projects", title: t("projects.selected"), href: sectionHref(locale, "projects") },
+    { id: "experience", title: t("experience.title"), href: `${sectionHref(locale, "about")}#experience` },
+    { id: "contact", title: t("contact.heading"), href: sectionHref(locale, "contact") },
 ] as const;
 ---
 
 {dialogs.map((dialog) => (
-    <div id={`${dialog.id}Modal`} class="portfolio-modal" style={`--world: ${dialog.color}`}>
-        <section class="game-dialog" role="dialog" aria-modal="true" aria-labelledby={`${dialog.id}Modal-title`}>
+    <div id={`${dialog.id}Modal`} class="portfolio-modal">
+        <section class="game-dialog mac-window" role="dialog" aria-modal="true" aria-labelledby={`${dialog.id}Modal-title`}>
+            <div class="mac-titlebar">
+                <span class="mac-lights">
+                    <button class="mac-close" type="button" data-close={`${dialog.id}Modal`} aria-label={`${t("overview.close")} (Esc)`}>
+                        <span aria-hidden="true">×</span>
+                    </button>
+                    <i aria-hidden="true"></i>
+                    <i aria-hidden="true"></i>
+                </span>
+                <span class="mac-title" aria-hidden="true">Portfolio Quest</span>
+            </div>
+
             <header class="game-dialog__head">
                 <span class="game-dialog__badge" aria-hidden="true"></span>
                 <h2 class="game-dialog__title" id={`${dialog.id}Modal-title`}>{dialog.title}</h2>
-                <button class="modal-close game-dialog__close" type="button" data-close={`${dialog.id}Modal`} aria-label={t("game.close")}>✕</button>
             </header>
 
             <div class="game-dialog__body">
@@ -78,7 +91,7 @@ const dialogs = [
                             {about && <img class="gd-profile__avatar" src={about.data.profileImage} alt="" width="56" height="56" loading="lazy" decoding="async" />}
                             <div>
                                 <p class="gd-profile__name">Luis Garbayo</p>
-                                <p class="gd-muted">{t("hero.role")}</p>
+                                <p class="label">{t("hero.role")}</p>
                             </div>
                         </div>
                         <p>{t("overview.lead")}</p>
@@ -86,15 +99,15 @@ const dialogs = [
                             <ul class="gd-rows" role="list" aria-label={t("education.languages.title")}>
                                 {languages.data.items.map((item) => (
                                     <li class="gd-row">
-                                        <span class="gd-row__title">{item.name}</span>
-                                        <span class="gd-row__meta">{item.credential ?? item.level}</span>
+                                        <span class="gd-row__main">{item.name}</span>
+                                        <span class="label">{item.credential ?? item.level}</span>
                                     </li>
                                 ))}
                             </ul>
                         )}
                         {cvLocales.length > 0 && (
                             <p class="gd-links">
-                                <span class="gd-muted">{t("cv.title")}</span>
+                                <span class="label">{t("cv.title")}</span>
                                 {cvLocales.map((code) => (
                                     <a href={`/cv-${code}.pdf`} target="_blank" rel="noopener noreferrer">{localeNames[code]} ↗</a>
                                 ))}
@@ -109,8 +122,8 @@ const dialogs = [
                             <li class="gd-row">
                                 <span class="gd-row__num">{String(index + 1).padStart(2, "0")}</span>
                                 <span class="gd-row__main">
-                                    <span class="gd-row__title">{project.data.title}</span>
-                                    {projectMeta(project.data) && <span class="gd-row__sub">{projectMeta(project.data)}</span>}
+                                    {project.data.title}
+                                    {projectMeta(project.data) && <span class="label">{projectMeta(project.data)}</span>}
                                 </span>
                             </li>
                         ))}
@@ -122,10 +135,10 @@ const dialogs = [
                         {experience.map((entry) => (
                             <li class="gd-row">
                                 <span class="gd-row__main">
-                                    <span class="gd-row__title">{entry.data.organization}</span>
-                                    <span class="gd-row__sub">{entry.data.role}</span>
+                                    {entry.data.organization}
+                                    <span class="label">{entry.data.role}</span>
                                 </span>
-                                <span class:list={["gd-row__meta", { "gd-row__meta--live": entry.data.startDate && isCurrent(entry.data.endDate) }]}>
+                                <span class:list={["label", { "gd-live": entry.data.startDate && isCurrent(entry.data.endDate) }]}>
                                     {period(entry.data.startDate, entry.data.endDate)}
                                 </span>
                             </li>
@@ -142,7 +155,7 @@ const dialogs = [
                                 <a
                                     href={channel.href}
                                     aria-label={t(channel.label)}
-                                    {...channel.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {}}
+                                    {...(isExternal(channel.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                                 >{channel.name} ↗</a>
                             ))}
                         </p>
@@ -151,7 +164,7 @@ const dialogs = [
             </div>
 
             <footer class="game-dialog__foot">
-                <a class="game-dialog__more" href={`${home}#${dialog.anchor}`} data-game-exit>{t("game.dialog.more")} →</a>
+                <a class="game-dialog__more" href={dialog.href} data-game-exit>{t("game.dialog.more")} →</a>
                 <span class="game-dialog__hint game-dialog__hint--keys" aria-hidden="true">{t("game.dialog.hint")}</span>
                 <span class="game-dialog__hint game-dialog__hint--touch" aria-hidden="true">{t("game.dialog.hintTouch")}</span>
             </footer>

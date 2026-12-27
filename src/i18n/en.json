@@ -102,7 +102,7 @@
     "game.world.goal": "Hit the “?” block from below\nB on the pipe: back to the menu",
     "game.credits": "Made with Phaser and TypeScript",
     "game.dialog.more": "See the full section",
-    "game.dialog.hint": "A / ESC to close",
+    "game.dialog.hint": "ESC to close",
     "game.dialog.hintTouch": "Press A to close",
     "game.dialog.contact": "Want to build something together, or just talk code? I'm one message away.",
     "gate.skipIntro": "Skip the intro",

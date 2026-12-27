@@ -11,7 +11,9 @@
  *
  * El tercer color es el morado del vídeo de la intro
  * (`public/assets/ui/gate-intro.mp4`). Es de la bienvenida —`.gate`, al final de
- * este fichero, cambia el acento y con él todo lo que sale de él—.
+ * este fichero, cambia el acento y con él todo lo que sale de él— y de las ventanas
+ * que abre el juego (`game-modals.css`). En el resto de la web sólo se enciende al
+ * señalar dos cosas: «Más proyectos» y los botones de las ventanas.
  *
  * Fuera de esto quedan las fotos, los vídeos de los proyectos y los logos de
  * empresas y centros, que son de quien son. Y el juego en sí, que tiene sus propios

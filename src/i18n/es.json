@@ -102,7 +102,7 @@
     "game.world.goal": "Golpea el bloque «?» desde abajo\nB sobre la tubería: volver al menú",
     "game.credits": "Hecho con Phaser y TypeScript",
     "game.dialog.more": "Ver la sección en la web",
-    "game.dialog.hint": "A / ESC para cerrar",
+    "game.dialog.hint": "ESC para cerrar",
     "game.dialog.hintTouch": "Pulsa A para cerrar",
     "game.dialog.contact": "Si quieres colaborar o simplemente hablar de código, estoy a un mensaje.",
     "gate.skipIntro": "Saltar la intro",

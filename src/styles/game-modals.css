@@ -1,17 +1,18 @@
 /*
  * Cuadros de diálogo del juego (GameModals.astro).
  *
- * Se leen como el cuadro de texto de un juego de rol: fondo índigo, doble
- * borde con el color del mundo y letra pixelada. Aparecen sobre la consola sin
- * taparla del todo, y el fondo no recoge clics (`pointer-events: none`) para
- * que A/B de la carcasa sigan a mano y cierren el cuadro.
- *
- * `--world` lo pone cada panel en línea con el color de su mundo.
+ * El marco y la barra son los de las ventanas de la web (`.mac-window`, en
+ * global.css); aquí va lo de dentro. Aparecen sobre la consola sin taparla del
+ * todo, y el fondo no recoge clics (`pointer-events: none`) para que A/B de la
+ * carcasa sigan a mano y cierren el cuadro.
  */
 
 .portfolio-modal {
-  /* Por defecto; cada panel lo pisa en línea con el color de su mundo. */
-  --world: #5ce68e;
+  /* Aquí dentro manda el morado, como en la bienvenida. Lo que sale del acento se
+     vuelve a declarar: se resolvió en `:root`, con el gris. */
+  --color-accent: var(--violet);
+  --color-focus: var(--color-accent);
+  --color-tint: color-mix(in srgb, var(--color-accent) 18%, transparent);
 
   position: fixed;
   inset: 0;
@@ -37,28 +38,14 @@
 }
 
 .game-dialog {
-  --ink: #f1eeff;
-  --ink-muted: rgba(241, 238, 255, 0.62);
-  --panel: #100c2a;
-  --rule: rgba(241, 238, 255, 0.16);
-
-  display: flex;
-  flex-direction: column;
   inline-size: min(34rem, 100%);
-  max-block-size: min(36rem, calc(100dvh - 32px));
-  overflow: hidden;
+  max-block-size: min(38rem, calc(100dvh - 32px));
   pointer-events: auto;
-  font-family: var(--font-pixel);
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--ink);
-  background: var(--panel);
-  border: 3px solid var(--ink);
-  border-radius: 6px;
-  box-shadow:
-    0 0 0 3px var(--panel),
-    0 0 0 6px var(--world),
-    0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* El semáforo, como en las demás ventanas: gris, y en morado al pasar por encima. */
+.game-dialog .mac-lights {
+  --color-accent: var(--gray);
 }
 
 .portfolio-modal.open .game-dialog {
@@ -76,94 +63,42 @@
 
 .game-dialog__head {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 10px;
-  padding: 12px 12px 10px 16px;
-  border-block-end: 2px dashed var(--rule);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-block-end: 1px solid var(--color-border);
 }
 
 .game-dialog__badge {
   flex: none;
   inline-size: 14px;
   block-size: 14px;
-  background: var(--world);
-  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.25);
+  background: var(--color-accent);
 }
 
 .game-dialog__title {
-  flex: 1;
-  margin: 0;
-  font-family: inherit;
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--world);
-}
-
-.game-dialog__close {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  padding: 0;
-  border: 2px solid var(--rule);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.game-dialog__close:hover,
-.game-dialog__close:focus-visible {
-  border-color: var(--world);
-  background: var(--world);
-  color: var(--panel);
-  outline: none;
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-wide);
 }
 
 /* --- Cuerpo -------------------------------------------------------------- */
 
 .game-dialog__body {
   display: grid;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: var(--space-3);
+  min-block-size: 0;
+  padding: var(--space-4) var(--space-5);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--world) transparent;
-}
-
-.game-dialog__body p {
-  margin: 0;
-}
-
-.game-dialog a {
-  color: var(--world);
-  text-decoration: none;
-}
-
-.game-dialog a:hover,
-.game-dialog a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  outline: none;
-}
-
-.gd-muted {
-  color: var(--ink-muted);
+  scrollbar-color: var(--color-accent) transparent;
 }
 
 .gd-profile {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .gd-profile__avatar {
@@ -171,46 +106,33 @@
   inline-size: 56px;
   block-size: 56px;
   object-fit: cover;
-  border: 3px solid var(--world);
-  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  filter: grayscale(1);
 }
 
 .gd-profile__name {
-  font-size: 16px;
-  color: var(--ink);
+  font-family: var(--font-pixel);
+  font-size: var(--text-lg);
+  line-height: 1.2;
 }
 
 /* Filas: proyectos, experiencia, idiomas. */
 .gd-rows {
   display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .gd-row {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  padding-block: 8px;
-  border-block-end: 1px dotted var(--rule);
-}
-
-.gd-row:last-child {
-  border-block-end: 0;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
 }
 
 .gd-row__num {
   flex: none;
-  color: var(--world);
-}
-
-.gd-row__num::before {
-  content: "[";
-}
-
-.gd-row__num::after {
-  content: "]";
+  font-family: var(--font-pixel);
+  color: var(--color-accent);
 }
 
 .gd-row__main {
@@ -219,72 +141,53 @@
   min-inline-size: 0;
 }
 
-.gd-row__title {
-  flex: 1;
-  color: var(--ink);
-}
-
-.gd-row__sub {
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.gd-row__meta {
+.gd-row > .label {
   flex: none;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-align: end;
-  color: var(--ink-muted);
 }
 
-.gd-row__meta--live {
-  color: var(--world);
-}
-
-.gd-row__meta--live::before {
-  content: "● ";
+.gd-row > .gd-live {
+  color: var(--color-accent);
 }
 
 .gd-links {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 16px;
+  gap: var(--space-2) var(--space-4);
 }
 
 .gd-email {
   justify-self: start;
-  font-size: 16px;
+  font-family: var(--font-pixel);
+  font-size: var(--text-base);
 }
 
 /* --- Pie ----------------------------------------------------------------- */
 
 .game-dialog__foot {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 10px 16px 12px;
-  border-block-start: 2px dashed var(--rule);
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-block-start: 1px solid var(--color-border);
 }
 
-.game-dialog__more::before {
-  content: "▶ ";
-}
-
+.game-dialog__more,
 .game-dialog__hint {
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-pixel);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--ink-muted);
 }
 
 /* El triángulo que parpadea al final del cuadro de texto. */
 .game-dialog__hint::after {
   content: " ▼";
-  color: var(--world);
+  color: var(--color-accent);
   animation: game-dialog-blink 0.8s steps(2, jump-none) infinite;
 }
 
@@ -323,6 +226,12 @@
 
   .game-dialog {
     max-block-size: max(240px, calc(50dvh - 11.5 * var(--u) - 28px));
+  }
+
+  .game-dialog__head,
+  .game-dialog__body,
+  .game-dialog__foot {
+    padding-inline: var(--space-4);
   }
 }
 

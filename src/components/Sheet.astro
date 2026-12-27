@@ -26,7 +26,7 @@ const t = useTranslations(locale);
     <div class="sheet__frame mac-window">
         <div class="mac-titlebar">
             <span class="mac-lights">
-                <button class="sheet__close" type="button" data-sheet-close aria-label={`${t("overview.close")} (Esc)`}>
+                <button class="mac-close" type="button" data-sheet-close aria-label={`${t("overview.close")} (Esc)`}>
                     <span aria-hidden="true">×</span>
                 </button>
                 <i aria-hidden="true"></i>
@@ -98,35 +98,6 @@ const t = useTranslations(locale);
         font-weight: 400;
         text-transform: uppercase;
         letter-spacing: var(--tracking-wide);
-    }
-
-    /* El rojo del semáforo. La × sólo aparece al pasar por encima, como en
-       macOS; el área táctil es más grande que el punto. */
-    .sheet__close {
-        position: relative;
-        display: grid;
-        place-items: center;
-        cursor: pointer;
-    }
-
-    .sheet__close::before {
-        content: "";
-        position: absolute;
-        inset: -10px;
-    }
-
-    .sheet__close span {
-        font-family: var(--font-system);
-        font-size: 11px;
-        font-weight: 700;
-        line-height: 1;
-        color: var(--white);
-        opacity: 0;
-    }
-
-    .sheet__close:hover span,
-    .sheet__close:focus-visible span {
-        opacity: 1;
     }
 
     .sheet__body {

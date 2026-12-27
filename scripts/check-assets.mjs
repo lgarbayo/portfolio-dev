@@ -24,6 +24,7 @@ const expected = [
     { path: "fonts/departure-mono.woff2", why: "la fuente pixelada de títulos y etiquetas" },
     { path: "assets/ui/gate-intro.mp4", why: "la intro que se ve entre la bienvenida y la portada" },
     { path: "assets/ui/gate-intro-dark.mp4", why: "la misma intro en negativo, para el tema oscuro" },
+    { path: "assets/ui/luis-bn.webp", why: "la foto en blanco y negro de «Sobre mí»" },
     { path: "assets/places/ourense.webp", why: "la foto de fondo de Ourense en «Sobre mí»" },
     { path: "assets/places/coruna.webp", why: "la foto de fondo de A Coruña en «Sobre mí»" },
     { path: "assets/places/madrid.webp", why: "la foto de fondo de Madrid en «Sobre mí»" },

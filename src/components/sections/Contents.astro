@@ -1,0 +1,251 @@
+---
+import poses from "@/assets/contents/poses.json";
+import { sectionHref } from "@/lib/sections";
+import { useTranslations, type Locale } from "@/i18n/index";
+
+interface Props {
+    locale: Locale;
+    showBlog?: boolean;
+}
+
+const { locale, showBlog = false } = Astro.props;
+const t = useTranslations(locale);
+
+/*
+ * Un cuadro por sección. `at` es en qué punto del ancho está el muñeco; lo que
+ * mide cada uno lo dice el CSS, por su `scene`. Prensa y blog van en la misma
+ * página.
+ */
+const panels = [
+    { scene: "about", target: "about", label: t("nav.about"), at: 28, pose: poses.idle },
+    { scene: "projects", target: "projects", label: t("nav.projects"), at: 50, pose: poses.leap[6] },
+    { scene: "stack", target: "stack", label: t("nav.stack"), at: 50, pose: poses.idle },
+    { scene: "press", target: "press", label: showBlog ? t("nav.pressBlog") : t("nav.press"), at: 46, pose: poses.mic[0] },
+    { scene: "contact", target: "contact", label: t("nav.contact"), at: 38, pose: poses.wave },
+    { scene: "game", target: null, label: t("game.launcher.label"), at: 42, pose: poses.pixel[6] },
+] as const;
+
+/** Dónde se planta el muñeco en su dibujo, en las unidades de las poses. */
+const STAND: Record<string, string> = {
+    stack: "translate(0 -17)",
+    press: "translate(-24 0)",
+    contact: "translate(-22 0)",
+    game: "translate(-18 0)",
+};
+const KEY = "M-20 0L-17 -14.6Q-16.5 -17 -14 -17H14Q16.5 -17 17 -14.6L20 0Z";
+---
+
+{/*
+  El índice: lo que hay al levantar la portada. Una página de viñetas, una por
+  sección, con el nombre en pequeño y el muñeco de pie sobre el propio marco
+  haciendo lo que se hace en cada una. Nada más.
+
+  Al señalar un cuadro se pone en negativo y el muñeco se mueve; mientras no se
+  señala ninguno, se van turnando (`contents.ts`). El HTML ya trae todas las
+  viñetas dibujadas, así que sin JS o con movimiento reducido se ven igual, quietas.
+*/}
+<section class="contents" id="contents" role="navigation" aria-labelledby="contents-title" data-contents>
+    <h2 class="visually-hidden" id="contents-title">{t("nav.contents")}</h2>
+
+    <ul class="contents__grid" role="list">
+        {panels.map(({ scene, target, label, at, pose }) => {
+            const Tag = target ? "a" : "button";
+            const goes = target
+                ? { href: sectionHref(locale, target), "data-track": "nav_click", "data-track-nav-target": target }
+                : { type: "button" as const, "data-open-game": "" };
+            return (
+                <li class={`cell cell--${scene}`}>
+                    <Tag class="panel" data-scene={scene} {...goes}>
+                        <span class="panel__label">{label}</span>
+                        <svg class="panel__art" viewBox="-60 -175 120 175" style={`--at: ${at}%`} aria-hidden="true">
+                            {scene === "stack" && [-44, 0, 44].map((x) => (
+                                <path class="line" d={KEY} transform={`translate(${x} 0)`} data-part="key" />
+                            ))}
+                            {scene === "press" && (
+                                <g class="line">
+                                    <path d="M14 -154L70 -156L72 -112L36 -110L22 -97L25 -110L15 -111Z" />
+                                    <path d="M23 -145L62 -146" pathLength="1" data-part="text" />
+                                    <path d="M23 -133L63 -134" pathLength="1" data-part="text" />
+                                    <path d="M23 -121L48 -122" pathLength="1" data-part="text" />
+                                </g>
+                            )}
+                            {scene === "contact" && (
+                                <g class="line">
+                                    <path class="trail" d="M20 -84C34 -88 48 -92 50 -104C51 -113 39 -114 39 -105C39 -92 60 -96 70 -114" data-part="trail" />
+                                    <g transform="translate(84 -134) rotate(-38)" data-part="plane">
+                                        <path d="M18 0L-14 -13L-7 0L-14 13Z" />
+                                        <path d="M18 0L-7 0" />
+                                    </g>
+                                </g>
+                            )}
+                            {scene === "game" && (
+                                <path class="ink" d="M0 0h18.2v-18.2h-18.2ZM4.55 -4.55v-9.1h9.1v9.1Z" transform="translate(36.4 0)" data-part="block" />
+                            )}
+                            <path class="ink" d={pose} transform={STAND[scene]} data-part="figure" />
+                        </svg>
+                    </Tag>
+                </li>
+            );
+        })}
+    </ul>
+</section>
+
+<script>
+    import { initContents, destroyContents } from "@/lib/contents";
+    initContents();
+    document.addEventListener("astro:page-load", initContents);
+    document.addEventListener("astro:before-swap", destroyContents);
+</script>
+
+<style>
+    /* Una pantalla justa, entre la cabecera y la barra de abajo. */
+    .contents {
+        display: grid;
+        block-size: 100svh;
+        min-block-size: calc(var(--header-height) + var(--hud-height) + 2 * 7rem);
+        padding: calc(var(--header-height) + var(--space-2)) var(--gutter) calc(var(--hud-height) + var(--space-2));
+        background: var(--color-bg);
+    }
+
+    /* Como en un cómic, las calles de una fila no caen debajo de las de la otra. */
+    .contents__grid {
+        --cut: clamp(0.5rem, 1vw, 1rem);
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: var(--cut);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .cell {
+        display: grid;
+        min-inline-size: 0;
+    }
+
+    .cell--about,
+    .cell--contact {
+        grid-column: span 5;
+    }
+
+    .cell--projects,
+    .cell--game {
+        grid-column: span 4;
+    }
+
+    .cell--stack,
+    .cell--press {
+        grid-column: span 3;
+    }
+
+    /* --- El cuadro --- */
+
+    .panel {
+        --paper: var(--color-bg);
+        --ink: var(--color-text);
+        position: relative;
+        display: block;
+        min-inline-size: 0;
+        padding: 0;
+        overflow: hidden;
+        background: var(--paper);
+        border: 2px solid var(--color-text);
+        border-radius: 0;
+        color: var(--ink);
+        text-align: start;
+        text-decoration: none;
+        cursor: pointer;
+        /* El corte es seco, de un fotograma a otro. */
+        transition: none;
+    }
+
+    @media (hover: hover) {
+        .panel:hover {
+            --paper: var(--color-text);
+            --ink: var(--color-bg);
+        }
+    }
+
+    .panel:focus-visible,
+    .panel:active {
+        --paper: var(--color-text);
+        --ink: var(--color-bg);
+    }
+
+    .panel__label {
+        position: absolute;
+        inset-block-start: 0.9em;
+        inset-inline: 1em;
+        font-family: var(--font-pixel);
+        font-size: var(--text-base);
+        line-height: var(--leading-tight);
+        text-transform: uppercase;
+    }
+
+    /* El suelo es el marco: el dibujo se apoya en él. 175 unidades de alto son lo
+       que sube el salto del portátil. */
+    .panel__art {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-start: var(--at);
+        block-size: min(60%, 24rem);
+        inline-size: auto;
+        max-inline-size: none;
+        aspect-ratio: 120 / 175;
+        overflow: visible;
+        translate: -50% 0;
+    }
+
+    .ink {
+        fill: var(--ink);
+        fill-rule: evenodd;
+    }
+
+    .line {
+        fill: var(--paper);
+        stroke: var(--ink);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .line [pathLength] {
+        stroke-dasharray: 1;
+    }
+
+    .trail {
+        fill: none;
+        stroke-dasharray: 0.1 4.2;
+    }
+
+    /* --- De pie: dos por fila --- */
+    @media (max-width: 48rem), (orientation: portrait) and (max-width: 75rem) {
+        .contents {
+            min-block-size: calc(var(--header-height) + var(--hud-height) + 3 * 7rem);
+        }
+
+        .contents__grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-template-rows: repeat(3, minmax(0, 1fr));
+        }
+
+        .cell--about,
+        .cell--press,
+        .cell--contact {
+            grid-column: span 3;
+        }
+
+        .cell--projects,
+        .cell--stack,
+        .cell--game {
+            grid-column: span 2;
+        }
+    }
+
+    @media (max-width: 48rem), (max-height: 30rem) {
+        .panel__label {
+            font-size: var(--text-xs);
+        }
+    }
+</style>

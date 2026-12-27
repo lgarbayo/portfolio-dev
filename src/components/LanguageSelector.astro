@@ -35,9 +35,7 @@ const targets = otherLocales(locale).map((target) => ({
     {
         targets.map(({ code, href }) => (
             <>
-                <span aria-hidden="true">
-                    /
-                </span>
+                <span class="lang__slash" aria-hidden="true">/</span>
                 <a
                     class="lang__link"
                     href={href}
@@ -76,28 +74,35 @@ const targets = otherLocales(locale).map((target) => ({
     .lang {
         display: flex;
         align-items: center;
-        gap: var(--space-1);
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-        letter-spacing: var(--tracking-wide);
     }
 
-    .lang__current {
-        color: var(--color-accent);
-        font-weight: var(--weight-medium);
-    }
-
+    /* Todas del mismo ancho, la actual también: así las barras quedan centradas.
+       En el móvil se estrechan, que hay que caber al lado del nombre. */
+    .lang__current,
     .lang__link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-inline-size: var(--tap-target);
+        inline-size: clamp(1.5rem, 7.4vw, var(--tap-target));
         min-block-size: var(--tap-target);
+    }
+
+    .lang__current {
+        color: var(--color-accent);
+    }
+
+    .lang__link {
         color: var(--color-text);
         text-decoration: none;
     }
 
     .lang__link:hover {
         color: var(--color-accent);
+    }
+
+    @media (max-width: 48rem) {
+        .lang__slash {
+            display: none;
+        }
     }
 </style>

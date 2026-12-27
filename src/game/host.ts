@@ -8,24 +8,9 @@ import { createPadState, PAD_EVENT, type PadButton } from "./pad";
 /**
  * Contrato entre la página y el juego.
  *
- * Antes esto se coordinaba con dos globales de `window` (`__enterHeld` y
- * `__blockGameInput`) que la página escribía y las escenas leían. Funcionaba,
- * pero era acoplamiento invisible: un refactor que moviera ficheros lo rompía en
- * silencio, y los dos bugs que esas banderas arreglan —el Enter mantenido que
- * se salta el menú, y el toque en la ✕ que se cuela en el juego— sólo reaparecen
- * en un dispositivo real, tarde.
- *
- * Ahora es una interfaz tipada: si el cableado se rompe, lo dice el compilador.
+ * Una interfaz tipada y no globales de `window`: si el cableado se rompe, lo dice
+ * el compilador, y no un dispositivo real, tarde.
  */
-
-export interface MountOptions {
-    /**
-     * `true` cuando el juego se abre con Enter y la tecla sigue pulsada. El menú
-     * espera a que se suelte antes de aceptar Enter como selección; si no, el
-     * auto-repeat del teclado lanzaría un mundo sin que se llegue a ver el menú.
-     */
-    suppressInitialEnter?: boolean;
-}
 
 export interface GameHandle {
     /**
@@ -57,7 +42,7 @@ export interface GameHandle {
     destroy(): void;
 }
 
-export function mountGame(container: HTMLElement, options: MountOptions = {}): GameHandle {
+export function mountGame(container: HTMLElement): GameHandle {
     const game = new Phaser.Game({
         type: Phaser.AUTO,
         parent: container,
@@ -81,7 +66,6 @@ export function mountGame(container: HTMLElement, options: MountOptions = {}): G
     // El registro es el canal por el que las escenas leen el estado que viene de
     // la página. Se siembra antes de que arranque ninguna escena.
     game.registry.set("portfolioWorlds", portfolioWorlds);
-    game.registry.set("suppressInitialEnter", options.suppressInitialEnter ?? false);
     game.registry.set("inputBlocked", false);
 
     const pad = createPadState();

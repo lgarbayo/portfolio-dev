@@ -3,13 +3,11 @@ import type { PortfolioWorld } from "../data/portfolioWorlds";
 import { PAD_EVENT, type PadButton } from "../pad";
 
 export class MenuScene extends Phaser.Scene {
-    private startKey?: Phaser.Input.Keyboard.Key;
     private cursor?: Phaser.GameObjects.Sprite;
     private worlds: PortfolioWorld[] = [];
     private selectedIndex = 0;
     private entries: Phaser.GameObjects.Container[] = [];
     private tapZones: Phaser.GameObjects.Zone[] = [];
-    private startArmed = true;
 
     constructor() {
         super("MenuScene");
@@ -32,18 +30,11 @@ export class MenuScene extends Phaser.Scene {
         this.createWorldList(width, height);
         this.createHint(width, height);
 
-        // Si se llega aquí con Enter aún pulsado (el que abrió el overlay), se espera
-        // a soltarlo: si no, el auto-repeat lanzaría el mundo sin ver el menú.
-        // La página lo indica al montar, vía `mountGame({ suppressInitialEnter })`.
-        this.startArmed = !this.registry.get("suppressInitialEnter");
-        this.startKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
-        this.startKey?.on("down", () => {
-            if (this.startArmed) {
-                this.launchWorld();
-            }
-        });
-        this.input.keyboard?.on("keyup-ENTER", () => {
-            this.startArmed = true;
+        // Si Enter sigue pulsado desde la página (es el que abrió el overlay), lo que
+        // llega es la repetición del teclado, y lanzaría un mundo sin ver el menú.
+        const start = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
+        start?.on("down", (_key: Phaser.Input.Keyboard.Key, event: KeyboardEvent) => {
+            if (!event.repeat) this.launchWorld();
         });
 
         this.input.keyboard?.on("keydown-UP", () => this.moveSelection(-1));

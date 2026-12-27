@@ -265,7 +265,7 @@ export function initGameMode(): void {
         lastFocused = null;
     };
 
-    const open = async ({ suppressInitialEnter = false, trigger = "pointer" } = {}) => {
+    const open = async ({ trigger = "pointer" } = {}) => {
         if (isOpen() || loading) return;
 
         // Se cuenta la apertura y, aparte, cuánto tardó en estar jugable:
@@ -283,7 +283,7 @@ export function initGameMode(): void {
 
         try {
             const { mountGame } = await import("@/game/host");
-            handle = mountGame(stage, { suppressInitialEnter });
+            handle = mountGame(stage);
             overlay.setAttribute("data-game-state", "ready");
             track("game_ready", { load_ms: Math.round(performance.now() - started) });
         } catch (error) {
@@ -340,16 +340,14 @@ export function initGameMode(): void {
         }
     };
 
-    // Enter merece un camino propio: si el visitante lo mantiene pulsado, el
-    // auto-repeat del teclado llegaría al menú del juego y lanzaría un mundo sin
-    // que se llegue a ver el menú. Se avisa al montar y el menú espera a que se
-    // suelte.
+    // Enter, aparte del clic que el navegador saca de él: así consta que se abrió
+    // con el teclado. Si se queda pulsado, el menú descarta la repetición.
     const onEnterDown = (event: KeyboardEvent) => {
         if (event.key !== "Enter" || isOpen() || keyboardIsClaimed(event.target)) return;
         const trigger = (event.target as HTMLElement | null)?.closest("[data-open-game]");
         if (!trigger) return;
         event.preventDefault();
-        void open({ suppressInitialEnter: true, trigger: "keyboard" });
+        void open({ trigger: "keyboard" });
     };
 
     // --- Cierre ---
@@ -388,7 +386,7 @@ export function initGameMode(): void {
         const target = event.target as HTMLElement | null;
 
         // «Ver la sección en la web»: se sale del juego y el enlace sigue su
-        // curso hasta el ancla de la sección.
+        // curso hasta la página de la sección.
         if (target?.closest("[data-game-exit]")) {
             hideOverlay({ restoreFocus: false });
             return;

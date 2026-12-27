@@ -1,14 +1,9 @@
 /**
  * Sirve los logos de las teclas como módulo virtual: `virtual:keycap-icons`.
  *
- * El porqué es de peso, literalmente. Los iconos son rutas SVG largas, y las
- * quince del teclado ocupan unos 21 KB. Serializadas en el HTML de la home
- * —que era lo primero que probé— salían **10 KB gzip** en cada visita, casi el
- * doble de la página, y para una escena que no se monta en móvil, ni con
- * movimiento reducido, ni hasta que la sección entra en pantalla.
- *
- * Como módulo virtual las rutas viajan dentro del chunk del teclado, que es
- * perezoso: quien no llega a ver la escena no descarga ni un byte de esto.
+ * El teclado es un SVG que ya viene dibujado en el HTML de Stack, así que estas
+ * rutas sólo se leen al construir la página: van en ese HTML, y en ninguno más.
+ * De la librería entera no llega al navegador más que lo que se ve.
  *
  * La lista no se escribe a mano: sale del `icon:` de los ficheros de
  * `src/content/stack`. Añadir una tecla con logo es tocar su markdown y nada

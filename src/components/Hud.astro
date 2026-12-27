@@ -13,22 +13,38 @@ interface Props {
 
 const { locale, showBlog = false, current = "contents", pageLabel } = Astro.props;
 const t = useTranslations(locale);
+const SOURCE = "https://github.com/lgarbayo/portfolio-dev";
+const [mark, year] = t("footer.copyright").split(" ");
 const label = pageLabel ?? t(siteSections(showBlog).find(({ id }) => id === current)!.label);
 ---
 
 {/*
-  La barra de abajo: en qué sección estás y qué hora es en Madrid. Es la mitad
-  inferior del marco de pantalla que empieza en la cabecera. La portada la tapa:
-  sale al levantar la página.
+  La barra de abajo, que es también el pie: en qué sección estás, de quién es
+  esto, el código y qué hora es en Madrid. Es la mitad inferior del marco de
+  pantalla que empieza en la cabecera. La portada la tapa: sale al levantar la
+  página.
 */}
-<div class="hud">
+<footer class="hud">
     {/* Para un lector de pantalla son decorado: cada página ya tiene su título. */}
     <p class="hud__section" aria-hidden="true" data-hud-section>{label}</p>
     <span class="hud__rule"></span>
+    <p><span class="hud__mark">{mark}</span> {year} <span class="hud__wide">Luis Garbayo Fernández</span></p>
+    <a
+        class="hud__source"
+        href={SOURCE}
+        aria-label={t("footer.sourceLabel")}
+        data-track="channel_click"
+        data-track-channel-name="GitHub"
+        data-track-channel-surface="footer"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        {t("footer.source")} ↗
+    </a>
     <p class="hud__wide" aria-hidden="true">
         Madrid <time data-hud-clock>--:--</time>
     </p>
-</div>
+</footer>
 
 <script>
     import { initHud, destroyHud } from "@/lib/hud";
@@ -55,12 +71,33 @@ const label = pageLabel ?? t(siteSections(showBlog).find(({ id }) => id === curr
         text-transform: uppercase;
         color: var(--color-text);
         white-space: nowrap;
+        /* El degradado de arriba no tapa lo que hay debajo; el enlace sí se pulsa. */
         pointer-events: none;
     }
 
     .hud__section {
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    /* A este tamaño, el © de la letra de píxeles no se lee. */
+    .hud__mark {
+        font-family: var(--font-mono);
+        font-size: 1.15em;
+    }
+
+    .hud__source {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: var(--tap-target);
+        color: inherit;
+        text-decoration: none;
+        pointer-events: auto;
+    }
+
+    .hud__source:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
     }
 
     .hud__rule {
@@ -70,6 +107,10 @@ const label = pageLabel ?? t(siteSections(showBlog).find(({ id }) => id === curr
     }
 
     @media (max-width: 48rem) {
+        .hud {
+            gap: var(--space-3);
+        }
+
         .hud__wide {
             display: none;
         }

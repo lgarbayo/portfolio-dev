@@ -111,7 +111,7 @@
     "shortcuts.escape": "Close the open layer",
     "shortcuts.game": "Open game mode",
     "shortcuts.sections": "Jump to a section",
-    "footer.copyright": "© 2026 Luis Garbayo Fernández",
+    "footer.copyright": "© 2026",
     "footer.builtWith": "Built with Astro, TypeScript and Phaser",
     "footer.source": "Source",
     "footer.sourceLabel": "See this portfolio's source code on GitHub",
@@ -160,6 +160,5 @@
     "blog.count": "{count} articles",
     "blog.countOne": "1 article",
     "blog.alsoMedium": "I also write on Medium",
-    "links.count": "{count} channels",
-    "footer.nav": "Site map"
+    "links.count": "{count} channels"
 }

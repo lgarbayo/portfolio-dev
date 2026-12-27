@@ -111,7 +111,7 @@
     "shortcuts.escape": "Cerrar la capa abierta",
     "shortcuts.game": "Abrir el modo juego",
     "shortcuts.sections": "Saltar a una sección",
-    "footer.copyright": "© 2026 Luis Garbayo Fernández",
+    "footer.copyright": "© 2026",
     "footer.builtWith": "Hecho con Astro, TypeScript y Phaser",
     "footer.source": "Código",
     "footer.sourceLabel": "Mira el código de este portfolio en GitHub",
@@ -160,6 +160,5 @@
     "blog.count": "{count} artículos",
     "blog.countOne": "1 artículo",
     "blog.alsoMedium": "También escribo en Medium",
-    "links.count": "{count} canales",
-    "footer.nav": "Mapa del sitio"
+    "links.count": "{count} canales"
 }

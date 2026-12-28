@@ -75,6 +75,12 @@ const label = pageLabel ?? t(siteSections(showBlog).find(({ id }) => id === curr
         pointer-events: none;
     }
 
+    /* Cada párrafo trae su propio corte de línea (`text-wrap`, en global.css), que
+       puede más que el de la barra. */
+    .hud > p {
+        white-space: nowrap;
+    }
+
     .hud__section {
         overflow: hidden;
         text-overflow: ellipsis;

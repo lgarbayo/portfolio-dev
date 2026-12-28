@@ -135,6 +135,11 @@ const ACTS: readonly Act[] = [
 
 /** Arranca con decisión y se posa: a mitad de camino va casi a velocidad fija. */
 const EASING = "cubic-bezier(0.45, 0.12, 0.5, 0.94)";
+/**
+ * Desde este trozo del camino, tocar lo acaba. Antes no: suele ser el segundo golpe de
+ * un toque doble, y caería en una página que aún no se ha visto.
+ */
+const HURRY = 0.6;
 
 let turn = 0;
 let loading: Promise<Poses | null> | null = null;
@@ -206,9 +211,16 @@ export function playCarry(transition: ViewTransition, inks?: { old: string; new:
 
     let frame = 0;
     let animations: Animation[] = [];
+    // Mientras se mueve la hoja el navegador no le da los toques a nada, y se perdían. Con
+    // la página ya casi puesta, tocar la deja en su sitio y el toque cae donde iba.
+    const hurry = () => {
+        if (Number(animations[0]?.currentTime ?? 0) > duration * HURRY) transition.skipTransition();
+    };
+    window.addEventListener("pointerdown", hurry, { capture: true });
     const done = () => {
         if (stop !== done) return;
         stop = null;
+        window.removeEventListener("pointerdown", hurry, { capture: true });
         cancelAnimationFrame(frame);
         for (const animation of animations) animation.cancel();
         root.removeAttribute("data-carry");
@@ -247,7 +259,8 @@ export function playCarry(transition: ViewTransition, inks?: { old: string; new:
         for (const animation of animations) animation.startTime = now;
 
         const draw = () => {
-            const elapsed = Number(animations[0]?.currentTime ?? 0);
+            // Recién salida puede quedarse, por el redondeo, un pelo antes de cero.
+            const elapsed = Math.max(0, Number(animations[0]?.currentTime ?? 0));
             const pose = act.pose(Math.min(1, elapsed / duration), drawings, Math.floor(elapsed / BEAT_MS));
             if (figure.getAttribute("d") !== pose) figure.setAttribute("d", pose);
             frame = requestAnimationFrame(draw);

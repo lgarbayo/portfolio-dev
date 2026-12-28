@@ -49,7 +49,7 @@ const GLIDE = 3.2;
 const ARROW = 15;
 const STEEPEST = 78;
 /** Un toque es un toque si el dedo no se mueve más que esto (píxeles). */
-const TAP = 8;
+const TAP = 12;
 /** El punto de casa y su aro (píxeles). */
 const MARK = 4;
 const MARK_RING = 9;
@@ -303,8 +303,10 @@ export async function createContactWorld(stage: HTMLElement, still: boolean, sig
     let timer = 0;
     let onScreen = false;
 
-    const tick = (now: number) => {
+    const tick = (time: number) => {
         frame = 0;
+        // El primer fotograma lleva la hora en que empezó, que puede ser antes de `wake`.
+        const now = Math.max(time, last);
         const seconds = Math.min(0.05, (now - last) / 1000);
         last = now;
         const turning = spin(seconds, now);

@@ -70,7 +70,9 @@ export function initHeroName(): void {
         take?.abort();
         const mine = new AbortController();
         take = mine;
-        const signal = AbortSignal.any([page.signal, mine.signal]);
+        // Y con la página. `AbortSignal.any` no está en los iPhone con iOS anterior al 17.4.
+        page.signal.addEventListener("abort", () => mine.abort(), { signal: mine.signal });
+        const { signal } = mine;
         try {
             await gateOpened();
             await visible();

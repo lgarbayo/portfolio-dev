@@ -214,9 +214,16 @@ export function initPageLift(): void {
             const t = clamp((now - began) / lasts);
             window.scrollTo({ top: mix(from, to, smooth(t)) * travel, behavior: "instant" });
             turning = t < 1 ? requestAnimationFrame(step) : 0;
+            // El último fotograma casi nunca mueve ni un píxel, y sin moverse no avisa.
+            if (!turning) window.dispatchEvent(new Event("scrollend"));
         };
         turning = requestAnimationFrame(step);
     };
+    // Para el navegador, cada fotograma de la hoja que pasa sola es un scroll que acaba, y
+    // en cada uno el router apunta en el historial dónde se está: unas setenta veces por
+    // hoja. Safari no deja más de cien en diez segundos, y desde ahí los enlaces no llevan
+    // a ninguna parte. Sólo cuenta el último.
+    window.addEventListener("scrollend", (event) => turning && event.stopImmediatePropagation(), { capture: true, signal });
 
     let previous = window.scrollY;
     let down = true;
@@ -332,11 +339,12 @@ export function initPageLift(): void {
     handle.addEventListener("pointerup", release, { signal });
     handle.addEventListener("pointercancel", release, { signal });
     let dragged = false;
-    handle.addEventListener("pointerup", () => (dragged = hand !== null), { signal, capture: true });
+    handle.addEventListener("pointerup", (event) => (dragged = hand !== null && event.pointerType === "mouse"), { signal, capture: true });
     handle.addEventListener(
         "click",
         (event) => {
-            // El clic que llega al soltar después de tirar no cuenta.
+            // El clic que llega al soltar después de tirar no cuenta. Con el dedo sí: tras
+            // un tirón no llega, así que si llega es un toque, aunque se haya ido un poco.
             if (dragged) return void (dragged = false);
             turn(1);
             // Con el teclado, el foco sigue en la página que se destapa.
@@ -367,6 +375,20 @@ export function initPageLift(): void {
     void gateOpened().then(() => {
         if (!signal.aborted) nudges = window.setInterval(tug, NUDGE_MS);
     });
+
+    // --- La dirección ---
+
+    // Al irse desde el índice, que la dirección lo diga. Safari, al volver atrás, salta al
+    // ancla cuando acaba de cargar los estilos, con el router ya fuera: si era `#hero`, la
+    // de la entrada, salía la portada.
+    document.addEventListener(
+        "astro:before-preparation",
+        ({ navigationType }) => {
+            if (navigationType === "traverse" || progress() < 1 || location.hash === "#contents") return;
+            history.replaceState(history.state, "", "#contents");
+        },
+        { signal },
+    );
 
     // --- Arranque ---
 

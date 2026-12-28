@@ -29,6 +29,17 @@ export function initCvViewer(): void {
     const onFrameLoad = () => frame.classList.remove("skeleton");
 
     const open = (href: string, label: string) => {
+        // El idioma del PDF va en el evento: es la única señal de qué
+        // versión del CV se pide de verdad, y hay tres.
+        track("cv_open", { cv_label: label });
+
+        // Chrome en Android no enseña un PDF dentro de la página: el visor saldría vacío.
+        // Se le da directamente, y lo abre o lo descarga él.
+        if (navigator.pdfViewerEnabled === false) {
+            window.open(href, "_blank", "noopener");
+            return;
+        }
+
         frame.classList.add("skeleton");
         frame.src = href;
         if (title) title.textContent = label;
@@ -39,9 +50,6 @@ export function initCvViewer(): void {
         if (download) download.dataset.trackCvLabel = label;
         if (newTab) newTab.dataset.trackCvLabel = label;
         dialog.showModal();
-        // El idioma del PDF va en el evento: es la única señal de qué
-        // versión del CV se pide de verdad, y hay tres.
-        track("cv_open", { cv_label: label });
     };
 
     const close = () => {

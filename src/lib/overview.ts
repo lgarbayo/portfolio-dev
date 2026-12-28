@@ -126,9 +126,11 @@ export function initOverview(): void {
     };
     const dip = (card: number, amount: number) => (cards[card]!.style.translate = amount ? `0 ${amount}px` : "");
 
-    const tick = (now: number) => {
+    const tick = (time: number) => {
         frame = 0;
         if (!poses) return;
+        // El primer fotograma lleva la hora en que empezó, que puede ser antes de `go`.
+        const now = Math.max(time, last);
         const elapsed = Math.min(40, now - last);
         last = now;
         const target = stops[goal]!;

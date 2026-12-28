@@ -145,9 +145,10 @@ export function playKeySound(seed = 0): void {
     ensureContext();
     if (!context || !master) return;
 
-    // Suspendido quiere decir que aún no ha habido gesto. Se pide arrancar y se
-    // deja pasar esta: forzarla sonaría igual de mal que no sonar.
-    if (context.state === "suspended") {
+    // Parado quiere decir que aún no ha habido gesto o, en el iPhone, que se ha ido
+    // a otra aplicación y ha vuelto. Se pide arrancar y se deja pasar esta: forzarla
+    // sonaría igual de mal que no sonar.
+    if (context.state !== "running") {
         void context.resume();
         return;
     }

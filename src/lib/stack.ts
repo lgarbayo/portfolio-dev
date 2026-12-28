@@ -32,8 +32,9 @@ const REST_MS = 2300;
 const CALLED_MS = 5000;
 
 const DRAG_SPEED = 0.005;
-/** Lo que hay que mover para que sea un giro y no un clic. */
+/** Lo que hay que alejarse para que sea un giro y no un clic: con el ratón, y con el dedo, que tiembla. */
 const DRAG_THRESHOLD = 5;
+const TOUCH_THRESHOLD = 12;
 /** Topes: más girado, las teclas se taparían unas a otras. */
 const YAW_MAX = 0.75;
 const PITCH_RANGE = [0.45, 1.25] as const;
@@ -349,8 +350,11 @@ export function initStack(): void {
         const key = (event.target as Element).closest<SVGElement>("[data-key]");
         return key ? Number(key.dataset.key) : -1;
     };
-    let from = { x: 0, y: 0 };
+    let start = { x: 0, y: 0 };
+    let from = start;
+    /** Lo más que se ha alejado de donde empezó, y desde cuánto es un giro. */
     let moved = 0;
+    let slack = DRAG_THRESHOLD;
     const release = () => {
         for (const key of keys) key.held = false;
         wake();
@@ -361,8 +365,9 @@ export function initStack(): void {
             "pointerdown",
             (event) => {
                 if (event.button !== 0) return;
-                from = { x: event.clientX, y: event.clientY };
+                start = from = { x: event.clientX, y: event.clientY };
                 moved = 0;
+                slack = event.pointerType === "mouse" ? DRAG_THRESHOLD : TOUCH_THRESHOLD;
                 pressing = event.pointerId;
                 const index = keyAt(event);
                 if (index >= 0 && !still) {
@@ -384,8 +389,8 @@ export function initStack(): void {
                 }
                 const [dx, dy] = [event.clientX - from.x, event.clientY - from.y];
                 from = { x: event.clientX, y: event.clientY };
-                moved += Math.abs(dx) + Math.abs(dy);
-                if (moved < DRAG_THRESHOLD) return;
+                moved = Math.max(moved, Math.hypot(event.clientX - start.x, event.clientY - start.y));
+                if (moved < slack) return;
                 if (!dragging) {
                     dragging = true;
                     shape.setPointerCapture(event.pointerId);
@@ -406,7 +411,7 @@ export function initStack(): void {
         shape.addEventListener(
             "click",
             (event) => {
-                if (moved >= DRAG_THRESHOLD) return;
+                if (moved >= slack) return;
                 if ((event.target as Element).closest("[data-sound]")) return toggleSound();
                 const index = keyAt(event);
                 if (index < 0) return;

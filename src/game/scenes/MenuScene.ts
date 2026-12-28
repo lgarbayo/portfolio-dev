@@ -90,6 +90,10 @@ export class MenuScene extends Phaser.Scene {
         this.cursor = this.add.sprite(listX - 52, listY, "player").setScale(0.1);
         this.cursor.play("player-run");
 
+        // El dedo que entró en la tubería se levanta ya en el menú: sólo elige mundo el que
+        // se ha apoyado aquí.
+        let touched = false;
+
         this.worlds.forEach((world, index) => {
             const row = this.add.container(listX, listY + index * spacing);
             const badge = this.add.rectangle(-12, 0, 30, 30, world.color).setOrigin(0.5);
@@ -108,8 +112,12 @@ export class MenuScene extends Phaser.Scene {
             const zone = this.add
                 .zone(width * 0.5, listY + index * spacing, width * 0.8, spacing)
                 .setInteractive({ useHandCursor: true });
-            zone.on("pointerdown", () => this.setSelection(index));
+            zone.on("pointerdown", () => {
+                touched = true;
+                this.setSelection(index);
+            });
             zone.on("pointerup", () => {
+                if (!touched) return;
                 this.setSelection(index);
                 this.launchWorld();
             });

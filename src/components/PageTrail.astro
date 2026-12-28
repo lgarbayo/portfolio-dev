@@ -66,6 +66,20 @@ const path: Crumb[] = [{ label: "~", href: localizedPath(locale) }, ...crumbs];
         color: var(--color-accent);
     }
 
+    /* Letra pequeña, y `~` es una sola: el dedo tiene sitio alrededor, sin llegar al
+       tramo de al lado ni a la línea de debajo. */
+    @media (pointer: coarse) {
+        .trail a {
+            position: relative;
+        }
+
+        .trail a::after {
+            content: "";
+            position: absolute;
+            inset: -12px calc(var(--space-2) * -1) calc(var(--space-2) * -1);
+        }
+    }
+
     .trail__path {
         display: flex;
         flex-wrap: wrap;

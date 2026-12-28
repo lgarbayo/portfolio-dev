@@ -413,6 +413,12 @@ img[data-loaded] {
     inset: -10px;
 }
 
+@media (pointer: coarse) {
+    .mac-close::before {
+        inset: calc((12px - var(--tap-target)) / 2);
+    }
+}
+
 .mac-close span {
     font-family: var(--font-system);
     font-size: 11px;
@@ -459,6 +465,14 @@ img[data-loaded] {
 body[data-scroll-locked],
 html[data-gate] body {
     overflow: hidden;
+}
+
+/* Con una ventana abierta, el dedo mueve lo de la ventana y no la página de detrás.
+   Sólo en táctil: donde hay barra de scroll, quitarla daría un salto. */
+@media (hover: none) {
+    html:has(dialog[open]) {
+        overflow: hidden;
+    }
 }
 
 /* --- Revelado al hacer scroll ---

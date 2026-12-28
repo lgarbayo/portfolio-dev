@@ -226,6 +226,19 @@ const mark = `${Math.round(x * R)} ${Math.round(-y * R)}`;
         text-underline-offset: 0.25em;
     }
 
+    /* Como los currículums, que van debajo (`CvViewer.astro`). */
+    @media (pointer: coarse) {
+        .contact__links > a {
+            position: relative;
+        }
+
+        .contact__links > a::after {
+            content: "";
+            position: absolute;
+            inset: -5px calc(var(--space-5) / -2);
+        }
+    }
+
     /* Los currículums ya traen su «>». */
     .contact__links :global(.cv--compact) {
         margin: 0;

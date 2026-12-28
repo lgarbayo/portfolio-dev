@@ -169,8 +169,9 @@ async function toggle(origin: Element): Promise<void> {
         setPosition(host, null);
         // Sin eclipse, las transiciones de la pista que esperan a la totalidad
         // sólo dejarían medio segundo el interruptor a medio cambiar. Antes de
-        // tocar `aria-checked`: el retraso se fija al arrancar la transición.
-        if (reduced) host.setAttribute("data-settle", "");
+        // tocar `aria-checked`: el retraso se fija al arrancar la transición. Con
+        // él, en cambio, sobra el que deja un arrastre a medias.
+        host.toggleAttribute("data-settle", reduced);
     }
 
     // El interruptor responde ya; la página, en la totalidad.
@@ -208,8 +209,10 @@ interface Drag {
 let drag: Drag | null = null;
 /**
  * Tras un arrastre con ratón el navegador manda igual un `click`, y ése no
- * cambia nada. Con plazo: tras un arrastre con el dedo no llega ninguno, y una
- * bandera sin caducidad se comería la siguiente pulsación de Enter o Espacio.
+ * cambia nada. Con el dedo no hay nada que descartar: tras un arrastre no llega
+ * ninguno, y si llega es un toque en el que el dedo se ha ido unos píxeles. Con
+ * plazo: soltado fuera tampoco llega, y una bandera sin caducidad se comería la
+ * siguiente pulsación de Enter o Espacio.
  */
 let swallowClickUntil = 0;
 const SWALLOW_CLICK_MS = 500;
@@ -312,7 +315,7 @@ async function onPointerUp(event: PointerEvent): Promise<void> {
     const d = drag;
     drag = null;
     if (!d.moved) return; // Un clic: lo cambia el listener de `click`.
-    swallowClickUntil = performance.now() + SWALLOW_CLICK_MS;
+    if (event.pointerType === "mouse") swallowClickUntil = performance.now() + SWALLOW_CLICK_MS;
 
     const progress = progressOf(d);
     const done = event.type === "pointerup" && progress >= 0.5;

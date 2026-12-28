@@ -59,6 +59,9 @@ export class WorldScene extends Phaser.Scene {
         this.createBackButton();
         this.createHintText();
         this.setupPad();
+        // La escena es siempre el mismo objeto: el dedo con el que se salió del último mundo
+        // seguiría contando en éste, y el personaje no se movería.
+        this.resetTouchInputs();
     }
 
     private setupPad() {

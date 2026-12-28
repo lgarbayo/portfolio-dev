@@ -3,6 +3,7 @@ import BaseHead from "@/components/BaseHead.astro";
 import Header from "@/components/Header.astro";
 import Hud from "@/components/Hud.astro";
 import GameOverlay from "@/components/GameOverlay.astro";
+import PageLoading from "@/components/PageLoading.astro";
 import PageTransition from "@/components/PageTransition.astro";
 import Analytics from "@/components/Analytics.astro";
 import ConsentBanner from "@/components/ConsentBanner.astro";
@@ -92,6 +93,7 @@ const pageLabel = onHome || section
         <Hud locale={locale} showBlog={showBlog} current={section} pageLabel={pageLabel} />
 
         <GameOverlay locale={locale} />
+        <PageLoading locale={locale} />
         <PageTransition />
         <ConsentBanner locale={locale} />
         <CursorGlow />
@@ -101,6 +103,7 @@ const pageLabel = onHome || section
         <script>
             import { initReveal, destroyReveal } from "@/lib/reveal";
             import { initGameMode } from "@/lib/game-mode";
+            import { initPageLoading } from "@/lib/page-loading";
             import { initPageTransition } from "@/lib/page-transition";
             import { initSectionTransition } from "@/lib/section-transition";
             import { initLocaleLinks } from "@/lib/locale-links";
@@ -139,6 +142,7 @@ const pageLabel = onHome || section
                 void initReveal();
                 initGameMode();
                 initLocaleLinks();
+                initPageLoading();
                 initPageTransition();
                 initSectionTransition();
                 initSectionFx();

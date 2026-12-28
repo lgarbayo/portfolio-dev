@@ -4,8 +4,8 @@ import { canCarry, loadCarry, playCarry, prepareCarry } from "./carry";
  * El muñeco que trae la página, enganchado al ClientRouter de Astro.
  *
  * El router ya cambia de página dentro de una View Transition: aquí sólo se le
- * dice cómo se anima (`carry.ts`). Con la red lenta la página vieja se queda como
- * está hasta que llega la nueva, y él sale entonces.
+ * dice cómo se anima (`carry.ts`). Con la red lenta, mientras llega la nueva se ve su
+ * silueta (`page-loading.ts`), y él sale entonces.
  */
 
 let installed = false;

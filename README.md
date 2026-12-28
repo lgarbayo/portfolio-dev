@@ -93,6 +93,8 @@ Screenshots are stored in `docs/images/` and show the local production build.
   page in the other theme.
 - **On arrival:** section titles type themselves the first time they show.
 - **While loading:** late images show a skeleton with a sweep of light, and come in by steps.
+  When the next page is late, its layout shows up in pencil and the figure hops across it
+  until he can bring the real one (`src/lib/page-loading.ts`).
 
 Everything has a still fallback: with reduced motion or without JavaScript the same content
 is there, already drawn in the HTML, without the effects.

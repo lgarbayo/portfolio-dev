@@ -147,8 +147,8 @@ let poses: Poses | null = null;
 /** Recoge lo que haya en marcha. */
 let stop: (() => void) | null = null;
 
-/** Pide los dibujos. Resuelve aunque no lleguen: sin ellos no hay muñeco. */
-export function loadCarry(): Promise<unknown> {
+/** Pide los dibujos. Resuelve aunque no lleguen, con nada: sin ellos no hay muñeco. */
+export function loadCarry(): Promise<Poses | null> {
     loading ??= import("@/assets/contents/poses.json").then(
         (file) => (poses = file.default as unknown as Poses),
         () => (loading = null),

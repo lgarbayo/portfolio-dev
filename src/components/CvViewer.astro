@@ -265,6 +265,11 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         overflow: hidden;
     }
 
+    .cv__dialog[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
     .cv__dialog::backdrop {
         background: rgba(0, 0, 0, 0.78);
         backdrop-filter: blur(4px);
@@ -319,9 +324,10 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
 
     .cv__frame {
         inline-size: 100%;
-        /* Lo que queda bajo la barra: sin esto el visor se sale del diálogo y el
-           final del PDF queda inalcanzable. */
-        block-size: calc(100% - 4rem);
+        /* Lo que queda bajo la barra, que en el móvil ocupa dos líneas: sin esto el
+           visor se sale del diálogo y el final del PDF queda inalcanzable. */
+        flex: 1;
+        min-block-size: 0;
         border: 0;
     }
 
@@ -329,6 +335,9 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         .cv__dialog {
             inline-size: 100vw;
             block-size: 100dvh;
+            /* El navegador no deja que un diálogo llegue a los bordes. */
+            max-inline-size: none;
+            max-block-size: none;
             border: 0;
             border-radius: 0;
         }

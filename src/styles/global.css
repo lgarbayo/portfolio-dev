@@ -461,6 +461,14 @@ html[data-gate] body {
     overflow: hidden;
 }
 
+/* Con una ventana abierta, el dedo mueve lo de la ventana y no la página de detrás.
+   Sólo en táctil: donde hay barra de scroll, quitarla daría un salto. */
+@media (hover: none) {
+    html:has(dialog[open]) {
+        overflow: hidden;
+    }
+}
+
 /* --- Revelado al hacer scroll ---
    El estado inicial sólo se aplica si JS ha marcado el documento: sin JS, o si
    el script falla, el contenido nace visible en vez de quedarse invisible para

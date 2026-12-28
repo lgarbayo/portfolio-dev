@@ -17,7 +17,12 @@ export function initSheets(): void {
         const opener = target.closest<HTMLElement>("[data-sheet-open]");
         if (opener) {
             const dialog = document.getElementById(opener.dataset.sheetOpen!);
-            if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+            if (dialog instanceof HTMLDialogElement && !dialog.open) {
+                dialog.showModal();
+                // El iPhone sólo manda el clic de lo que le parece que se puede pulsar, y el
+                // fondo no se lo parece: tiene que haber alguien escuchando en él mismo.
+                dialog.onclick ??= () => {};
+            }
             return;
         }
 

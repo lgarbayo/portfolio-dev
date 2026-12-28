@@ -57,6 +57,9 @@ const t = useTranslations(locale);
         background: none;
         border: 0;
         overflow: visible;
+        /* Se puede pulsar para cerrar (`sheets.ts`), pero no es un botón: sin el
+           destello gris del iPhone. Lo de dentro lo conserva. */
+        -webkit-tap-highlight-color: transparent;
     }
 
     .sheet::backdrop {
@@ -84,6 +87,7 @@ const t = useTranslations(locale);
 
     .sheet__frame {
         max-block-size: min(100svh - 4rem, 52rem);
+        -webkit-tap-highlight-color: initial;
     }
 
     .sheet__head {

@@ -303,8 +303,10 @@ export async function createContactWorld(stage: HTMLElement, still: boolean, sig
     let timer = 0;
     let onScreen = false;
 
-    const tick = (now: number) => {
+    const tick = (time: number) => {
         frame = 0;
+        // El primer fotograma lleva la hora en que empezó, que puede ser antes de `wake`.
+        const now = Math.max(time, last);
         const seconds = Math.min(0.05, (now - last) / 1000);
         last = now;
         const turning = spin(seconds, now);

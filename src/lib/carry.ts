@@ -259,7 +259,8 @@ export function playCarry(transition: ViewTransition, inks?: { old: string; new:
         for (const animation of animations) animation.startTime = now;
 
         const draw = () => {
-            const elapsed = Number(animations[0]?.currentTime ?? 0);
+            // Recién salida puede quedarse, por el redondeo, un pelo antes de cero.
+            const elapsed = Math.max(0, Number(animations[0]?.currentTime ?? 0));
             const pose = act.pose(Math.min(1, elapsed / duration), drawings, Math.floor(elapsed / BEAT_MS));
             if (figure.getAttribute("d") !== pose) figure.setAttribute("d", pose);
             frame = requestAnimationFrame(draw);

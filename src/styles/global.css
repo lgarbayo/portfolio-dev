@@ -413,6 +413,12 @@ img[data-loaded] {
     inset: -10px;
 }
 
+@media (pointer: coarse) {
+    .mac-close::before {
+        inset: calc((12px - var(--tap-target)) / 2);
+    }
+}
+
 .mac-close span {
     font-family: var(--font-system);
     font-size: 11px;

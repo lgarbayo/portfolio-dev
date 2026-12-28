@@ -156,6 +156,20 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
         color: var(--color-accent);
     }
 
+    /* Una línea de letra pequeña debajo de otra: el dedo llega hasta la mitad de lo
+       que las separa. */
+    @media (pointer: coarse) {
+        .cv__inline-button {
+            position: relative;
+        }
+
+        .cv__inline-button::after {
+            content: "";
+            position: absolute;
+            inset: -5px calc(var(--space-5) / -2);
+        }
+    }
+
     .cv {
         margin-block-start: var(--space-7);
     }

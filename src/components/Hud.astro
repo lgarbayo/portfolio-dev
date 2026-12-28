@@ -27,6 +27,8 @@ const label = pageLabel ?? t(siteSections(showBlog).find(({ id }) => id === curr
 <footer class="hud">
     {/* Para un lector de pantalla son decorado: cada página ya tiene su título. */}
     <p class="hud__section" aria-hidden="true" data-hud-section>{label}</p>
+    {/* En su lugar, si la página siguiente tarda (`PageLoading.astro`). */}
+    <p class="hud__loading" aria-hidden="true">{t("nav.loading")}</p>
     <span class="hud__rule"></span>
     <p><span class="hud__mark">{mark}</span> {year} <span class="hud__wide">Luis Garbayo Fernández</span></p>
     <a
@@ -84,6 +86,15 @@ const label = pageLabel ?? t(siteSections(showBlog).find(({ id }) => id === curr
     .hud__section {
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    .hud__loading,
+    :global(html[data-page-loading]) .hud__section {
+        display: none;
+    }
+
+    :global(html[data-page-loading]) .hud__loading {
+        display: block;
     }
 
     /* A este tamaño, el © de la letra de píxeles no se lee. */

@@ -376,6 +376,20 @@ export function initPageLift(): void {
         if (!signal.aborted) nudges = window.setInterval(tug, NUDGE_MS);
     });
 
+    // --- La dirección ---
+
+    // Al irse desde el índice, que la dirección lo diga. Safari, al volver atrás, salta al
+    // ancla cuando acaba de cargar los estilos, con el router ya fuera: si era `#hero`, la
+    // de la entrada, salía la portada.
+    document.addEventListener(
+        "astro:before-preparation",
+        ({ navigationType }) => {
+            if (navigationType === "traverse" || progress() < 1 || location.hash === "#contents") return;
+            history.replaceState(history.state, "", "#contents");
+        },
+        { signal },
+    );
+
     // --- Arranque ---
 
     const resize = new ResizeObserver(measure);

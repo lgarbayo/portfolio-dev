@@ -339,11 +339,12 @@ export function initPageLift(): void {
     handle.addEventListener("pointerup", release, { signal });
     handle.addEventListener("pointercancel", release, { signal });
     let dragged = false;
-    handle.addEventListener("pointerup", () => (dragged = hand !== null), { signal, capture: true });
+    handle.addEventListener("pointerup", (event) => (dragged = hand !== null && event.pointerType === "mouse"), { signal, capture: true });
     handle.addEventListener(
         "click",
         (event) => {
-            // El clic que llega al soltar después de tirar no cuenta.
+            // El clic que llega al soltar después de tirar no cuenta. Con el dedo sí: tras
+            // un tirón no llega, así que si llega es un toque, aunque se haya ido un poco.
             if (dragged) return void (dragged = false);
             turn(1);
             // Con el teclado, el foco sigue en la página que se destapa.

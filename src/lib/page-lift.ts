@@ -214,9 +214,16 @@ export function initPageLift(): void {
             const t = clamp((now - began) / lasts);
             window.scrollTo({ top: mix(from, to, smooth(t)) * travel, behavior: "instant" });
             turning = t < 1 ? requestAnimationFrame(step) : 0;
+            // El último fotograma casi nunca mueve ni un píxel, y sin moverse no avisa.
+            if (!turning) window.dispatchEvent(new Event("scrollend"));
         };
         turning = requestAnimationFrame(step);
     };
+    // Para el navegador, cada fotograma de la hoja que pasa sola es un scroll que acaba, y
+    // en cada uno el router apunta en el historial dónde se está: unas setenta veces por
+    // hoja. Safari no deja más de cien en diez segundos, y desde ahí los enlaces no llevan
+    // a ninguna parte. Sólo cuenta el último.
+    window.addEventListener("scrollend", (event) => turning && event.stopImmediatePropagation(), { capture: true, signal });
 
     let previous = window.scrollY;
     let down = true;

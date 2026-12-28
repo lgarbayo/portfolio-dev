@@ -32,7 +32,8 @@ const DPAD_DEADZONE = 0.28;
  */
 
 let handle: GameHandle | null = null;
-let loading = false;
+/** El número de la última apertura: un juego que se pidió para otra ya no se monta. */
+let lastOpening = 0;
 let lastFocused: HTMLElement | null = null;
 let cleanup: (() => void) | null = null;
 
@@ -267,7 +268,8 @@ export function initGameMode(): void {
     };
 
     const open = async ({ trigger = "pointer" } = {}) => {
-        if (isOpen() || loading) return;
+        if (isOpen()) return;
+        const opening = ++lastOpening;
 
         // Se cuenta la apertura y, aparte, cuánto tardó en estar jugable:
         // Phaser entra por import dinámico y es el bulto más grande del
@@ -276,7 +278,6 @@ export function initGameMode(): void {
         const started = performance.now();
 
         lastFocused = document.activeElement as HTMLElement | null;
-        loading = true;
         errorEl && (errorEl.hidden = true);
         loadingEl && (loadingEl.hidden = false);
         overlay.setAttribute("data-game-state", "loading");
@@ -284,20 +285,22 @@ export function initGameMode(): void {
 
         try {
             const { mountGame } = await import("@/game/host");
+            // Se ha cerrado mientras llegaba: montarlo ahora lo dejaría andando sin que se
+            // vea, y la próxima vez habría dos.
+            if (opening !== lastOpening || !isOpen()) return;
             const texts = JSON.parse(overlay.dataset.gameTexts!) as GameTexts;
             handle = mountGame(stage, { texts });
             overlay.setAttribute("data-game-state", "ready");
             track("game_ready", { load_ms: Math.round(performance.now() - started) });
         } catch (error) {
+            if (opening !== lastOpening || !isOpen()) return;
             console.error("No se pudo cargar el juego:", error);
             track("game_error");
             overlay.setAttribute("data-game-state", "error");
             // La página de debajo sigue entera: sólo falló esta capa.
             errorEl && (errorEl.hidden = false);
-        } finally {
-            loading = false;
-            loadingEl && (loadingEl.hidden = true);
         }
+        loadingEl && (loadingEl.hidden = true);
     };
 
     /**
@@ -444,6 +447,7 @@ export function initGameMode(): void {
         document.removeEventListener("keyup", onKeyEcho);
         window.removeEventListener("blur", releaseAll);
         modalObserver.disconnect();
+        lastOpening++;
         handle?.destroy();
         handle = null;
         cleanup = null;

@@ -19,6 +19,11 @@ const FIRST_NAME = 4;
 const STEP = 122;
 const WIDTH = 591;
 const HEIGHT = name.height + STEP;
+/**
+ * Lo que el muñeco asoma por encima del nombre. El dibujo le hace sitio porque el iPhone
+ * no manda los toques de lo que se sale de un SVG, aunque se vea.
+ */
+const HEADROOM = 150;
 /** Donde se sienta el muñeco: de ahí sale la onda cuando cae. */
 const SEAT_X = 290;
 const letters = name.letters.map(({ x: left, w, d }, index) => {
@@ -54,7 +59,7 @@ const letters = name.letters.map(({ x: left, w, d }, index) => {
         <div class="sheet__page" data-lift-page>
             <h1 class="visually-hidden" id="hero-title">Luis Garbayo</h1>
 
-            <svg class="name" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+            <svg class="name" viewBox={`0 ${-HEADROOM} ${WIDTH} ${HEIGHT + HEADROOM}`} aria-hidden="true">
                 <defs>
                     {/* De la tinta al papel pasando por los grises, a lo alto del
                         nombre entero: LUIS es la mitad oscura y GARBAYO la clara.

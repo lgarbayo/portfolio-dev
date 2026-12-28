@@ -49,7 +49,7 @@ const GLIDE = 3.2;
 const ARROW = 15;
 const STEEPEST = 78;
 /** Un toque es un toque si el dedo no se mueve más que esto (píxeles). */
-const TAP = 8;
+const TAP = 12;
 /** El punto de casa y su aro (píxeles). */
 const MARK = 4;
 const MARK_RING = 9;

@@ -25,7 +25,9 @@ const t = useTranslations(defaultLocale);
  *
  * `og:url` apunta a la raíz y no al canonical: es la dirección que se compartió
  * y la que se quiere ver en la tarjeta. Que Google consolide en `/en/` es cosa
- * del canonical, que es otra etiqueta y va a lo suyo.
+ * del canonical, que es otra etiqueta y va a lo suyo. Por eso no lleva
+ * `noindex`: bloquearía la raíz entera, con el icono y los enlaces que le llegan,
+ * en vez de pasárselos a `/en/`.
  */
 const shared = new URL("/", Astro.site).href;
 const image = new URL("/og-image.jpg", Astro.site).href;
@@ -38,7 +40,6 @@ const image = new URL("/og-image.jpg", Astro.site).href;
         <!-- Sin JS el meta refresh lleva al idioma por defecto igualmente. -->
         <meta http-equiv="refresh" content={`0; url=${fallback}#hero`} />
         <link rel="canonical" href={new URL(fallback, Astro.site).href} />
-        <meta name="robots" content="noindex" />
 
         <meta name="description" content={t("site.description")} />
         <meta property="og:type" content="website" />

@@ -1,10 +1,10 @@
+import poses from "@/assets/favicon/poses.json";
 import { prefersReducedMotion } from "./reduced-motion";
 
 /**
- * El favicon animado: una «L» que una luna tapa y destapa, el mismo eclipse del
- * interruptor de tema (`styles/ec.css`). La L blanca, la baldosa negra con el
- * morado abajo, la luna que la cruza, la corona en la totalidad y la L que
- * vuelve a salir. Los tres colores de la web, copiados de `tokens.css`.
+ * El favicon animado: el muñeco de la web, que corre en el sitio, se para a
+ * saludar y sigue. En blanco sobre una baldosa negra con el morado abajo: los
+ * tres colores de la web, copiados de `tokens.css`.
  *
  * Ningún navegador anima ya un favicon de imagen —ni SVG, ni GIF, ni APNG:
  * probado en Chrome, Edge y Firefox, todos enseñan el primer fotograma—, así
@@ -13,10 +13,10 @@ import { prefersReducedMotion } from "./reduced-motion";
  * navegador no elija otro. Los fotogramas se pintan una sola vez y se
  * reutilizan en cada vuelta: Firefox iba a tirones cuando cada uno era un PNG
  * nuevo que descodificar, y con las mismas direcciones tira de su caché.
- * Safari no cambia el favicon desde JS: se queda con la L quieta.
+ * Safari no cambia el favicon desde JS: se queda con el muñeco quieto.
  *
- * El dibujo es éste; el SVG y los PNG estáticos lo copian. Si cambia, hay que
- * rehacerlos: salen de `drawFavicon` con `t = 0`, pintado a 64 y reducido.
+ * El dibujo es éste; el SVG, el ICO y los PNG estáticos lo copian. Si cambia,
+ * hay que rehacerlos: salen de `drawFavicon` con `t = 0`.
  *
  * En una pestaña de fondo los temporizadores se frenan (un fotograma por
  * segundo como mucho): cada fotograma se calcula a partir de la hora y no del
@@ -26,32 +26,27 @@ import { prefersReducedMotion } from "./reduced-motion";
 /** Lado del dibujo: las coordenadas de `drawFavicon` van sobre 64 × 64. */
 export const FAVICON_SIZE = 64;
 /**
- * Ningún navegador repinta el favicon tan deprisa como se le cambia: medido en
- * las pestañas de verdad, Edge lo hace unas 4 veces por segundo y Firefox unas
- * 6, pase lo que pase. Se le cambia cada 80 ms, más rápido que eso, para que
- * cuando repinte coja siempre el fotograma de ese instante: el eclipse va a su
- * velocidad, a los pasos que enseñe cada uno. (Ir más despacio lo empeora: a
- * 240 ms, Edge se quedaba en 2 por segundo.)
+ * Lo que dura cada postura. Ningún navegador repinta el favicon tan deprisa como
+ * se le cambia: medido en las pestañas de verdad, Edge lo hace unas 4 veces por
+ * segundo y Firefox unas 6. Se le cambia algo más rápido que eso, para que
+ * cuando repinte coja siempre la postura de ese instante, y no mucho más, para
+ * que en cada zancada le dé tiempo a enseñar varias.
  */
-const FRAME_MS = 80;
+const FRAME_MS = 120;
 
-/** Un ciclo entero, y sus tiempos: reposo, entra la luna, totalidad, sale. */
-export const ECLIPSE_LOOP = 4400;
-const ENTER = [1500, 2300] as const;
-const CORONA_IN = [2150, 2400] as const;
-const CORONA_OUT = [2800, 3050] as const;
-const LEAVE = [2900, 3700] as const;
+/** Un ciclo entero: cuatro vueltas de carrera y el saludo. */
+const RUN_MS = poses.run.length * FRAME_MS * 4;
+const WAVE_MS = FRAME_MS * 12;
+export const FAVICON_LOOP = RUN_MS + WAVE_MS;
 
-const MOON_R = 24;
-// Empieza y acaba del todo fuera de la baldosa: ni una esquina de luna en reposo.
-const MOON_FROM = { x: -24, y: 88 };
-const MOON_MID = { x: 33, y: 32 };
-const MOON_TO = { x: 90, y: -24 };
-
-const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
-const clamp = (x: number) => Math.min(1, Math.max(0, x));
-/** Avance de 0 a 1 entre `from` y `to`. */
-const span = (t: number, [from, to]: readonly [number, number]) => clamp((t - from) / (to - from));
+/** Del muñeco, que mide 100 con los pies en `y = 0`, a la baldosa. */
+const SCALE = 0.54;
+const FLOOR = 60;
+/** Un contorno del mismo blanco: a 16 px, sin él, las piernas se pierden. */
+const WEIGHT = 3;
+/** El centro de cada postura: corriendo se va hacia atrás; saludando, adelante. */
+const RUN_CENTER = -14;
+const WAVE_CENTER = 10;
 
 interface DrawOptions {
     /** Radio de las esquinas de la baldosa, en px del canvas de 64. */
@@ -60,8 +55,8 @@ interface DrawOptions {
 
 /**
  * Pinta el fotograma del instante `t` (ms dentro del ciclo) en un canvas de
- * `FAVICON_SIZE`. Con `radius: 0` sale a sangre, para el icono de iOS, que
- * pone sus propias esquinas.
+ * `FAVICON_SIZE`. Con `radius: 0` sale a sangre y con más aire alrededor, para
+ * el icono de iOS, que pone sus propias esquinas.
  */
 export function drawFavicon(ctx: CanvasRenderingContext2D, t: number, { radius = 14 }: DrawOptions = {}): void {
     const s = FAVICON_SIZE;
@@ -71,7 +66,7 @@ export function drawFavicon(ctx: CanvasRenderingContext2D, t: number, { radius =
     ctx.save();
     ctx.clip(shape);
 
-    // El cielo: negro, con el morado abajo a la derecha.
+    // La baldosa: negra, con el morado abajo a la derecha.
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, s, s);
     const glow = ctx.createRadialGradient(s * 0.85, s * 1.05, 0, s * 0.85, s * 1.05, s * 0.7);
@@ -80,38 +75,20 @@ export function drawFavicon(ctx: CanvasRenderingContext2D, t: number, { radius =
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, s, s);
 
-    // La L: el asta y el pie, con las proporciones de la Inter semibold.
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(20, 13, 11, 38);
-    ctx.fillRect(20, 40, 26, 11);
-
-    // La luna: entra por abajo a la izquierda, se para en la totalidad y sale
-    // por arriba a la derecha.
-    const enter = ease(span(t, ENTER));
-    const leave = ease(span(t, LEAVE));
-    if (enter > 0 && leave < 1) {
-        const [from, to, k] = leave > 0 ? [MOON_MID, MOON_TO, leave] : [MOON_FROM, MOON_MID, enter];
-        const x = from.x + (to.x - from.x) * k;
-        const y = from.y + (to.y - from.y) * k;
-
-        const corona = span(t, CORONA_IN) * (1 - span(t, CORONA_OUT));
-        if (corona > 0) {
-            ctx.save();
-            ctx.shadowColor = `rgba(135, 87, 239, ${corona})`;
-            ctx.shadowBlur = 10;
-            ctx.strokeStyle = `rgba(255, 255, 255, ${corona})`;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(x, y, MOON_R + 0.5, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        ctx.fillStyle = "#000000";
-        ctx.beginPath();
-        ctx.arc(x, y, MOON_R, 0, Math.PI * 2);
-        ctx.fill();
+    const running = t < RUN_MS;
+    const figure = new Path2D(running ? poses.run[Math.floor(t / FRAME_MS) % poses.run.length] : poses.wave);
+    if (radius === 0) {
+        ctx.translate(s * 0.08, s * 0.08);
+        ctx.scale(0.84, 0.84);
     }
+    ctx.translate(s / 2 - (running ? RUN_CENTER : WAVE_CENTER) * SCALE, FLOOR);
+    ctx.scale(SCALE, SCALE);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill(figure);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = WEIGHT;
+    ctx.lineJoin = "round";
+    ctx.stroke(figure);
 
     ctx.restore();
     // El filo: sin él, en una barra de pestañas oscura la baldosa no se ve.
@@ -127,14 +104,19 @@ export function drawFavicon(ctx: CanvasRenderingContext2D, t: number, { radius =
 /** Lado del canvas en la página: lo que pide una pestaña en una pantalla densa. */
 const LIVE_SIZE = 32;
 const LIVE = "link[data-favicon-live]";
-/** Los iconos quietos de `BaseHead.astro` (no el de iOS: `apple-touch-icon` es otra palabra). */
+/** Los iconos quietos de `Icons.astro` (no el de iOS: `apple-touch-icon` es otra palabra). */
 const STATIC = 'link[rel~="icon"]:not([data-favicon-live])';
 
 let running = false;
 
-/** Safari no cambia el favicon desde JS: ahí no merece la pena pintar nada. */
+/**
+ * Safari no cambia el favicon desde JS: ahí no merece la pena pintar nada. Y los
+ * buscadores ejecutan la página: si les quitara los iconos quietos, no tendrían
+ * ninguna dirección de la que coger el suyo.
+ */
 function canAnimate(): boolean {
     const ua = navigator.userAgent;
+    if (/bot|crawl|spider|google-inspectiontool/i.test(ua)) return false;
     return !(/safari/i.test(ua) && !/chrome|chromium|crios|edg|firefox|fxios/i.test(ua));
 }
 
@@ -182,7 +164,7 @@ export function initFavicon(): void {
         if (frames[index] === undefined) {
             drawFavicon(ctx, index * FRAME_MS);
             const url = canvas.toDataURL("image/png");
-            // Fotogramas iguales, la misma cadena: el reposo no cambia nada.
+            // Fotogramas iguales, la misma cadena: el saludo no cambia nada.
             frames[index] = frames.find((known) => known === url) ?? url;
         }
         return frames[index]!;
@@ -191,7 +173,7 @@ export function initFavicon(): void {
     const start = performance.now();
     let last = "";
     const tick = () => {
-        const index = Math.floor(((performance.now() - start) % ECLIPSE_LOOP) / FRAME_MS);
+        const index = Math.floor(((performance.now() - start) % FAVICON_LOOP) / FRAME_MS);
         const frame = frameAt(index);
         if (frame !== last) {
             show(frame);

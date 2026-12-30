@@ -21,6 +21,8 @@ const expected = [
     // acompañan a la tarjeta salen en inglés y la imagen tiene que ir a juego.
     { path: "og-image.jpg", why: "imagen de previsualización al compartir enlaces" },
     { path: "favicon-32.png", why: "el icono de la pestaña" },
+    { path: "favicon-96.png", why: "el icono que enseñan los buscadores" },
+    { path: "favicon.ico", why: "el icono para quien lo pide sin mirar la página" },
     { path: "fonts/departure-mono.woff2", why: "la fuente pixelada de títulos y etiquetas" },
     { path: "assets/ui/gate-intro.mp4", why: "la intro que se ve entre la bienvenida y la portada" },
     { path: "assets/ui/gate-intro-dark.mp4", why: "la misma intro en negativo, para el tema oscuro" },

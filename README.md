@@ -258,9 +258,10 @@ polygons into the outlines in `src/assets/contact/world.json`, which the browser
 **Project clips** — short silent loops in `public/assets/projects/clips/`, each with its still
 image. `public/assets/projects/sources.json` says where each one comes from.
 
-**Favicon** — an L that a moon covers and uncovers, the same eclipse as the theme switch.
-`src/lib/favicon.ts` draws and animates it; `public/favicon.svg` and the three PNG sizes
-(`-16`, `-32` and `-180`) are its first frame.
+**Favicon** — the site's little figure running on the spot, with a stop to wave.
+`src/lib/favicon.ts` draws and animates it from `src/assets/favicon/poses.json`;
+`public/favicon.svg`, `public/favicon.ico` and the four PNG sizes (`-16`, `-32`, `-96` and
+`-180`) are its first frame.
 
 ## License
 

@@ -1,4 +1,5 @@
 ---
+import Icons from "@/components/Icons.astro";
 import { defaultLocale, locales, ogLocales, useTranslations } from "@/i18n/index";
 
 /*
@@ -51,6 +52,7 @@ const image = new URL("/og-image.jpg", Astro.site).href;
         <meta name="twitter:title" content={t("site.title")} />
         <meta name="twitter:description" content={t("site.description")} />
         <meta name="twitter:image" content={image} />
+        <Icons />
         <script is:inline define:vars={{ locales, fallback }}>
             (() => {
                 const pick = () => {

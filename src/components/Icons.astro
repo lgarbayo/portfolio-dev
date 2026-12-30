@@ -1,0 +1,18 @@
+---
+/*
+ * El muñeco de la web, corriendo, quieto: el SVG, los PNG para quien no lee SVG
+ * y el de 180, a sangre, para la pantalla de inicio de iOS. La carrera la pone
+ * `lib/favicon.ts` al arrancar, cambiando estos por el suyo: ningún navegador
+ * anima un favicon de imagen, así que se pinta fotograma a fotograma.
+ *
+ * El de 96 es para los buscadores: Google no lee SVG y pide más de 48 px. Van
+ * también en la raíz (`pages/index.astro`), que es donde los busca. Y
+ * `favicon.ico` no se enlaza, pero está: hay quien lo pide sin mirar la página.
+ */
+---
+
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/favicon-180.png" />

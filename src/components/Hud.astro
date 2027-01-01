@@ -14,7 +14,6 @@ interface Props {
 const { locale, showBlog = false, current = "contents", pageLabel } = Astro.props;
 const t = useTranslations(locale);
 const SOURCE = "https://github.com/lgarbayo/portfolio-dev";
-const [mark, year] = t("footer.copyright").split(" ");
 const label = pageLabel ?? t(siteSections(showBlog).find(({ id }) => id === current)!.label);
 ---
 
@@ -30,7 +29,7 @@ const label = pageLabel ?? t(siteSections(showBlog).find(({ id }) => id === curr
     {/* En su lugar, si la página siguiente tarda (`PageLoading.astro`). */}
     <p class="hud__loading" aria-hidden="true">{t("nav.loading")}</p>
     <span class="hud__rule"></span>
-    <p><span class="hud__mark">{mark}</span> {year} <span class="hud__wide">Luis Garbayo Fernández</span></p>
+    <p><span class="hud__mark">©</span> Luis <span class="hud__wide">Garbayo Fernández</span></p>
     <a
         class="hud__source"
         href={SOURCE}

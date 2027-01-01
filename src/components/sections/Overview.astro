@@ -51,13 +51,12 @@ const typeLabel = {
 };
 
 const title = about?.data.title ?? t("about.title");
-const ongoing = experience.filter(({ data }) => data.startDate && isCurrent(data.endDate)).length;
 
 /** Las tres tarjetas. `id`: el ancla de siempre, que abre su ventana (`overview.ts`). */
 const cards = [
     { id: undefined, sheet: "overview-about", name: title, figure: t("overview.about.figure"), text: t("overview.about.text"), motto },
-    { id: "experience", sheet: "overview-experience", name: t("experience.title"), figure: experience.length, text: t("overview.experience.text", { count: String(ongoing) }) },
-    { id: "education", sheet: "overview-education", name: t("education.title"), figure: certifications.length, text: t("overview.education.text") },
+    { id: "experience", sheet: "overview-experience", name: t("experience.title"), figure: t("overview.experience.figure"), text: t("overview.experience.text") },
+    { id: "education", sheet: "overview-education", name: t("education.title"), figure: t("overview.education.figure"), text: t("overview.education.text") },
 ];
 ---
 

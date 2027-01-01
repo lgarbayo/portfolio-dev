@@ -42,7 +42,7 @@ Three speech bubbles next to a black and white photo that peeks out of its frame
 runs and jumps from one to the next. Each bubble opens a window with the full list, and each
 entry opens another with its tasks, photos and links.
 
-![About: three speech bubbles reading AI, 10 and 21, with the ink figure standing on one, and a cut-out black and white photo of Luis](docs/images/about.png)
+![About: three speech bubbles reading AI, DEV and UNI, with the ink figure standing on one, and a cut-out black and white photo of Luis](docs/images/about.png)
 
 ### Projects
 

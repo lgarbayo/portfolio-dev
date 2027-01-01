@@ -10,8 +10,11 @@ import { prefersReducedMotion } from "./reduced-motion";
  * cada bloque y salta al siguiente, y el que pisa se hunde y se enciende. Cuando llega la
  * de verdad se quita, y vuelve con ella.
  *
- * Quien la pide es el router; aquí sólo se mira cuánto tarda. Si falla, o si por medio se
- * pide otra cosa, se vuelve a ver la página en la que se estaba.
+ * Quien la pide es el router; aquí se mira cuánto tarda y se apunta ya su dirección. Él la
+ * apunta cuando llega, y hasta entonces «atrás» no volvía a la página en la que se estaba:
+ * se iba a la de antes, que podía ser otra web.
+ *
+ * Si falla, o si por medio se pide otra cosa, se vuelve a ver la página en la que se estaba.
  */
 
 interface Point {
@@ -58,6 +61,12 @@ const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, v
 let installed = false;
 let timer = 0;
 let stop: (() => void) | null = null;
+/** Deja de esperar a la que se ha pedido. */
+let drop: (() => void) | null = null;
+/** La pedida ya ha llegado, y el router la está poniendo. */
+let arriving = false;
+/** La dirección apuntada es la de una página que aún no se ha visto. */
+let unseen = false;
 
 export function initPageLoading(): void {
     if (installed) return;
@@ -68,13 +77,26 @@ export function initPageLoading(): void {
         const back = event.navigationType === "traverse" && history.state?.scrollY > innerHeight / 2;
         const shape = shapeOf(event.to, back);
         const load = event.loader;
+        const early = shape !== null && event.navigationType === "push";
+        let dropped = false;
+        const leave = () => {
+            dropped = true;
+            unseen = false;
+            window.clearTimeout(timer);
+            hide();
+        };
 
         event.loader = async () => {
             window.clearTimeout(timer);
+            drop = leave;
+            arriving = false;
+            if (early) announce(event.to);
+            else unseen = false;
             // Se ha pedido otra página con la silueta ya puesta: se cambia por la suya.
             if (shape && root.hasAttribute(SHOWN)) show(shape);
             else if (shape) timer = window.setTimeout(show, PATIENCE_MS, shape);
             signal.addEventListener("abort", () => {
+                if (drop === leave) drop = null;
                 // No en el acto: si lo que se ha pedido es otra página, sigue puesta.
                 window.clearTimeout(timer);
                 timer = window.setTimeout(hide);
@@ -85,14 +107,57 @@ export function initPageLoading(): void {
                 await load();
                 arrived = !event.defaultPrevented;
             } finally {
+                // Ya no se quiere, pero el router sigue esperando respuesta: se queda sin ella.
+                if (dropped) await never();
                 if (!signal.aborted) {
                     window.clearTimeout(timer);
+                    drop = null;
+                    arriving = arrived;
                     if (arrived) settle();
                     else hide();
                 }
             }
+            if (!early || signal.aborted) return;
+            if (arrived) {
+                // Si la han mandado a otra dirección, es la que vale.
+                if (event.to.href !== location.href) history.replaceState(history.state, "", event.to.href);
+            } else {
+                // No ha podido: que lo intente el navegador. Su dirección ya está puesta.
+                location.reload();
+                await never();
+            }
         };
     });
+    document.addEventListener("astro:after-swap", () => {
+        arriving = false;
+        unseen = false;
+    });
+}
+
+/**
+ * Para quedarse en la página que sigue puesta. Dice si había otra en camino y se ha
+ * dejado, o si ya había llegado y es tarde.
+ */
+export function dropLoading(): "none" | "dropped" | "arrived" {
+    if (arriving) return "arrived";
+    if (!drop) return "none";
+    drop();
+    drop = null;
+    return "dropped";
+}
+
+const never = () => new Promise<never>(() => {});
+
+/**
+ * Apunta la dirección de la página pedida. El router, cuando la ponga, verá que ya está.
+ * `index` es su cuenta, que no sabe de esta entrada: se queda como estaba.
+ */
+function announce({ href }: URL): void {
+    if (href === location.href) return;
+    const state = { index: history.state?.index ?? 0, scrollX: 0, scrollY: 0 };
+    if (unseen) history.replaceState(state, "", href);
+    else history.pushState(state, "", href);
+    unseen = true;
 }
 
 /**

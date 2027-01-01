@@ -54,13 +54,15 @@ stack and links. *More projects* opens the rest, and other activities roll by un
 
 ![Projects: a wall of tilted video cards in black and white, one of them in color](docs/images/projects.png)
 
-### Stack
+### Skills
 
-An ink keyboard, drawn as SVG, with the ink figure hopping from key to key. Point at, tap or
-type a key to call it over, drag to turn the board, and optionally enable key sounds. Each
-group opens the full list of technologies.
+An ink keyboard, drawn as SVG, with the ink figure hopping from key to key. Skills instead of
+logos, one row each: how I use AI, what I build and what I do with people. Every key opens the
+projects, jobs or articles that show it, each with a line about what was done there. Point at a
+key to call the figure over, click or type it to open it, drag to turn the board, and
+optionally enable key sounds. The technologies are one list, behind the last link.
 
-![Stack: an ink keyboard with technology logos on its keys, the figure standing on one, and the technology groups around it](docs/images/stack.png)
+![Skills: an ink keyboard with line drawings on its keys —a plug, a microphone, a tooth, a pencil—, the figure standing on one, and the groups underneath](docs/images/skills.png)
 
 ### Press and blog
 
@@ -107,7 +109,7 @@ is there, already drawn in the HTML, without the effects.
 2. **About:** who I am, experience and education, with languages, certifications and
    English/Spanish CVs.
 3. **Projects:** the wall of featured work, more projects and other activities.
-4. **Stack:** the keyboard and the technology groups.
+4. **Skills:** the keyboard and the list of technologies.
 5. **Press & blog:** coverage in HISTORA, Faro de Vigo, La Voz de Galicia, Atlántico and
    La Región, and the articles. The full index, tag pages and localized RSS feeds live under
    `/blog`, with a link to my articles on Medium.
@@ -233,7 +235,7 @@ Two things the default GA setup would get wrong here, both handled in code:
   `astro:page-load`, after the swap, which is the only moment the title is right. Turn off
   *Page changes based on browser history events* in Enhanced Measurement or every navigation
   counts twice.
-- **Part of the site isn't a link.** The QR, the CV viewer, game mode, the Stack keyboard —
+- **Part of the site isn't a link.** The QR, the CV viewer, game mode, the Skills keyboard —
   none of them change the URL. They send their own events, declared either as `data-track`
   attributes in the markup or as `track()` calls in the module that owns the interaction. The
   windows do have one, so opening a project counts as a page view; closing it doesn't.

@@ -78,8 +78,8 @@
   "clips": {
     "agentic-smart-health": {
       "asset": "/assets/projects/clips/agentic-smart-health.mp4",
-      "source": "https://github.com/ANFAIA/Agentic-Smart-Health",
-      "kind": "repository-video, cropped, sped up and looped"
+      "source": "the author's launch film for ASH",
+      "kind": "last 11 seconds, looped"
     },
     "mecena": {
       "asset": "/assets/projects/clips/mecena.mp4",
@@ -88,28 +88,28 @@
     },
     "gdg-gal": {
       "asset": "/assets/projects/clips/gdg-gal.mp4",
-      "source": "https://gdg.gal/",
-      "kind": "screen recording of the live site"
+      "source": "the association's film «De preto»",
+      "kind": "last 12 seconds, looped"
     },
     "payperphase": {
       "asset": "/assets/projects/clips/payperphase.mp4",
-      "source": "https://payperphase.onrender.com/",
-      "kind": "screen recording of the live site and its demo plan"
+      "source": "https://youtu.be/M7eus5cVwbo",
+      "kind": "12 seconds of the demo video, looped"
     },
     "product-walkthrough-video": {
       "asset": "/assets/projects/clips/product-walkthrough-video.mp4",
-      "source": "stills of the skill's own video style",
-      "kind": "montage"
+      "source": "https://x.com/LuisGarbayo/status/2123062708178137545",
+      "kind": "opening of the skill's launch video, sped up and looped"
     },
     "taiafox": {
       "asset": "/assets/projects/clips/taiafox.mp4",
-      "source": "https://github.com/lgarbayo/HACKSPAIN-2026",
-      "kind": "screen recording of its dashboard replaying a simulated run; map © OpenStreetMap contributors"
+      "source": "https://youtu.be/vYMx2elWio0",
+      "kind": "12 seconds of the demo video, looped"
     },
     "pepon-bot": {
       "asset": "/assets/projects/clips/pepon-bot.mp4",
-      "source": "https://github.com/lgarbayo/pepon-bot",
-      "kind": "screen recording of its phone interface, without the robot"
+      "source": "https://youtu.be/9spf5U1YImQ",
+      "kind": "12 seconds of the demo video, looped"
     },
     "seed-algorithm": {
       "asset": "/assets/projects/clips/seed-algorithm.mp4",

@@ -54,7 +54,7 @@ const meta = (data: Project["data"]) =>
  * Dónde cuelga cada tarjeta, en tanto por ciento de la pared: izquierda, arriba,
  * ancho y alto. `wide` es la pantalla apaisada y `tall` el móvil de pie; `tilt`,
  * lo torcida que está. `size` es lo que mide su vídeo
- * (`clips/<slug>.mp4`) y `focus`, por dónde se recorta: las webs, por la derecha.
+ * (`clips/<slug>.mp4`) y `focus`, qué parte se ve si no cabe entero.
  */
 type Box = [x: number, y: number, w: number, h: number];
 interface Spot {
@@ -65,13 +65,13 @@ interface Spot {
     focus?: string;
 }
 const SPOTS: Record<string, Spot> = {
-    "agentic-smart-health": { wide: [0, 4, 27, 33], tall: [0, 0, 64, 13.5], tilt: -1.2, size: [960, 538] },
-    mecena: { wide: [30.5, 0, 12.5, 51], tall: [68, 2, 32, 21], tilt: 1, size: [520, 988], focus: "0 0" },
-    "gdg-gal": { wide: [46.5, 3, 25, 34], tall: [4, 15, 60, 12.5], tilt: -0.6, size: [960, 600], focus: "0 0" },
-    payperphase: { wide: [75, 0, 25, 38], tall: [30, 29.5, 70, 14.5], tilt: 1.2, size: [960, 600], focus: "0 0" },
+    "agentic-smart-health": { wide: [0, 4.5, 27.5, 29.5], tall: [0, 0, 64, 13.5], tilt: -1.2, size: [960, 540] },
+    mecena: { wide: [45.2, 4, 27.8, 29], tall: [4, 15, 60, 12.5], tilt: -0.6, size: [520, 988], focus: "0 0" },
+    "gdg-gal": { wide: [30.5, 0, 12.5, 51], tall: [68, 2, 32, 21], tilt: 1, size: [540, 960] },
+    payperphase: { wide: [75, 0, 25, 38], tall: [30, 29.5, 70, 14.5], tilt: 1.2, size: [960, 540], focus: "100% 50%" },
     "product-walkthrough-video": { wide: [2.5, 76.5, 22, 23.5], tall: [0, 87, 62, 12], tilt: 0.8, size: [960, 540], focus: "0 0" },
-    taiafox: { wide: [76.5, 47, 22.5, 39], tall: [44, 46.5, 56, 14], tilt: -1, size: [840, 628] },
-    "pepon-bot": { wide: [28.5, 56, 15, 44], tall: [0, 45.5, 39, 18.5], tilt: -1.4, size: [480, 732] },
+    taiafox: { wide: [76.5, 47, 22.5, 39], tall: [44, 46.5, 56, 14], tilt: -1, size: [840, 472], focus: "15% 50%" },
+    "pepon-bot": { wide: [28.5, 56, 15, 44], tall: [0, 45.5, 39, 18.5], tilt: -1.4, size: [960, 540], focus: "90% 50%" },
     "seed-algorithm": { wide: [4, 40.5, 21, 32.5], tall: [66, 86.5, 34, 11], tilt: 1.4, size: [840, 606] },
     more: { wide: [47, 42.5, 26, 57.5], tall: [10, 65.5, 82, 19.5], tilt: 0.5 },
 };

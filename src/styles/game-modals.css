@@ -17,7 +17,9 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: grid;
+  /* Cerrada no existe: sólo con `visibility`, su foto y su letra (118 KB) se
+     bajaban en todas las páginas aunque nadie abriera el juego. */
+  display: none;
   place-items: center;
   padding: 16px;
   background: rgba(5, 4, 14, 0.55);
@@ -26,15 +28,32 @@
   pointer-events: none;
   transition:
     opacity 160ms ease-out,
-    visibility 160ms;
+    visibility 160ms,
+    display 160ms;
+}
+
+/* `display` espera al fundido de salida donde se puede; donde no, la ventana se
+   cierra de golpe. En su propia regla: junto a `transition`, al compilar queda
+   delante y el atajo la borra. */
+@supports (transition-behavior: allow-discrete) {
+  .portfolio-modal {
+    transition-behavior: allow-discrete;
+  }
 }
 
 .portfolio-modal.open {
+  display: grid;
   opacity: 1;
   visibility: visible;
   /* Visible al instante al abrir: con la transición de `visibility` el panel
      seguiría oculto un instante y el foco no podría entrar en él. */
   transition: opacity 160ms ease-out;
+}
+
+@starting-style {
+  .portfolio-modal.open {
+    opacity: 0;
+  }
 }
 
 .game-dialog {

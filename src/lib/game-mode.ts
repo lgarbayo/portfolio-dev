@@ -137,6 +137,15 @@ export function initGameMode(): void {
         if (hadFocus && isOpen()) closeButton.focus({ preventScroll: true });
     };
 
+    /** Cerrados no bajan ni su foto ni su letra: se piden con el juego, para que
+        estén cuando salga el primero. */
+    const warmModals = () => {
+        overlay
+            .querySelectorAll<HTMLImageElement>(".portfolio-modal img")
+            .forEach((image) => (image.loading = "eager"));
+        document.fonts.load("1em Inter").catch(() => {});
+    };
+
     // El juego abre los cuadros añadiendo `.open` desde la escena; aquí se
     // observa para llevar el foco dentro (lector de pantalla, y Enter cierra).
     const modalObserver = new MutationObserver((records) => {
@@ -291,6 +300,7 @@ export function initGameMode(): void {
             const texts = JSON.parse(overlay.dataset.gameTexts!) as GameTexts;
             handle = mountGame(stage, { texts });
             overlay.setAttribute("data-game-state", "ready");
+            warmModals();
             track("game_ready", { load_ms: Math.round(performance.now() - started) });
         } catch (error) {
             if (opening !== lastOpening || !isOpen()) return;

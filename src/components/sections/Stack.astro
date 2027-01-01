@@ -1,30 +1,22 @@
 ---
 import { KEYCAP_ICONS } from "virtual:keycap-icons";
-import { getCollection } from "astro:content";
 import poses from "@/assets/contents/poses.json";
 import Sheet from "../Sheet.astro";
 import { box, drawKey, drawPlate, layOut, paintOrder, stand, TRAVEL, type View } from "@/lib/keyboard";
+import { getStackGroups } from "@/lib/content";
+import { sheetHref } from "@/lib/sections";
 import { useTranslations, type Locale } from "@/i18n/index";
 
 interface Props {
     locale: Locale;
+    /** El grupo con el que llega abierta la lista, si la página es la de uno (`lib/windows.ts`). */
+    sheet?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, sheet: shown } = Astro.props;
 const t = useTranslations(locale);
 
-const stack = await getCollection("stack");
-
-const groups = (["languages", "backend", "frontend", "data", "devops"] as const)
-    .map((id) => ({
-        id,
-        label: t(`stack.category.${id}`),
-        items: stack
-            .filter((entry) => entry.data.category === id)
-            .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name))
-            .map((entry) => entry.data),
-    }))
-    .filter((group) => group.items.length > 0);
+const groups = (await getStackGroups()).map((group) => ({ ...group, label: t(`stack.category.${group.id}`) }));
 
 /** Las que tienen tecla, con las de cada grupo seguidas. */
 const keys = groups.flatMap(({ id, items }) =>
@@ -148,16 +140,16 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
     <ul class="groups" role="list">
         {groups.map(({ id, label, items }) => (
             <li>
-                <button class="group" type="button" aria-haspopup="dialog" data-sheet-open="stack-all" data-group-button={id} {...(id === keys[start]!.group ? { "data-on": "" } : {})}>
+                <a class="group" href={sheetHref(locale, "stack", id)} aria-haspopup="dialog" data-sheet-open="stack-all" data-sheet-name={label} data-sheet-part={id} data-astro-prefetch="false" data-group-button={id} {...(id === keys[start]!.group ? { "data-on": "" } : {})}>
                     {label} <span class="group__count">{items.length}</span>
-                </button>
+                </a>
             </li>
         ))}
     </ul>
 
-    <Sheet id="stack-all" locale={locale} title={t("stack.title")}>
+    <Sheet id="stack-all" locale={locale} title={t("stack.title")} open={shown !== undefined}>
         {groups.map(({ id, label, items }) => (
-            <div data-group-list={id}>
+            <div data-part={id}>
                 <h4 class="entries__title">{label} <span class="label">{items.length}</span></h4>
                 <ul class="sheet__tags" role="list">{items.map(({ name }) => <li>{name}</li>)}</ul>
             </div>
@@ -351,6 +343,7 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
         font-family: var(--font-pixel);
         font-size: var(--text-sm);
         line-height: var(--leading-tight);
+        text-decoration: none;
         text-transform: uppercase;
         cursor: pointer;
     }
@@ -382,7 +375,7 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
     }
 
     /* En la ventana con la lista entera. */
-    [data-group-list] {
+    [data-part] {
         display: grid;
         gap: var(--space-2);
     }

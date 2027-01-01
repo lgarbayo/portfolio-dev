@@ -50,15 +50,6 @@ export function initOverview(): void {
     const { signal } = abort;
     teardown = () => abort.abort();
 
-    // Los enlaces de siempre a Experiencia y Formación llegan con su lista abierta.
-    // Después de la bienvenida: una ventana va por encima de todo, también de ella.
-    const linked = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-    if (linked?.matches("[data-card]")) {
-        void gateOpened().then(() => {
-            if (!signal.aborted) linked.querySelector<HTMLElement>("[data-sheet-open]")?.click();
-        });
-    }
-
     if (prefersReducedMotion()) return;
     const row = section.querySelector<HTMLElement>("[data-cards]");
     const body = row?.querySelector<SVGElement>("[data-runner]");
@@ -214,11 +205,11 @@ export function initOverview(): void {
         if (state === "rest") rest();
     };
     cards.forEach((card, index) => {
-        const button = card.querySelector<HTMLElement>("button")!;
-        button.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && point(index), { signal });
-        button.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && leave(index), { signal });
-        button.addEventListener("focus", () => button.matches(":focus-visible") && point(index), { signal });
-        button.addEventListener("blur", () => leave(index), { signal });
+        const link = card.querySelector("a")!;
+        link.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && point(index), { signal });
+        link.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && leave(index), { signal });
+        link.addEventListener("focus", () => link.matches(":focus-visible") && point(index), { signal });
+        link.addEventListener("blur", () => leave(index), { signal });
     });
 
     // --- Arranque ---

@@ -189,3 +189,17 @@ export function byCurrentThenRecent(a: Dated, b: Dated): number {
 
     return b.data.startDate.getTime() - a.data.startDate.getTime();
 }
+
+const STACK_GROUPS = ["languages", "backend", "frontend", "data", "devops"] as const;
+
+/** El stack por grupos, en orden y sin los vacíos. */
+export async function getStackGroups() {
+    const stack = await getCollection("stack");
+    return STACK_GROUPS.map((id) => ({
+        id,
+        items: stack
+            .filter((entry) => entry.data.category === id)
+            .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name))
+            .map((entry) => entry.data),
+    })).filter((group) => group.items.length > 0);
+}

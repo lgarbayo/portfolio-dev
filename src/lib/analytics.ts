@@ -26,6 +26,7 @@
  */
 
 import { SECTION_PAGES } from "./sections";
+import { ADDRESS_EVENT } from "./sheets";
 
 type ParamValue = string | number | boolean | undefined;
 export type EventParams = Record<string, ParamValue>;
@@ -116,6 +117,7 @@ export function initAnalytics(): void {
     sendPageView();
 
     const stop = [
+        trackSheets(),
         trackDeclaredClicks(),
         trackSectionViews(),
         trackReadingProgress(),
@@ -136,6 +138,25 @@ export function destroyAnalytics(): void {
 // --- Vista de página ---------------------------------------------------------
 
 function sendPageView(): void {
+    describePage();
+    window.gtag?.("event", "page_view");
+    sendUserProperties();
+}
+
+/**
+ * Las ventanas tienen su dirección y se abren sin cambiar de página (`sheets.ts`):
+ * abrir una cuenta como verla, igual que si se llega con su enlace. Cerrarla no.
+ */
+function trackSheets(): () => void {
+    const onAddress = () => {
+        if (document.querySelector("dialog.sheet[open]")) sendPageView();
+        else describePage();
+    };
+    document.addEventListener(ADDRESS_EVENT, onAddress);
+    return () => document.removeEventListener(ADDRESS_EVENT, onAddress);
+}
+
+function describePage(): void {
     /*
      * `set` y no parámetros sueltos del evento: así el idioma y el grupo de
      * contenido viajan también en los eventos propios que vengan después, y en
@@ -148,9 +169,6 @@ function sendPageView(): void {
         language: document.documentElement.lang || undefined,
         content_group: contentGroup(location.pathname),
     });
-
-    window.gtag?.("event", "page_view");
-    sendUserProperties();
 }
 
 /**
@@ -171,7 +189,7 @@ function contentGroup(pathname: string): string {
     // Fuera el prefijo de idioma, que ya viaja aparte en `language`.
     const rest = segments.slice(1);
     if (rest.length === 0) return "home";
-    if (rest.length === 1 && (SECTION_PAGES as readonly string[]).includes(rest[0]!)) return "section";
+    if ((SECTION_PAGES as readonly string[]).includes(rest[0]!)) return "section";
     if (rest[0] !== "blog") return "other";
     if (rest.length === 1) return "blog-index";
     if (rest[1] === "tag") return "blog-tag";

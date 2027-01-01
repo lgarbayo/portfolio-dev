@@ -8,7 +8,7 @@ import { useTranslations, type Locale } from "@/i18n/index";
  * Los paneles de la home enseñan una línea por entrada; el detalle —tareas,
  * fotos, enlaces— vive aquí. El `<dialog>` modal da gratis lo difícil: el foco
  * atrapado dentro, Escape para cerrar y el resto de la página inerte. Se abre
- * con cualquier botón `data-sheet-open="<id>"` (ver `lib/sheets.ts`).
+ * con un enlace a su dirección, `<a data-sheet-open="<id>">` (ver `lib/sheets.ts`).
  */
 interface Props {
     id: string;
@@ -16,13 +16,15 @@ interface Props {
     title: string;
     /** Línea pequeña sobre el título: tipo, periodo… */
     kicker?: string;
+    /** La página es la de esta ventana: viene abierta. */
+    open?: boolean;
 }
 
-const { id, locale, title, kicker } = Astro.props;
+const { id, locale, title, kicker, open = false } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<dialog class="sheet" id={id} aria-labelledby={`${id}-title`}>
+<dialog class="sheet" id={id} aria-labelledby={`${id}-title`} open={open}>
     <div class="sheet__frame mac-window">
         <div class="mac-titlebar">
             <span class="mac-lights">
@@ -72,6 +74,13 @@ const t = useTranslations(locale);
        hereda en todos los navegadores. */
     :global(:root[data-theme="light"]) .sheet::backdrop {
         background: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Abierta desde el HTML: sin JS no hay quien la abra como ventana. */
+    .sheet[open]:not(:modal) {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
     }
 
     .sheet[open] {

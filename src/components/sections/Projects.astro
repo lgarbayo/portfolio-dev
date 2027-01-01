@@ -2,14 +2,17 @@
 import poses from "@/assets/contents/poses.json";
 import Sheet from "../Sheet.astro";
 import { getLocalizedEntries, getPortfolioProjects } from "@/lib/content";
+import { sheetHref } from "@/lib/sections";
 import { localeTags, useTranslations, type Locale } from "@/i18n/index";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
     locale: Locale;
+    /** La ventana con la que llega, si la página es la de una (`lib/windows.ts`). */
+    sheet?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, sheet: shown } = Astro.props;
 const t = useTranslations(locale);
 
 const projects = await getPortfolioProjects(locale);
@@ -111,7 +114,7 @@ const plus = (size: number, arm: number) => {
             const { style, size } = spot(data.slug);
             return (
                 <li class="shot" style={style} data-shot data-name={data.title}>
-                    <button class="shot__open" type="button" aria-haspopup="dialog" aria-label={data.title} data-sheet-open={`project-${data.slug}`}>
+                    <a class="shot__open" href={sheetHref(locale, "projects", data.slug)} aria-haspopup="dialog" aria-label={data.title} data-sheet-open={`project-${data.slug}`} data-astro-prefetch="false">
                         <video
                             class="shot__clip"
                             src={`${clip(data.slug)}.mp4`}
@@ -125,13 +128,13 @@ const plus = (size: number, arm: number) => {
                             tabindex="-1"
                             data-clip
                         />
-                    </button>
+                    </a>
                 </li>
             );
         })}
         {others.length > 0 && (
             <li class="shot shot--more" style={spot("more").style} data-shot data-name={t("projects.others")}>
-                <button class="shot__open" type="button" aria-haspopup="dialog" aria-label={t("projects.others")} data-sheet-open="projects-more" data-more>
+                <a class="shot__open" href={sheetHref(locale, "projects", "more")} aria-haspopup="dialog" aria-label={t("projects.others")} data-sheet-open="projects-more" data-astro-prefetch="false" data-more>
                     {/* El suelo del muñeco es `y = 0`, el marco. Los «+» pequeños son los proyectos que hay dentro. */}
                     <svg class="more" viewBox="-80 -222 160 222" aria-hidden="true">
                         <g data-more-sparks>
@@ -140,7 +143,7 @@ const plus = (size: number, arm: number) => {
                         <path d={plus(82, 27)} transform="translate(14 -174)" data-more-plus />
                         <path d={poses.up} fill-rule="evenodd" transform="translate(-24 -30)" data-more-figure />
                     </svg>
-                </button>
+                </a>
             </li>
         )}
     </ul>
@@ -170,12 +173,12 @@ const plus = (size: number, arm: number) => {
 
     {/* --- Las ventanas --- */}
 
-    <Sheet id="projects-more" locale={locale} title={t("projects.others")}>
+    <Sheet id="projects-more" locale={locale} title={t("projects.others")} open={shown === "more"}>
         <ul class="entries" role="list">
             {others.map(({ data }) => (
                 <li>
                     <span>
-                        <button class="entries__open" type="button" aria-haspopup="dialog" data-sheet-open={`project-${data.slug}`}>{data.title}</button>
+                        <a class="entries__open" href={sheetHref(locale, "projects", data.slug)} aria-haspopup="dialog" data-sheet-open={`project-${data.slug}`} data-astro-prefetch="false">{data.title}</a>
                         <span class="label"><span class="entries__dot"> · </span>{data.tags.slice(0, 3).join(", ")}</span>
                     </span>
                     {data.year && <span class="label">{data.year}</span>}
@@ -188,7 +191,7 @@ const plus = (size: number, arm: number) => {
         const { data } = project;
         const size = data.featured ? spot(data.slug).size! : null;
         return (
-            <Sheet id={`project-${data.slug}`} locale={locale} title={data.title} kicker={meta(data)}>
+            <Sheet id={`project-${data.slug}`} locale={locale} title={data.title} kicker={meta(data)} open={shown === data.slug}>
                 {project.isFallback && <p class="label">{t("content.fallbackNotice")}</p>}
                 {size ? (
                     <video

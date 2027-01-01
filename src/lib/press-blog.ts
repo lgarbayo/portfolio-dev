@@ -65,14 +65,6 @@ export function initPressBlog(): void {
     const { signal } = abort;
     teardown = () => abort.abort();
 
-    // El enlace de siempre al blog llega con su ventana abierta. Después de la
-    // bienvenida: una ventana va por encima de todo, también de ella.
-    if (location.hash === "#blog") {
-        void gateOpened().then(() => {
-            if (!signal.aborted) section.querySelector<HTMLElement>("#blog [data-sheet-open]")?.click();
-        });
-    }
-
     if (prefersReducedMotion()) return;
 
     const panels = [...section.querySelectorAll<HTMLElement>("[data-duo-panel]")].map((root): Panel => ({

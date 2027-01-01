@@ -3,7 +3,7 @@ import { byCurrentThenRecent, getLocalizedEntries, getLocalizedEntry, getPortfol
 import { publicAssetExists } from "@/lib/assets";
 import { localeNames, localeTags, useTranslations, type Locale } from "@/i18n/index";
 import { channels, isExternal } from "@/lib/channels";
-import { sectionHref } from "@/lib/sections";
+import { sectionHref, sheetHref } from "@/lib/sections";
 import "@/styles/game-modals.css";
 
 interface Props {
@@ -60,7 +60,7 @@ const social = channels.filter((channel) => channel !== email);
 const dialogs = [
     { id: "about", title: about?.data.title ?? t("about.title"), href: sectionHref(locale, "about") },
     { id: "projects", title: t("projects.selected"), href: sectionHref(locale, "projects") },
-    { id: "experience", title: t("experience.title"), href: `${sectionHref(locale, "about")}#experience` },
+    { id: "experience", title: t("experience.title"), href: sheetHref(locale, "about", "experience") },
     { id: "contact", title: t("contact.heading"), href: sectionHref(locale, "contact") },
 ] as const;
 ---

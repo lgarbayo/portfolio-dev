@@ -32,7 +32,9 @@ scrolling or by pulling its corner.
 
 Under it, the contents: one panel per section, plus Game Mode. The figure acts out each one
 when you point at it; when nobody does, the panels take turns. The home ends there — every
-section is its own page, and my name in the header leads back.
+section is its own page, and my name in the header leads back. So is every window inside them:
+each project, job or group of technologies has an address that can be shared, and *back*
+closes it.
 
 ![Contents, in the light theme: six panels like a comic page, each with the ink figure in a different scene](docs/images/contents.png)
 
@@ -231,10 +233,10 @@ Two things the default GA setup would get wrong here, both handled in code:
   `astro:page-load`, after the swap, which is the only moment the title is right. Turn off
   *Page changes based on browser history events* in Enhanced Measurement or every navigation
   counts twice.
-- **Most of the site isn't a link.** The QR, the CV viewer, game mode, the detail sheets, the
-  Stack keyboard — none of them change the URL. They send their own events,
-  declared either as `data-track` attributes in the markup or as `track()` calls in the
-  module that owns the interaction.
+- **Part of the site isn't a link.** The QR, the CV viewer, game mode, the Stack keyboard —
+  none of them change the URL. They send their own events, declared either as `data-track`
+  attributes in the markup or as `track()` calls in the module that owns the interaction. The
+  windows do have one, so opening a project counts as a page view; closing it doesn't.
 
 Nothing loads from Google until the visitor accepts: no tag, no request, not even the
 cookieless pings that consent mode would send. Whoever declines or ignores the notice is not

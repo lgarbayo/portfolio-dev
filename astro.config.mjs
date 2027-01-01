@@ -28,10 +28,11 @@ export default defineConfig({
         react(),
         sitemap({
             // `/` sólo redirige y `/404` no es contenido: ninguna de las dos es
-            // una página que deba indexarse.
+            // una página que deba indexarse. La ventana del blog enseña la lista
+            // de `/blog/`, que es la que va.
             filter: (page) => {
                 const path = new URL(page).pathname;
-                return path !== "/" && !path.startsWith("/404");
+                return path !== "/" && !path.startsWith("/404") && !path.endsWith("/press/blog/");
             },
             i18n: {
                 defaultLocale: "en",

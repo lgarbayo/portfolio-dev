@@ -11,6 +11,9 @@
  * registraron los listeners.
  */
 
+import { translatePath, type Locale } from "@/i18n/config";
+import { ADDRESS_EVENT, isSheetAddress } from "./sheets";
+
 let stop: (() => void) | null = null;
 
 export function initLocaleLinks(): void {
@@ -21,7 +24,7 @@ export function initLocaleLinks(): void {
 
     // La ruta traducida sin ancla es la base; el ancla se le añade y se le quita
     // encima, así que hay que guardarla antes de tocar nada.
-    const bases = links.map((link) => [link, link.getAttribute("href") ?? ""] as const);
+    let bases = links.map((link) => [link, link.getAttribute("href") ?? ""] as const);
     const write = (hash: string) => {
         for (const [link, base] of bases) link.setAttribute("href", `${base}${hash}`);
     };
@@ -36,8 +39,17 @@ export function initLocaleLinks(): void {
         { rootMargin: "-50% 0px -50% 0px" },
     );
 
+    // Al abrir o cerrar una ventana la dirección es otra (`sheets.ts`), y el idioma también la lleva.
+    const fromSheet = () => {
+        bases = links.map((link) => [link, translatePath(location.pathname, link.dataset.setLocale as Locale)] as const);
+        write("");
+    };
+    document.addEventListener(ADDRESS_EVENT, fromSheet);
+
     if (cover) {
         observer.observe(cover);
+    } else if (isSheetAddress()) {
+        fromSheet();
     } else {
         fromAddress();
         window.addEventListener("hashchange", fromAddress);
@@ -45,6 +57,7 @@ export function initLocaleLinks(): void {
 
     stop = () => {
         observer.disconnect();
+        document.removeEventListener(ADDRESS_EVENT, fromSheet);
         window.removeEventListener("hashchange", fromAddress);
         stop = null;
     };

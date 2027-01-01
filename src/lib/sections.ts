@@ -8,7 +8,7 @@ import type { StringKey } from "@/i18n/index";
  * nombre que sale en la barra de abajo.
  *
  * Las dos primeras son la home: la portada y, debajo, el índice. Las demás son
- * páginas aparte (`[locale]/[section].astro`) a las que se entra desde él.
+ * páginas aparte (`[locale]/[section]/`) a las que se entra desde él.
  *
  * Experiencia y Formación no están: viven dentro de «Sobre mí», como paneles, y
  * conservan su `id`. El blog, igual: va en la misma página que la prensa.
@@ -36,6 +36,11 @@ export function sectionHref(locale: Locale, id: SectionId): string {
     return isPage(id) ? localizedPath(locale, id) : `${localizedPath(locale)}#${id}`;
 }
 
+/** La dirección de una ventana de la sección (`lib/windows.ts`): `/es/projects/mecena/`. */
+export function sheetHref(locale: Locale, section: SectionPage, path: string): string {
+    return localizedPath(locale, `${section}/${path}`);
+}
+
 /**
  * Las anclas de cuando todo era una sola página larga, y dónde está ahora cada
  * cosa: los enlaces que ya andan por ahí tienen que seguir llegando.
@@ -43,8 +48,8 @@ export function sectionHref(locale: Locale, id: SectionId): string {
 export function movedAnchors(locale: Locale): Record<string, string> {
     return {
         ...Object.fromEntries(SECTION_PAGES.map((id) => [id, sectionHref(locale, id)])),
-        experience: `${sectionHref(locale, "about")}#experience`,
-        education: `${sectionHref(locale, "about")}#education`,
-        blog: `${sectionHref(locale, "press")}#blog`,
+        experience: sheetHref(locale, "about", "experience"),
+        education: sheetHref(locale, "about", "education"),
+        blog: sheetHref(locale, "press", "blog"),
     };
 }

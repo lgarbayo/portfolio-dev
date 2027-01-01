@@ -5,13 +5,16 @@ import { getPublishedPosts } from "@/lib/content";
 import { MEDIUM_PROFILE } from "@/lib/medium";
 import { pressArticles } from "@/lib/press";
 import { readingMinutes } from "@/lib/reading-time";
+import { sheetHref } from "@/lib/sections";
 import { localeTags, localizedPath, useTranslations, type Locale } from "@/i18n/index";
 
 interface Props {
     locale: Locale;
+    /** La ventana con la que llega, si la página es la de una (`lib/windows.ts`). */
+    sheet?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, sheet: shown } = Astro.props;
 const t = useTranslations(locale);
 
 // Los del blog, los últimos: el índice entero está a un clic, en la misma ventana.
@@ -22,11 +25,11 @@ const count = posts.length === 1 ? t("blog.countOne") : t("blog.count", { count:
 const day = (date: Date, timeZone?: string) =>
     new Intl.DateTimeFormat(localeTags[locale], { day: "2-digit", month: "short", year: "numeric", timeZone }).format(date);
 
-/** Las dos tarjetas. `id`: el ancla de siempre; la del blog abre su ventana (`press-blog.ts`). */
+/** Las dos tarjetas. `id`: el ancla de cuando era una sola página, que abre su ventana (`sheets.ts`). */
 const cards = [
-    { id: "press", sheet: "press-list", name: t("nav.press"), figure: pressArticles.length, text: t("press.card") },
+    { id: "press", path: "articles", sheet: "press-list", name: t("nav.press"), figure: pressArticles.length, text: t("press.card") },
     ...(posts.length > 0
-        ? [{ id: "blog", sheet: "blog-list", name: t("nav.blog"), figure: posts.length, text: t("blog.card") }]
+        ? [{ id: "blog", path: "blog", sheet: "blog-list", name: t("nav.blog"), figure: posts.length, text: t("blog.card") }]
         : []),
 ];
 
@@ -47,9 +50,9 @@ const WRITTEN = ["M54 -128H112", "M54 -116H126", "M54 -104H122", "M54 -92H92"];
 */}
 <section class="duo" aria-label={posts.length > 0 ? t("nav.pressBlog") : t("nav.press")} data-duo>
     <ul class="duo__row" role="list">
-        {cards.map(({ id, sheet, name, figure, text }) => (
+        {cards.map(({ id, path, sheet, name, figure, text }) => (
             <li id={id} class={`duo__cell duo__cell--${id}`}>
-                <button class="panel" type="button" aria-haspopup="dialog" data-sheet-open={sheet} data-duo-panel={id}>
+                <a class="panel" href={sheetHref(locale, "press", path)} aria-haspopup="dialog" data-sheet-open={sheet} data-astro-prefetch="false" data-duo-panel={id}>
                     <span class="panel__name">{name}</span>
                     <span class="panel__more" aria-hidden="true">+</span>
                     <span class="panel__figure">{figure}</span>
@@ -80,12 +83,12 @@ const WRITTEN = ["M54 -128H112", "M54 -116H126", "M54 -104H122", "M54 -92H92"];
                         )}
                         <path class="ink" d={poses.mic[0]} transform="translate(0 0)" {...(id === "press" ? {} : { visibility: "hidden" })} data-duo-figure />
                     </svg>
-                </button>
+                </a>
             </li>
         ))}
     </ul>
 
-    <Sheet id="press-list" locale={locale} title={t("press.title")}>
+    <Sheet id="press-list" locale={locale} title={t("press.title")} open={shown === "articles"}>
         <ul class="entries" role="list">
             {pressArticles.map((article) => (
                 <li>
@@ -101,7 +104,7 @@ const WRITTEN = ["M54 -128H112", "M54 -116H126", "M54 -104H122", "M54 -92H92"];
     </Sheet>
 
     {posts.length > 0 && (
-        <Sheet id="blog-list" locale={locale} title={t("blog.title")} kicker={count}>
+        <Sheet id="blog-list" locale={locale} title={t("blog.title")} kicker={count} open={shown === "blog"}>
             <p>{t("blog.description")}</p>
             <ul class="entries" role="list">
                 {posts.slice(0, MOST).map(({ data, body }) => (
@@ -183,6 +186,7 @@ const WRITTEN = ["M54 -128H112", "M54 -116H126", "M54 -104H122", "M54 -92H92"];
         color: var(--ink);
         font: inherit;
         text-align: start;
+        text-decoration: none;
         cursor: pointer;
     }
 

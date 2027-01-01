@@ -497,12 +497,6 @@ export function initStack(): void {
         button.addEventListener("pointerleave", () => show(false), { signal });
         button.addEventListener("focus", () => button.matches(":focus-visible") && show(true), { signal });
         button.addEventListener("blur", () => show(false), { signal });
-        // `sheets.ts` abre la ventana en este mismo clic; cuando le toca, ya está.
-        button.addEventListener(
-            "click",
-            () => requestAnimationFrame(() => section.querySelector(`[data-group-list="${group}"]`)?.scrollIntoView({ block: "nearest" })),
-            { signal },
-        );
     }
 
     // --- El sonido ---

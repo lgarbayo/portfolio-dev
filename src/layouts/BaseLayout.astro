@@ -112,7 +112,7 @@ const pageLabel = onHome || section
             import { initSectionFx, destroySectionFx } from "@/lib/section-fx";
             import { initSectionSeams, destroySectionSeams } from "@/lib/section-seams";
             import { initSkeletons, destroySkeletons } from "@/lib/skeleton";
-            import { initGate } from "@/lib/gate";
+            import { gateOpened, initGate } from "@/lib/gate";
             import { initTheme } from "@/lib/theme";
             import { initFavicon } from "@/lib/favicon";
 
@@ -146,7 +146,7 @@ const pageLabel = onHome || section
                 initSectionFx();
                 initSectionSeams();
                 initPostMotion();
-                initSheets();
+                initSheets(gateOpened());
                 // Al final del arranque: la vista de página se manda con el
                 // DOM de la página nueva ya montado. Y sólo con permiso: hasta
                 // entonces no se descarga nada de Google.

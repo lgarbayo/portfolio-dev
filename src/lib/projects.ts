@@ -62,25 +62,25 @@ export function initProjects(): void {
     });
     clips.forEach((clip) => sight.observe(clip));
 
-    const windows = new MutationObserver((records) => {
-        for (const { target } of records) {
-            const dialog = target as HTMLDialogElement;
-            const clip = dialog.querySelector<HTMLVideoElement>("[data-clip-open]");
-            if (!clip) continue;
-            if (!dialog.open) {
-                clip.pause();
-                continue;
-            }
-            if (still) {
-                clip.controls = true;
-                continue;
-            }
+    const showClip = (dialog: HTMLDialogElement) => {
+        const clip = dialog.querySelector<HTMLVideoElement>("[data-clip-open]");
+        if (!clip) return;
+        if (!dialog.open) {
+            clip.pause();
+        } else if (still) {
+            clip.controls = true;
+        } else {
             clip.currentTime = clips.find((other) => other.src === clip.src)?.currentTime ?? 0;
             void clip.play().catch(() => {});
         }
+    };
+    const windows = new MutationObserver((records) => {
+        for (const { target } of records) showClip(target as HTMLDialogElement);
         sync();
     });
     windows.observe(section, { subtree: true, attributes: true, attributeFilter: ["open"] });
+    // La página puede llegar con una ventana ya abierta.
+    section.querySelectorAll<HTMLDialogElement>("dialog[open]").forEach(showClip);
 
     let lit: HTMLElement | null = null;
 
@@ -154,11 +154,11 @@ export function initProjects(): void {
         if (card?.querySelector("[data-more]")) jump?.();
     };
     for (const card of cards) {
-        const button = card.querySelector("button")!;
+        const link = card.querySelector("a")!;
         card.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && light(card), { signal });
         card.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && lit === card && light(null), { signal });
-        button.addEventListener("focus", () => button.matches(":focus-visible") && light(card), { signal });
-        button.addEventListener("blur", () => lit === card && light(null), { signal });
+        link.addEventListener("focus", () => link.matches(":focus-visible") && light(card), { signal });
+        link.addEventListener("blur", () => lit === card && light(null), { signal });
     }
 
     let waiting = 0;

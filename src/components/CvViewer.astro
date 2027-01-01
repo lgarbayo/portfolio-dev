@@ -95,16 +95,20 @@ const files = CV_LOCALES.map((code) => ({ code, href: `/cv-${code}.pdf` })).filt
                 Un solo diálogo para los dos: al abrirlo se le pone el PDF que toca.
                 `<dialog>` nativo trae de serie el fondo modal, Escape y la
                 devolución del foco al botón — tres cosas que a mano se hacen mal.
+
+                Los dos enlaces nacen apuntando al primer PDF: sin dirección no
+                son enlaces, ni para un buscador ni para un lector de pantalla.
             */}
             <dialog class="cv__dialog" data-cv-dialog aria-label={t("cv.title")}>
                 <div class="cv__dialog-bar">
                     <p class="cv__dialog-title" data-cv-title />
                     <div class="cv__dialog-actions">
-                        <a class="cv__action" data-cv-download download data-track="cv_download">
+                        <a class="cv__action" href={files[0]!.href} data-cv-download download data-track="cv_download">
                             {t("cv.download")}
                         </a>
                         <a
                             class="cv__action"
+                            href={files[0]!.href}
                             data-cv-tab
                             target="_blank"
                             rel="noopener noreferrer"

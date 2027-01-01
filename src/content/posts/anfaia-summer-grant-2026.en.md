@@ -150,7 +150,7 @@ clinically irrelevant.
 
 ## What comes next
 
-The work continues with HISTORA, and that's not me saying it: they've written about it on their own blog (https://www.histora.com/es/blog/uos-unified-oral-scene-luis-garbayo-anfaia-histora). That a company writes about what an intern did once the summer is over is, to me, the best sign that the summer was worth something.
+The work continues with HISTORA, and that's not me saying it: they've written about it on [their own blog](https://www.histora.com/es/blog/uos-unified-oral-scene-luis-garbayo-anfaia-histora). That a company writes about what an intern did once the summer is over is, to me, the best sign that the summer was worth something.
 
 There are things left open, and some of them aren't mine to close. But the project is still alive in September, which is exactly what I wanted to happen.
 
@@ -173,7 +173,7 @@ is open.
 ---
 
 The project has a page where you can see it running:
-agentic-smart-health.lgarbayo.com (https://agentic-smart-health.lgarbayo.com/).
+[agentic-smart-health.lgarbayo.com](https://agentic-smart-health.lgarbayo.com/).
 *The code and the documentation are at
 [github.com/ANFAIA/Agentic-Smart-Health](https://github.com/ANFAIA/Agentic-Smart-Health),
 under the Apache 2.0 licence.*

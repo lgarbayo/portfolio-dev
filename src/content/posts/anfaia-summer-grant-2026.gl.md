@@ -144,7 +144,7 @@ obtivo. Sen iso construiría algo tecnicamente correcto e clinicamente irrelevan
 
 ## Que vén agora
 
-O traballo continúa con HISTORA, e iso non o digo eu: eles contárono no seu propio blog (https://www.histora.com/es/blog/uos-unified-oral-scene-luis-garbayo-anfaia-histora). Que unha empresa escriba sobre o que fixo un bolseiro cando o verán xa rematou é, para min, o mellor sinal de que o verán serviu para algo.
+O traballo continúa con HISTORA, e iso non o digo eu: eles contárono no [seu propio blog](https://www.histora.com/es/blog/uos-unified-oral-scene-luis-garbayo-anfaia-histora). Que unha empresa escriba sobre o que fixo un bolseiro cando o verán xa rematou é, para min, o mellor sinal de que o verán serviu para algo.
 
 Quedan cousas abertas, e algunha non é miña de pechar. Pero o proxecto segue vivo en setembro, que era exactamente o que quería que pasase.
 
@@ -166,7 +166,7 @@ Galicia, non hai moitas portas así. Esta está aberta.
 ---
 
 O proxecto ten unha páxina onde se ve funcionando:
-agentic-smart-health.lgarbayo.com (https://agentic-smart-health.lgarbayo.com/).
+[agentic-smart-health.lgarbayo.com](https://agentic-smart-health.lgarbayo.com/).
 *O código e a documentación están en
 [github.com/ANFAIA/Agentic-Smart-Health](https://github.com/ANFAIA/Agentic-Smart-Health),
 baixo licenza Apache 2.0.*

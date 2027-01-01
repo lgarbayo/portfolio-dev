@@ -4,7 +4,6 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 import { heavyChunksPlugin } from "./scripts/heavy-chunks-plugin.mjs";
-import { keycapIconsPlugin } from "./scripts/keycap-icons-plugin.mjs";
 
 // El `site` alimenta canonical, hreflang, sitemap y las URLs absolutas de Open
 // Graph. Sin él Astro emite hosts equivocados en silencio.
@@ -45,9 +44,8 @@ export default defineConfig({
 
     vite: {
         // Anota qué chunks llevan Phaser dentro; el build falla después si alguna
-        // página los pide de entrada (ver assert-bundle-budget.mjs). El segundo
-        // sirve los logos de las teclas, que se dibujan en el HTML de Stack.
-        plugins: [heavyChunksPlugin(), keycapIconsPlugin()],
+        // página los pide de entrada (ver assert-bundle-budget.mjs).
+        plugins: [heavyChunksPlugin()],
     },
 
     build: {

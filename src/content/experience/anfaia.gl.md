@@ -3,6 +3,7 @@ locale: gl
 slug: anfaia
 role: "AI Engineering Fellow"
 organization: "Asociación FARO para la Aceleración de la Inteligencia Artificial - ANFAIA"
+displayName: "ANFAIA"
 url: "https://anfaia.org/"
 startDate: "2026-07-01"
 endDate: "2026-08-31"

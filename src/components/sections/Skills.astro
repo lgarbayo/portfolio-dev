@@ -1,27 +1,32 @@
 ---
-import { KEYCAP_ICONS } from "virtual:keycap-icons";
 import poses from "@/assets/contents/poses.json";
 import Sheet from "../Sheet.astro";
 import { box, drawKey, drawPlate, layOut, paintOrder, stand, TRAVEL, type View } from "@/lib/keyboard";
-import { getStackGroups } from "@/lib/content";
+import { getStackGroups, getSkillKeys } from "@/lib/content";
 import { sheetHref } from "@/lib/sections";
+import { SKILL_GROUPS } from "@/lib/skills";
 import { useTranslations, type Locale } from "@/i18n/index";
 
 interface Props {
     locale: Locale;
-    /** El grupo con el que llega abierta la lista, si la página es la de uno (`lib/windows.ts`). */
+    /** La ventana con la que llega, si la página es la de una: una tecla o un grupo (`lib/windows.ts`). */
     sheet?: string;
 }
 
 const { locale, sheet: shown } = Astro.props;
 const t = useTranslations(locale);
 
-const groups = (await getStackGroups()).map((group) => ({ ...group, label: t(`stack.category.${group.id}`) }));
-
-/** Las que tienen tecla, con las de cada grupo seguidas. */
-const keys = groups.flatMap(({ id, items }) =>
-    items.flatMap(({ name, keycap, key, icon }) => (keycap ? [{ name, keycap, key, group: id, icon: icon && KEYCAP_ICONS[icon] }] : [])),
-);
+const keys = (await getSkillKeys(locale)).map((key) => ({ ...key, href: sheetHref(locale, "skills", key.slug) }));
+/** Cada fila del teclado. */
+const groups = SKILL_GROUPS.map((id) => ({ id, label: t(`skills.category.${id}`), keys: keys.filter(({ group }) => group === id) }));
+/** La de la IA va arriba, aparte, como las de función. */
+const practices = groups[0]!.keys;
+const technologies = (await getStackGroups()).map((group) => ({ ...group, label: t(`skills.category.${group.id}`) }));
+/** Lo de una tecla en la lista entera: la frase de la IA o dónde se ve, sin los títulos de los artículos, que son largos. */
+const summary = ({ text, proof }: (typeof keys)[number]) => {
+    const places = proof.filter(({ lang }) => !lang).map(({ title }) => title);
+    return text ?? (places.length > 0 ? places.join(" · ") : t("blog.count", { count: proof.length }));
+};
 
 /*
  * El mismo teclado, apaisado y de pie: el CSS enseña el que toca. `scale` es lo que
@@ -31,9 +36,10 @@ const degrees = (value: number) => (value * Math.PI) / 180;
 const shapes = [
     { shape: "wide", columns: 7, view: { yaw: degrees(18), pitch: degrees(46) }, scale: 0.86, letters: 40 },
     { shape: "tall", columns: 4, view: { yaw: degrees(9), pitch: degrees(63) }, scale: 1.05, letters: 31 },
-].map((shape) => ({ ...shape, board: layOut(keys.length, shape.columns) }));
-/** En cuál está el muñeco al llegar: una del medio. */
-const start = Math.floor(keys.length / 2);
+].map((shape) => ({ ...shape, board: layOut(keys.length, shape.columns, practices.length) }));
+/** En cuál está el muñeco al llegar: en la de la página o, si no, en una del medio. */
+const asked = keys.findIndex(({ slug }) => slug === shown);
+const start = asked >= 0 ? asked : Math.floor(keys.length / 2);
 const drawn = (view: View, spot: Parameters<typeof drawKey>[0], sunk = 0) => drawKey(spot, sunk, view);
 
 /** El altavoz, con sus ondas o tachado; centrado, en las unidades del teclado. */
@@ -43,22 +49,22 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
 ---
 
 {/*
-  Stack: un teclado dibujado a tinta, con una tecla por cada herramienta de las que
-  más se usan, y el muñeco encima. Va de tecla en tecla; la que pisa se hunde, se
-  pone en negativo y su nombre sale en la barra espaciadora. Si se señala una, va a
-  ella; señalando un grupo de los de abajo se encienden las suyas, y al pulsarlo
-  se abre la lista entera.
+  Skills: un teclado dibujado a tinta, con el muñeco encima. Arriba, como las de
+  función, cómo se usa la IA; debajo, lo que se construye y lo que se hace con la
+  gente (`lib/skills.ts`). Va de tecla en tecla; la que pisa se hunde, se pone en
+  negativo y su nombre sale en la barra espaciadora. Si se señala una, va a ella, y al
+  pulsarla se abre su ventana: los proyectos, los trabajos o los artículos donde se ve.
+  Señalando un grupo de los de abajo se encienden las suyas, y al pulsarlo se abre la
+  lista entera. Las tecnologías sólo están ahí.
 
   El dibujo sale ya hecho en el HTML (`lib/keyboard.ts`): sin JS o con movimiento
-  reducido se ve igual, quieto. `lib/stack.ts` lo mueve y deja girarlo arrastrando.
-  Para el teclado de verdad y los lectores de pantalla están los botones.
+  reducido se ve igual, quieto. `lib/skill-board.ts` lo mueve y deja girarlo arrastrando.
+  Para el teclado de verdad y los lectores de pantalla están los enlaces.
 */}
-<section class="stack" id="stack" aria-label={t("stack.title")} data-stack>
+<section class="skills" id="skills" aria-label={t("skills.title")} data-skills>
     <svg class="defs" width="0" height="0" aria-hidden="true">
         <defs>
-            {keys.map(({ icon }, index) => icon && (
-                <path id={`logo-${index}`} d={icon.path} transform={`scale(${(46 / icon.size).toFixed(3)}) translate(${-icon.size / 2} ${-icon.size / 2})`} />
-            ))}
+            {keys.map(({ sign }, index) => sign && <path id={`sign-${index}`} class="sign" d={sign} />)}
         </defs>
     </svg>
 
@@ -75,6 +81,7 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
                 data-pitch={view.pitch}
                 data-scale={scale}
                 data-columns={columns}
+                data-functions={practices.length}
             >
                 <g class="plate" data-plate>
                     <path d={plate.body} />
@@ -83,13 +90,13 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
                 <g data-keys>
                     {paintOrder(board, view).map((index) => {
                         const { body, top, face } = drawn(view, board.keys[index]!, index === start ? TRAVEL : 0);
-                        const { icon, keycap } = keys[index]!;
+                        const { sign, keycap } = keys[index]!;
                         return (
                             <g class="key" data-key={index} {...(index === start ? { "data-lit": "" } : {})}>
                                 <path class="key__body" d={body} />
                                 <path class="key__top" d={top} />
                                 <g class="key__face" transform={face}>
-                                    {icon ? <use href={`#logo-${index}`} /> : <text font-size="26" dy="0.32em">{keycap}</text>}
+                                    {sign ? <use href={`#sign-${index}`} /> : <text font-size="26" dy="0.32em">{keycap}</text>}
                                 </g>
                             </g>
                         );
@@ -119,54 +126,89 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
     })}
 
     {/* Una sola parada de tabulador; de tecla a tecla, con las flechas. */}
-    <div class="buttons" role="group" aria-label={t("stack.scene.label")} data-buttons>
-        {keys.map(({ name, key, group }, index) => (
-            <button class="visually-hidden" type="button" tabindex={index === start ? 0 : -1} data-press={index} data-letter={key} data-group={group}>
+    <div class="buttons" role="group" aria-label={t("skills.scene.label")} data-buttons>
+        {keys.map(({ slug, name, href, key, group }, index) => (
+            <a class="visually-hidden" href={href} aria-haspopup="dialog" tabindex={index === start ? 0 : -1} data-sheet-open={`skill-${slug}`} data-astro-prefetch="false" data-press={index} data-letter={key} data-group={group}>
                 {name}
-            </button>
+            </a>
         ))}
         <button
             class="visually-hidden"
             type="button"
             aria-pressed="false"
-            aria-label={t("stack.scene.unmute")}
+            aria-label={t("skills.scene.unmute")}
             data-sound-button
-            data-label-mute={t("stack.scene.mute")}
-            data-label-unmute={t("stack.scene.unmute")}
+            data-label-mute={t("skills.scene.mute")}
+            data-label-unmute={t("skills.scene.unmute")}
         />
     </div>
-    <p class="visually-hidden" aria-live="polite" data-said></p>
 
     <ul class="groups" role="list">
-        {groups.map(({ id, label, items }) => (
+        {[...groups, { id: "tech", label: t("skills.category.tech"), keys: [] }].map(({ id, label, keys: { length } }) => (
             <li>
-                <a class="group" href={sheetHref(locale, "stack", id)} aria-haspopup="dialog" data-sheet-open="stack-all" data-sheet-name={label} data-sheet-part={id} data-astro-prefetch="false" data-group-button={id} {...(id === keys[start]!.group ? { "data-on": "" } : {})}>
-                    {label} <span class="group__count">{items.length}</span>
+                <a class="group" href={sheetHref(locale, "skills", id)} aria-haspopup="dialog" data-sheet-open="skills-all" data-sheet-name={label} data-sheet-part={id} data-astro-prefetch="false" data-group-button={id} {...(id === keys[start]!.group ? { "data-on": "" } : {})}>
+                    {label} {length > 0 && <span class="group__count">{length}</span>}
                 </a>
             </li>
         ))}
     </ul>
 
-    <Sheet id="stack-all" locale={locale} title={t("stack.title")} open={shown !== undefined}>
-        {groups.map(({ id, label, items }) => (
+    <Sheet id="skills-all" locale={locale} title={t("skills.title")} open={shown !== undefined && asked < 0}>
+        {groups.map(({ id, label, keys }) => (
             <div data-part={id}>
-                <h4 class="entries__title">{label} <span class="label">{items.length}</span></h4>
-                <ul class="sheet__tags" role="list">{items.map(({ name }) => <li>{name}</li>)}</ul>
+                <h4 class="entries__title">{label}</h4>
+                <ul class="entries" role="list">
+                    {keys.map((key) => (
+                        <li>
+                            <span>
+                                <a class="entries__open" href={key.href} aria-haspopup="dialog" data-sheet-open={`skill-${key.slug}`} data-astro-prefetch="false">{key.name}</a>
+                                <span class="proof">{summary(key)}</span>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
             </div>
         ))}
+        <div data-part="tech">
+            <h4 class="entries__title">{t("skills.category.tech")}</h4>
+            {technologies.map(({ label, items }) => (
+                <p>{label}</p>
+                <ul class="sheet__tags" role="list">
+                    {items.map(({ name }) => <li>{name}</li>)}
+                </ul>
+            ))}
+        </div>
     </Sheet>
+
+    {/* La de cada tecla: dónde se ve, con una frase de las suyas. */}
+    {keys.map(({ slug, name, group, text, proof }) => (
+        <Sheet id={`skill-${slug}`} locale={locale} title={name} kicker={t(`skills.category.${group}`)} open={shown === slug}>
+            {text && <p class="lead">{text}</p>}
+            <ul class="entries" role="list">
+                {proof.map(({ href, title, lang, line, when }) => (
+                    <li>
+                        <span>
+                            <a class="entries__open" href={href} lang={lang}>{title}</a>
+                            {line && <span class="proof">{line}</span>}
+                        </span>
+                        {when && <span class="label">{when}</span>}
+                    </li>
+                ))}
+            </ul>
+        </Sheet>
+    ))}
 </section>
 
 <script>
-    import { initStack, destroyStack } from "@/lib/stack";
-    initStack();
-    document.addEventListener("astro:page-load", initStack);
-    document.addEventListener("astro:before-swap", destroyStack);
+    import { initSkillBoard, destroySkillBoard } from "@/lib/skill-board";
+    initSkillBoard();
+    document.addEventListener("astro:page-load", initSkillBoard);
+    document.addEventListener("astro:before-swap", destroySkillBoard);
 </script>
 
 <style>
     /* Una pantalla: el teclado, con todo el sitio que haya, y los grupos debajo. */
-    .stack {
+    .skills {
         display: grid;
         grid-template-rows: minmax(0, 1fr) auto;
         gap: var(--space-5);
@@ -243,9 +285,11 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
         text-transform: uppercase;
     }
 
-    /* Los logos van dentro de un `<use>`: sin contorno, que ya son de tinta. */
-    .defs path {
-        stroke: none;
+    /* Lo que llevan pintado. Sin `.defs` delante: dentro del `<use>` no se sabe de quién cuelga. */
+    .sign {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 5;
     }
 
     .key__face .key__line {
@@ -255,11 +299,11 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
     }
 
     .key__line--on,
-    .stack:has([data-sound-button][aria-pressed="true"]) .key__line--off {
+    .skills:has([data-sound-button][aria-pressed="true"]) .key__line--off {
         display: none;
     }
 
-    .stack:has([data-sound-button][aria-pressed="true"]) .key__line--on {
+    .skills:has([data-sound-button][aria-pressed="true"]) .key__line--on {
         display: inline;
     }
 
@@ -275,12 +319,12 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
     }
 
     /* La del sonido, igual: con el ratón encima o con el foco. */
-    .stack:has([data-sound-button]:focus-visible) .key[data-sound] {
+    .skills:has([data-sound-button]:focus-visible) .key[data-sound] {
         --paper: var(--color-text);
         --ink: var(--color-bg);
     }
 
-    .stack:has([data-sound-button]:focus-visible) .key[data-sound] .key__top {
+    .skills:has([data-sound-button]:focus-visible) .key[data-sound] .key__top {
         stroke: var(--color-bg);
         stroke-width: 1;
     }
@@ -307,12 +351,12 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
         pointer-events: none;
     }
 
-    /* Los botones de verdad no se ven: lo que se enciende es la tecla. */
+    /* Los enlaces no se ven: lo que se enciende es la tecla. */
     .buttons {
         position: absolute;
     }
 
-    .buttons button {
+    .buttons > * {
         position: absolute;
         inline-size: 1px;
         block-size: 1px;
@@ -378,6 +422,12 @@ const MUTED = "M10 -7L24 7M24 -7L10 7";
     [data-part] {
         display: grid;
         gap: var(--space-2);
+    }
+
+    /* Lo que se hizo, debajo del nombre. */
+    .proof {
+        display: block;
+        margin-block-start: var(--space-1);
     }
 
     /* --- De pie --- */

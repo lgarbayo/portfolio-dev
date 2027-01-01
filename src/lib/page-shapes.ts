@@ -11,7 +11,7 @@
  * estira a lo que haya entre la cabecera y la barra de abajo.
  */
 
-export type ShapeName = "cover" | "contents" | "about" | "projects" | "stack" | "press" | "contact" | "list" | "article" | "links";
+export type ShapeName = "cover" | "contents" | "about" | "projects" | "skills" | "press" | "contact" | "list" | "article" | "links";
 
 export const SHAPES: Record<ShapeName, { wide: string; tall: string }> = {
     // El nombre, en sus dos escalones.
@@ -100,7 +100,7 @@ export const SHAPES: Record<ShapeName, { wide: string; tall: string }> = {
     },
 
     // Las teclas y, abajo, el altavoz y la barra espaciadora.
-    stack: {
+    skills: {
         wide: `
             abcdefg
             nmlkjih

@@ -183,7 +183,7 @@ samp {
 }
 
 /* Etiqueta de tecnología: un recuadro fino, sin relleno, como una tecla
-   dibujada. La usan el Stack y las fichas. */
+   dibujada. La usan Skills y las fichas. */
 .tag {
     display: inline-flex;
     align-items: center;

@@ -1,5 +1,6 @@
-import { byCurrentThenRecent, getLocalizedEntries, getLocalizedEntry, getPortfolioProjects, getPublishedPosts, getStackGroups } from "@/lib/content";
+import { byCurrentThenRecent, getLocalizedEntries, getLocalizedEntry, getPortfolioProjects, getPublishedPosts, getStackGroups, getSkillKeys } from "@/lib/content";
 import type { SectionPage } from "@/lib/sections";
+import { SKILL_GROUPS } from "@/lib/skills";
 import { localizedPath, useTranslations, type Locale } from "@/i18n/index";
 
 /**
@@ -58,12 +59,23 @@ export async function getWindowPages(locale: Locale, section: SectionPage): Prom
                     : []),
             ];
         }
-        case "stack":
-            return (await getStackGroups()).map(({ id, items }) => ({
-                path: id,
-                title: t(`stack.category.${id}`),
-                description: brief(items.map(({ name }) => name).join(", ")),
-            }));
+        case "skills": {
+            const keys = await getSkillKeys(locale);
+            const technologies = (await getStackGroups()).flatMap(({ items }) => items);
+            return [
+                ...SKILL_GROUPS.map((group) => ({
+                    path: group,
+                    title: t(`skills.category.${group}`),
+                    description: brief(keys.filter((key) => key.group === group).map(({ name, text }) => text ?? name).join(group === "ai" ? " " : ", ")),
+                })),
+                { path: "tech", title: t("skills.category.tech"), description: brief(technologies.map(({ name }) => name).join(", ")) },
+                ...keys.map(({ slug, name, text, proof }) => ({
+                    path: slug,
+                    title: name,
+                    description: brief(`${text ?? `${name}:`} ${proof.map(({ title }) => title).join(", ")}`),
+                })),
+            ];
+        }
         case "press":
             return [
                 { path: "articles", title: t("press.title"), description: t("press.description") },

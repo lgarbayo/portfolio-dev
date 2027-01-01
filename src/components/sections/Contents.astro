@@ -19,7 +19,7 @@ const t = useTranslations(locale);
 const panels = [
     { scene: "about", target: "about", label: t("nav.about"), at: 28, pose: poses.idle },
     { scene: "projects", target: "projects", label: t("nav.projects"), at: 50, pose: poses.leap[6] },
-    { scene: "stack", target: "stack", label: t("nav.stack"), at: 50, pose: poses.idle },
+    { scene: "skills", target: "skills", label: t("nav.skills"), at: 50, pose: poses.idle },
     { scene: "press", target: "press", label: showBlog ? t("nav.pressBlog") : t("nav.press"), at: 46, pose: poses.mic[0] },
     { scene: "contact", target: "contact", label: t("nav.contact"), at: 38, pose: poses.wave },
     { scene: "game", target: null, label: t("game.launcher.label"), at: 42, pose: poses.pixel[6] },
@@ -27,7 +27,7 @@ const panels = [
 
 /** Dónde se planta el muñeco en su dibujo, en las unidades de las poses. */
 const STAND: Record<string, string> = {
-    stack: "translate(0 -17)",
+    skills: "translate(0 -17)",
     press: "translate(-24 0)",
     contact: "translate(-22 0)",
     game: "translate(-18 0)",
@@ -58,7 +58,7 @@ const KEY = "M-20 0L-17 -14.6Q-16.5 -17 -14 -17H14Q16.5 -17 17 -14.6L20 0Z";
                     <Tag class="panel" data-scene={scene} {...goes}>
                         <span class="panel__label">{label}</span>
                         <svg class="panel__art" viewBox="-60 -175 120 175" style={`--at: ${at}%`} aria-hidden="true">
-                            {scene === "stack" && [-44, 0, 44].map((x) => (
+                            {scene === "skills" && [-44, 0, 44].map((x) => (
                                 <path class="line" d={KEY} transform={`translate(${x} 0)`} data-part="key" />
                             ))}
                             {scene === "press" && (
@@ -134,7 +134,7 @@ const KEY = "M-20 0L-17 -14.6Q-16.5 -17 -14 -17H14Q16.5 -17 17 -14.6L20 0Z";
         grid-column: span 4;
     }
 
-    .cell--stack,
+    .cell--skills,
     .cell--press {
         grid-column: span 3;
     }
@@ -237,7 +237,7 @@ const KEY = "M-20 0L-17 -14.6Q-16.5 -17 -14 -17H14Q16.5 -17 17 -14.6L20 0Z";
         }
 
         .cell--projects,
-        .cell--stack,
+        .cell--skills,
         .cell--game {
             grid-column: span 2;
         }

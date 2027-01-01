@@ -1,10 +1,10 @@
 /**
- * El teclado de Stack, a tinta: dónde va cada tecla y cómo se dibuja.
+ * El teclado de Skills, a tinta: dónde va cada tecla y cómo se dibuja.
  *
  * Es un cuerpo en tres dimensiones proyectado en paralelo —sin fuga—, así que cada
  * tecla son dos trazos: su silueta y su cara de arriba. Y como lo paralelo sigue
  * siéndolo, lo que va pintado en la cara (el logo, el nombre) sólo necesita una
- * matriz. Lo usan el HTML, que ya sale dibujado, y `stack.ts`, que lo mueve.
+ * matriz. Lo usan el HTML, que ya sale dibujado, y `skill-board.ts`, que lo mueve.
  *
  * Una tecla con su hueco mide cien. `x` va a la derecha, `y` hacia arriba desde la
  * placa y `z` hacia quien mira.
@@ -41,23 +41,35 @@ const HEIGHT = 44;
 const INSET = 11;
 const RADIUS = 13;
 const PLATE = { height: 26, margin: 20, radius: 26 };
+/** Lo que se separan del resto las teclas de función. */
+const GAP = 26;
 /** Hasta dónde se hunde. */
 export const TRAVEL = 27;
 /** El muñeco pisa al fondo de la tecla, y así se ve su logo. */
 const FEET = -20;
 
 /**
- * Reparte las teclas en filas de `columns` como mucho. Si no salen iguales, las
- * largas se alternan con las cortas: es lo que las deja al tresbolillo.
+ * Lo que mide cada fila, de `columns` como mucho. Si no salen iguales, las largas se
+ * alternan con las cortas: es lo que las deja al tresbolillo. `first`: en qué fila
+ * empiezan, para que la cuenta siga a la de las de arriba.
  */
-export function layOut(count: number, columns: number): Board {
+function fill(count: number, columns: number, first = 0): number[] {
     const rows = Math.ceil(count / columns);
     const sizes = Array.from({ length: rows }, () => Math.floor(count / rows));
-    const order = [...sizes.keys()].sort((a, b) => (a % 2) - (b % 2) || a - b);
+    const order = [...sizes.keys()].sort((a, b) => ((a + first) % 2) - ((b + first) % 2) || a - b);
     for (let extra = count % rows, i = 0; i < extra; i += 1) sizes[order[i]!]! += 1;
+    return sizes;
+}
 
+/** Reparte las teclas en filas. Las `functions` primeras van arriba, en las suyas. */
+export function layOut(count: number, columns: number, functions = 0): Board {
+    const above = fill(functions, columns);
+    const sizes = [...above, ...fill(count - functions, columns, above.length)];
+    const gap = functions > 0 ? GAP : 0;
+
+    const rows = sizes.length;
     const longest = Math.max(...sizes);
-    const row = (index: number) => (index - rows / 2) * PITCH;
+    const row = (index: number) => (index - rows / 2) * PITCH + (index < above.length ? -gap : gap) / 2;
     return {
         keys: sizes.flatMap((size, index) =>
             Array.from({ length: size }, (_, column) => ({
@@ -69,7 +81,7 @@ export function layOut(count: number, columns: number): Board {
         sound: { x: ((1 - longest) / 2) * PITCH, z: row(rows), width: DEPTH },
         space: { x: PITCH / 2, z: row(rows), width: (longest - 1) * PITCH - (PITCH - DEPTH) },
         width: longest * PITCH - (PITCH - DEPTH) + 2 * PLATE.margin,
-        depth: (rows + 1) * PITCH - (PITCH - DEPTH) + 2 * PLATE.margin,
+        depth: (rows + 1) * PITCH + gap - (PITCH - DEPTH) + 2 * PLATE.margin,
     };
 }
 

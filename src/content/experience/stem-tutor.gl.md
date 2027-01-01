@@ -3,6 +3,7 @@ locale: gl
 slug: stem-tutor
 role: "Profesor particular de STEM"
 organization: "Profesional independente"
+displayName: "Clases particulares"
 startDate: "2024-09-01"
 endDate: "2026-09-30"
 location: "Ourense, Galicia, España · Presencial"

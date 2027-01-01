@@ -34,7 +34,7 @@ const TURN_GAP_MS = 1500;
 /** Con el cuadro señalado, la escena se repite con esta pausa. */
 const REPEAT_MS = 500;
 /** El orden de los turnos: que no vayan en fila. */
-const TURNS = ["about", "press", "projects", "contact", "stack", "game"];
+const TURNS = ["about", "press", "projects", "contact", "skills", "game"];
 /** Lo que mide un píxel del muñeco del juego. */
 const PIXEL = 100 / 22;
 
@@ -69,7 +69,7 @@ const SCENES: Record<string, (stage: Stage) => Scene> = {
     },
 
     /** Va saltando de tecla en tecla, y la que pisa se hunde. */
-    stack({ figure, parts, poses }) {
+    skills({ figure, parts, poses }) {
         const keys = parts("key");
         const xs = [-44, 0, 44];
         const route = [1, 2, 1, 0, 1];

@@ -1,5 +1,11 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
+    "redirects": [
+        { "source": "/:locale(es|en|gl)/stack", "destination": "/:locale/skills/", "permanent": true },
+        { "source": "/:locale(es|en|gl)/stack/", "destination": "/:locale/skills/", "permanent": true },
+        { "source": "/:locale(es|en|gl)/stack/:group", "destination": "/:locale/skills/tech/", "permanent": true },
+        { "source": "/:locale(es|en|gl)/stack/:group/", "destination": "/:locale/skills/tech/", "permanent": true }
+    ],
     "headers": [
         {
             "source": "/_astro/(.*)",

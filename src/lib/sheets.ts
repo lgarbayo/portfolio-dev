@@ -29,7 +29,11 @@ let returning = false;
 let queued = "";
 
 const openers = () => [...document.querySelectorAll<HTMLAnchorElement>("a[data-sheet-open]")];
-const openerOf = (pathname: string) => openers().find((link) => link.pathname === pathname);
+/** Su enlace. Si hay varios, el de la ventana que esté abierta: es la que queda debajo. */
+const openerOf = (pathname: string): HTMLAnchorElement | undefined => {
+    const links = openers().filter((link) => link.pathname === pathname);
+    return links.find((link) => layers.some((sheet) => sheet.open && sheet.contains(link))) ?? links[0];
+};
 const sheetOf = (link: HTMLAnchorElement) => document.getElementById(link.dataset.sheetOpen!) as HTMLDialogElement;
 
 /** Si la dirección de ahora se puede enseñar sin cambiar de página. */
@@ -171,6 +175,6 @@ function place(): void {
             sheet.onclick ??= () => {};
         }
         const part = opener.dataset.sheetPart;
-        if (part) sheet.querySelector(`[data-part="${part}"]`)?.scrollIntoView({ block: "nearest" });
+        if (part) sheet.querySelector(`[data-part="${part}"]`)?.scrollIntoView({ block: "start" });
     }
 }

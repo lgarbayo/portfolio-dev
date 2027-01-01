@@ -111,9 +111,9 @@ const experience = defineCollection({
         role: z.string(),
         organization: z.string(),
         /**
-         * Cómo se nombra la organización fuera de la ficha del puesto —la línea
-         * de «ahora» del inicio—, cuando ahí conviene más contexto que en la
-         * propia ficha. Sin él, `organization`.
+         * Cómo se nombra la organización fuera de la ficha del puesto —las
+         * ventanas de Skills—, cuando ahí conviene otro nombre. Sin él,
+         * `organization`.
          */
         displayName: z.string().optional(),
         employmentType: z.string().optional(),
@@ -187,18 +187,6 @@ const stack = defineCollection({
         name: z.string(),
         category: z.enum(["languages", "backend", "frontend", "data", "devops"]),
         logo: z.string().optional(),
-        /** Texto de la tecla en el teclado; sin él va sólo a la lista. */
-        keycap: z.string().optional(),
-        /**
-         * Slug de Simple Icons para el logo de la tecla. Es opcional a
-         * propósito: no toda tecnología tiene marca con icono —RAG/LLM APIs no
-         * es una marca, y Phaser no está en el catálogo—, y esas se quedan con
-         * el texto del `keycap`. Un slug inventado rompe el build, que es lo que
-         * queremos: mejor eso que una tecla en blanco en producción.
-         */
-        icon: z.string().optional(),
-        /** Tecla física que la activa en la escena. */
-        key: z.string().length(1).optional(),
         order: z.number().int().default(0),
     }),
 });

@@ -5,11 +5,12 @@ import { box, drawKey, drawPlate, layOut, paintOrder, stand, TRAVEL, type Spot, 
 import { prefersReducedMotion } from "./reduced-motion";
 
 /**
- * Stack: el muñeco va por el teclado, de tecla en tecla.
+ * Skills: el muñeco va por el teclado, de tecla en tecla.
  *
  * A su aire anda de una a otra; si se señala una —con el ratón, tocándola, con el
  * foco o pulsando su letra—, va a ella a saltos por las que haya en medio, y cada
- * una se hunde al pisarla. El dibujo ya viene en el HTML (`Stack.astro`) y las
+ * una se hunde al pisarla. Pulsarla es pulsar su enlace, que abre su ventana
+ * (`sheets.ts`). El dibujo ya viene en el HTML (`Skills.astro`) y las
  * cuentas son de `keyboard.ts`; aquí se vuelve a trazar sólo lo que se mueve, y
  * sólo mientras se mueve. Arrastrando se gira; con doble clic vuelve a su sitio.
  */
@@ -46,7 +47,7 @@ interface Key {
     group: string;
     letter: string | undefined;
     drawing: SVGElement;
-    button: HTMLButtonElement;
+    link: HTMLAnchorElement;
     sunk: number;
     speed: number;
     /** El dedo o el botón del ratón, encima. */
@@ -55,13 +56,13 @@ interface Key {
 
 let teardown: (() => void) | null = null;
 
-export function initStack(): void {
-    destroyStack();
-    const section = document.querySelector<HTMLElement>("[data-stack]");
+export function initSkillBoard(): void {
+    destroySkillBoard();
+    const section = document.querySelector<HTMLElement>("[data-skills]");
     if (!section) return;
     const shapes = [...section.querySelectorAll<SVGSVGElement>("[data-board]")];
-    const buttons = [...section.querySelectorAll<HTMLButtonElement>("[data-press]")];
-    if (shapes.length === 0 || buttons.length === 0) return;
+    const links = [...section.querySelectorAll<HTMLAnchorElement>("[data-press]")];
+    if (shapes.length === 0 || links.length === 0) return;
 
     const still = prefersReducedMotion();
     const abort = new AbortController();
@@ -70,7 +71,7 @@ export function initStack(): void {
     // --- El dibujo: el que se ve de los dos ---
 
     let svg = shapes[0]!;
-    let board = layOut(buttons.length, 1);
+    let board = layOut(links.length, 1);
     let keys: Key[] = [];
     let home: View = { yaw: 0, pitch: 1 };
     let view: View = home;
@@ -242,7 +243,6 @@ export function initStack(): void {
     /** Llamado con un toque o con una letra: no hay cursor que se vaya. */
     const call = (index: number) => {
         point(index);
-        section.querySelector("[data-said]")!.textContent = keys[index]!.name;
         window.clearTimeout(timer);
         timer = window.setTimeout(() => leave(index), CALLED_MS);
         if (used) return;
@@ -319,18 +319,18 @@ export function initStack(): void {
         const next = shapes.find((shape) => getComputedStyle(shape).display !== "none");
         if (!next || (next === svg && keys.length > 0)) return;
         svg = next;
-        const { yaw, pitch, columns } = svg.dataset;
-        board = layOut(buttons.length, Number(columns));
+        const { yaw, pitch, columns, functions } = svg.dataset;
+        board = layOut(links.length, Number(columns), Number(functions));
         home = view = { yaw: Number(yaw), pitch: Number(pitch) };
         scale = Number(svg.dataset.scale);
         [hop, path, spin, returning] = [null, [], { yaw: 0, pitch: 0 }, false];
-        keys = buttons.map((button, index) => ({
+        keys = links.map((link, index) => ({
             spot: board.keys[index]!,
-            name: button.textContent!.trim(),
-            group: button.dataset.group!,
-            letter: button.dataset.letter,
+            name: link.textContent!.trim(),
+            group: link.dataset.group!,
+            letter: link.dataset.letter,
             drawing: svg.querySelector<SVGElement>(`[data-key="${index}"]`)!,
-            button,
+            link,
             sunk: index === at ? TRAVEL : 0,
             speed: 0,
             held: false,
@@ -416,7 +416,7 @@ export function initStack(): void {
                 const index = keyAt(event);
                 if (index < 0) return;
                 playKeySound(index);
-                call(index);
+                keys[index]!.link.click();
             },
             { signal },
         );
@@ -433,12 +433,12 @@ export function initStack(): void {
     window.addEventListener("pointerup", drop, { signal });
     window.addEventListener("pointercancel", drop, { signal });
 
-    // --- Los botones: tabulador, flechas y lector de pantalla ---
+    // --- Los enlaces: tabulador, flechas y lector de pantalla ---
 
     const stop = (index: number) => {
-        const next = (index + buttons.length) % buttons.length;
-        buttons.forEach((button, i) => (button.tabIndex = i === next ? 0 : -1));
-        buttons[next]!.focus();
+        const next = (index + links.length) % links.length;
+        links.forEach((link, i) => (link.tabIndex = i === next ? 0 : -1));
+        links[next]!.focus();
     };
     const ARROWS: Record<string, (index: number) => number> = {
         ArrowRight: (index) => index + 1,
@@ -446,7 +446,7 @@ export function initStack(): void {
         ArrowDown: (index) => below(index, 1),
         ArrowUp: (index) => below(index, -1),
         Home: () => 0,
-        End: () => buttons.length - 1,
+        End: () => links.length - 1,
     };
     /** La más cercana de la fila de abajo, o de la de arriba. */
     const below = (index: number, side: number) => {
@@ -454,11 +454,11 @@ export function initStack(): void {
         const row = keys.map(({ spot }, i) => ({ i, away: Math.abs(spot.x - x), dz: (spot.z - z) * side })).filter(({ dz }) => dz > 50 && dz < 150);
         return row.sort((a, b) => a.away - b.away)[0]?.i ?? index;
     };
-    buttons.forEach((button, index) => {
-        button.addEventListener("focus", () => point(index), { signal });
-        button.addEventListener("blur", () => leave(index), { signal });
-        button.addEventListener("click", () => call(index), { signal });
-        button.addEventListener(
+    links.forEach((link, index) => {
+        link.addEventListener("focus", () => point(index), { signal });
+        link.addEventListener("blur", () => leave(index), { signal });
+        link.addEventListener("click", () => call(index), { signal });
+        link.addEventListener(
             "keydown",
             (event) => {
                 const move = ARROWS[event.key];
@@ -479,7 +479,8 @@ export function initStack(): void {
             const index = keys.findIndex(({ letter }) => letter === event.key.toLowerCase());
             if (index < 0 || !document.body.hasAttribute("data-scene-keyboard")) return;
             event.preventDefault();
-            call(index);
+            playKeySound(index);
+            keys[index]!.link.click();
         },
         { signal },
     );
@@ -542,7 +543,7 @@ export function initStack(): void {
     };
 }
 
-export function destroyStack(): void {
+export function destroySkillBoard(): void {
     teardown?.();
     teardown = null;
 }

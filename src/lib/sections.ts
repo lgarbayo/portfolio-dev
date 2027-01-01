@@ -13,7 +13,7 @@ import type { StringKey } from "@/i18n/index";
  * Experiencia y Formación no están: viven dentro de «Sobre mí», como paneles, y
  * conservan su `id`. El blog, igual: va en la misma página que la prensa.
  */
-export const SECTION_PAGES = ["about", "projects", "stack", "press", "contact"] as const;
+export const SECTION_PAGES = ["about", "projects", "skills", "press", "contact"] as const;
 export type SectionPage = (typeof SECTION_PAGES)[number];
 export type SectionId = "hero" | "contents" | SectionPage;
 
@@ -23,7 +23,7 @@ export function siteSections(showBlog: boolean): Array<{ id: SectionId; label: S
         { id: "contents", label: "nav.contents" },
         { id: "about", label: "nav.about" },
         { id: "projects", label: "nav.projects" },
-        { id: "stack", label: "nav.stack" },
+        { id: "skills", label: "nav.skills" },
         { id: "press", label: showBlog ? "nav.pressBlog" : "nav.press" },
         { id: "contact", label: "nav.contact" },
     ];
@@ -48,6 +48,7 @@ export function sheetHref(locale: Locale, section: SectionPage, path: string): s
 export function movedAnchors(locale: Locale): Record<string, string> {
     return {
         ...Object.fromEntries(SECTION_PAGES.map((id) => [id, sectionHref(locale, id)])),
+        stack: sectionHref(locale, "skills"),
         experience: sheetHref(locale, "about", "experience"),
         education: sheetHref(locale, "about", "education"),
         blog: sheetHref(locale, "press", "blog"),

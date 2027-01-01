@@ -3,6 +3,7 @@ locale: en
 slug: stem-tutor
 role: "Private STEM Tutor"
 organization: "Self-employed"
+displayName: "Private lessons"
 startDate: "2024-09-01"
 endDate: "2026-09-30"
 location: "Ourense, Galicia, Spain · On-site"

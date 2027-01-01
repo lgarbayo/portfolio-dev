@@ -18,7 +18,7 @@
  *     cada navegación cuenta dos veces.
  *
  *  2. **Casi todo lo interesante no es un enlace.** El QR, el visor del CV, el
- *     modo juego, el teclado de Stack. Nada de eso cambia de URL, así que sin
+ *     modo juego, el teclado de Skills. Nada de eso cambia de URL, así que sin
  *     eventos propios la sesión entera se ve como una visita quieta.
  *
  * Ningún evento lleva datos personales: son identificadores de la interfaz

@@ -1,5 +1,8 @@
 import { getCollection, type CollectionEntry, type CollectionKey } from "astro:content";
+import { sheetHref } from "./sections";
+import { SKILL_GROUPS, SKILLS, type Skill, type SkillGroup } from "./skills";
 import { defaultLocale, type Locale } from "@/i18n/config";
+import { localizedPath, useTranslations } from "@/i18n/index";
 
 /**
  * Resolución de contenido por idioma.
@@ -202,4 +205,99 @@ export async function getStackGroups() {
             .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name))
             .map((entry) => entry.data),
     })).filter((group) => group.items.length > 0);
+}
+
+/** Lo que enseña la ventana de una tecla: dónde se ve, con una frase de las suyas. */
+export interface Proof {
+    href: string;
+    title: string;
+    lang?: Locale;
+    line?: string;
+    when?: string;
+}
+
+export interface SkillKey {
+    /** Su dirección, detrás de la de Skills: `voice`, `agents`. */
+    slug: string;
+    name: string;
+    group: SkillGroup;
+    /** Sólo las de la IA: lo que se hace, en una frase. */
+    text?: string;
+    /** La tecla física, y lo que lleva pintado: un dibujo a línea o letras. */
+    key: string;
+    sign?: string;
+    keycap?: string;
+    proof: Proof[];
+}
+
+/**
+ * Las teclas del teclado, en orden. Lo que las prueba se busca en los proyectos, los
+ * trabajos, los estudios y el blog: si algo no está, el build se rompe.
+ */
+export async function getSkillKeys(locale: Locale): Promise<SkillKey[]> {
+    const t = useTranslations(locale);
+    const own = (key: string) => t(key as Parameters<typeof t>[0]);
+    const [projects, experience, education, posts] = await Promise.all([
+        getPortfolioProjects(locale),
+        getLocalizedEntries("experience", locale),
+        getLocalizedEntries("education", locale),
+        getPublishedPosts(locale),
+    ]);
+    const now = new Date();
+    const years = (start?: Date, end?: Date) => {
+        if (!start) return undefined;
+        if (!end || end > now) return t("experience.present");
+        return [...new Set([start.getFullYear(), end.getFullYear()])].join(" – ");
+    };
+
+    /** Qué es y qué frases tiene lo que hay en una dirección. */
+    const find = (address: string): (Proof & { lines: string[] }) | undefined => {
+        const [kind, slug] = address.split("/");
+        switch (kind) {
+            case "projects": {
+                const data = projects.find((entry) => entry.data.slug === slug)?.data;
+                return data && { href: sheetHref(locale, "projects", data.slug), title: data.title, when: data.year?.toString(), lines: data.highlights };
+            }
+            case "experience": {
+                const data = experience.find((entry) => entry.data.slug === slug)?.data;
+                return data && { href: sheetHref(locale, "about", address), title: data.displayName ?? data.organization, when: years(data.startDate, data.endDate), lines: data.responsibilities };
+            }
+            case "education": {
+                const data = education.find((entry) => entry.data.slug === slug)?.data;
+                // Un certificado no tiene ventana: está en la lista.
+                return data && { href: sheetHref(locale, "about", data.type === "certification" ? kind : address), title: data.title, when: years(data.startDate, data.startDate), lines: [] };
+            }
+            default: {
+                const data = posts.find((entry) => entry.data.slug === slug)?.data;
+                return data && { href: localizedPath(data.locale, `blog/${data.slug}`), title: data.title, lang: data.locale, when: data.pubDate.getFullYear().toString(), lines: [] };
+            }
+        }
+    };
+    const prove = (group: SkillGroup, { id, proof }: Skill): Proof[] => {
+        if (proof === "posts") proof = Object.fromEntries(posts.map(({ data }) => [`blog/${data.slug}`, null]));
+        if (proof === "hackathons") {
+            return projects
+                .filter(({ data }) => data.category === "hackathon")
+                .map(({ data }) => ({ ...find(`projects/${data.slug}`)!, line: data.context, when: undefined }));
+        }
+        return Object.entries(proof).map(([address, which]) => {
+            const found = find(address);
+            const line = which === true ? own(`skills.${group}.${id}.${address.split("/")[1]}`) : found?.lines[which ?? -1];
+            if (!found || (which !== null && !line)) throw new Error(`La tecla «${id}» de Skills pide algo que no existe en «${address}».`);
+            return { ...found, line };
+        });
+    };
+
+    return SKILL_GROUPS.flatMap((group) =>
+        SKILLS[group].map((skill) => ({
+            slug: skill.id,
+            name: own(`skills.${group}.${skill.id}`),
+            group,
+            text: group === "ai" ? own(`skills.ai.${skill.id}.text`) : undefined,
+            key: skill.key,
+            sign: skill.sign,
+            keycap: skill.keycap,
+            proof: prove(group, skill),
+        })),
+    );
 }

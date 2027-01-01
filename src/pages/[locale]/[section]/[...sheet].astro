@@ -2,7 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Overview from "@/components/sections/Overview.astro";
 import Projects from "@/components/sections/Projects.astro";
-import Stack from "@/components/sections/Stack.astro";
+import Skills from "@/components/sections/Skills.astro";
 import Press from "@/components/sections/Press.astro";
 import Contact from "@/components/sections/Contact.astro";
 import { hasPublishedPosts } from "@/lib/content";
@@ -42,7 +42,7 @@ const name = t(siteSections(showBlog).find(({ id }) => id === section)!.label);
 const description = {
     about: `${t("overview.summary")}: ${motto}`,
     projects: t("projects.description"),
-    stack: t("stack.description"),
+    skills: t("skills.description"),
     press: t("press.description"),
     contact: t("contact.description"),
 }[section];
@@ -60,7 +60,7 @@ const description = {
     <h1 class="visually-hidden">{name}</h1>
     {section === "about" && <Overview locale={locale} sheet={page?.path} />}
     {section === "projects" && <Projects locale={locale} sheet={page?.path} />}
-    {section === "stack" && <Stack locale={locale} sheet={page?.path} />}
+    {section === "skills" && <Skills locale={locale} sheet={page?.path} />}
     {section === "press" && <Press locale={locale} sheet={page?.path} />}
     {section === "contact" && <Contact locale={locale} />}
 </BaseLayout>

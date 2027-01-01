@@ -15,7 +15,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 /**
  * ¿Hay algo que esté reclamando el teclado para sí? Quien escribe, el teclado de
- * Stack, que usa las mismas letras, y la pantalla de bienvenida: mientras
+ * Skills, que usa las mismas letras, y la pantalla de bienvenida: mientras
  * está delante, tampoco la G del juego.
  */
 export function keyboardIsClaimed(target: EventTarget | null): boolean {

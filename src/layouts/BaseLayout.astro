@@ -5,7 +5,6 @@ import Hud from "@/components/Hud.astro";
 import GameOverlay from "@/components/GameOverlay.astro";
 import PageLoading from "@/components/PageLoading.astro";
 import PageTransition from "@/components/PageTransition.astro";
-import Analytics from "@/components/Analytics.astro";
 import ConsentBanner from "@/components/ConsentBanner.astro";
 import CursorGlow from "@/components/CursorGlow.astro";
 import Gate from "@/components/Gate.astro";
@@ -72,7 +71,6 @@ const pageLabel = onHome || section
             type={type}
             alternateLocales={alternateLocales}
         />
-        <Analytics />
         <slot name="head" />
         <ClientRouter />
     </head>
@@ -109,7 +107,7 @@ const pageLabel = onHome || section
             import { initLocaleLinks } from "@/lib/locale-links";
             import { initPostMotion, destroyPostMotion } from "@/lib/post-motion";
             import { initAnalytics, destroyAnalytics } from "@/lib/analytics";
-            import { initConsentBanner } from "@/lib/consent";
+            import { initConsentBanner, readConsent } from "@/lib/consent";
             import { initSheets } from "@/lib/sheets";
             import { initSectionFx, destroySectionFx } from "@/lib/section-fx";
             import { initSectionSeams, destroySectionSeams } from "@/lib/section-seams";
@@ -150,8 +148,9 @@ const pageLabel = onHome || section
                 initPostMotion();
                 initSheets();
                 // Al final del arranque: la vista de página se manda con el
-                // DOM de la página nueva ya montado.
-                initAnalytics();
+                // DOM de la página nueva ya montado. Y sólo con permiso: hasta
+                // entonces no se descarga nada de Google.
+                if (readConsent() === "granted") initAnalytics();
                 initConsentBanner();
             };
 

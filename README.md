@@ -236,8 +236,9 @@ Two things the default GA setup would get wrong here, both handled in code:
   declared either as `data-track` attributes in the markup or as `track()` calls in the
   module that owns the interaction.
 
-Consent is Google's consent mode, denied by default, and only for measurement: the three
-advertising signals stay denied for good and are never asked about.
+Nothing loads from Google until the visitor accepts: no tag, no request, not even the
+cookieless pings that consent mode would send. Whoever declines or ignores the notice is not
+counted. The three advertising signals stay denied for good and are never asked about.
 
 `src/lib/analytics.ts` has the full reasoning and the event list.
 

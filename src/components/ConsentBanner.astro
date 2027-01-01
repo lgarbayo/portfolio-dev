@@ -1,13 +1,18 @@
 ---
 import { useTranslations, type Locale } from "@/i18n/index";
+import { CONSENT_KEY } from "@/lib/consent";
 
 /**
  * El banner del consentimiento de analítica.
  *
- * Nace oculto y sólo lo destapa `lib/consent.ts`, que es quien sabe si hay
- * analítica configurada y si ya se preguntó. Al revés —nacer visible y
- * esconderse con JavaScript— habría un parpadeo en cada carga para quien ya
- * decidió, y una barra muerta para quien tenga el JS bloqueado.
+ * Nace oculto y lo destapa el script en línea que lleva detrás, antes de que se
+ * pinte la página: en el móvil es lo más grande de la pantalla, y si esperase al
+ * módulo llegaría el último. Al revés —nacer visible y esconderse con
+ * JavaScript— habría un parpadeo en cada carga para quien ya decidió, y una barra
+ * muerta para quien tenga el JS bloqueado.
+ *
+ * Ese script atiende además los botones hasta que llega `lib/consent.ts`: guarda
+ * la respuesta y el módulo la lee al arrancar.
  *
  * Dos botones del mismo tamaño y sin colorear uno de "bueno": rechazar tiene
  * que costar lo mismo que aceptar, y esa es también la parte que la ley mira.
@@ -38,6 +43,33 @@ const gaId = import.meta.env.PUBLIC_GA_ID;
                 </button>
             </div>
         </aside>
+    )
+}
+
+{
+    gaId && (
+        <script is:inline data-astro-rerun define:vars={{ key: CONSENT_KEY }}>
+            const banner = document.querySelector("[data-consent-banner]");
+            let decided = false;
+            try {
+                decided = Boolean(localStorage.getItem(key));
+            } catch {
+                // Almacenamiento bloqueado: se pregunta cada vez.
+            }
+            if (banner && !decided) {
+                banner.hidden = false;
+                banner.addEventListener("click", (event) => {
+                    const decision = event.target.closest("[data-consent]")?.dataset.consent;
+                    if (!decision) return;
+                    try {
+                        localStorage.setItem(key, decision);
+                    } catch {
+                        // Se pierde al recargar.
+                    }
+                    banner.hidden = true;
+                });
+            }
+        </script>
     )
 }
 

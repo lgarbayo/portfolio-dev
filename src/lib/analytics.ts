@@ -1,12 +1,10 @@
 /**
  * Google Analytics 4: qué se mide y cómo se envía.
  *
- * El arranque de gtag no está aquí sino en `components/Analytics.astro`, en el
- * `<head>` y en línea. Tiene que ser así: el modo de consentimiento exige que
- * los valores por defecto —todo denegado— estén puestos *antes* de que la
- * biblioteca se cargue, y un módulo diferido llegaría tarde. Este fichero se
- * ocupa de lo demás: la vista de página en cada navegación, los eventos propios
- * y las propiedades de usuario.
+ * Nada de esto arranca sin un sí: `initAnalytics` sólo se llama cuando hay
+ * permiso (`lib/consent.ts`), y es quien descarga gtag. Sin permiso no hay
+ * script, ni petición a Google, ni ping sin cookies, que es lo que promete el
+ * aviso.
  *
  * Dos cosas que este sitio hace y que GA no ve solo:
  *
@@ -36,8 +34,6 @@ declare global {
     interface Window {
         dataLayer?: unknown[];
         gtag?: (...args: unknown[]) => void;
-        /** Guardia del arranque en línea del `<head>`; ver `Analytics.astro`. */
-        __analyticsBooted?: boolean;
     }
 }
 
@@ -60,9 +56,9 @@ let mounted = false;
 /**
  * Manda un evento.
  *
- * Silencioso a propósito cuando no hay gtag: lo llaman módulos que existen
- * igual sin analítica —el visor del CV, el juego— y ninguno debería tener que
- * preguntar antes.
+ * Silencioso a propósito cuando no hay gtag, porque no está configurado o porque
+ * no hay permiso: lo llaman módulos que existen igual sin analítica —el visor del
+ * CV, el juego— y ninguno debería tener que preguntar antes.
  */
 export function track(event: string, params: EventParams = {}): void {
     window.gtag?.("event", event, prune(params));
@@ -77,10 +73,46 @@ function prune(params: EventParams): Record<string, string | number | boolean> {
     );
 }
 
+/**
+ * Descarga gtag y lo deja configurado, una vez por carga.
+ *
+ * Los permisos van antes que nada: gtag los lee al procesar la cola, así que
+ * tienen que estar puestos cuando llegue. Los de publicidad se quedan denegados
+ * para siempre, porque no se usan.
+ */
+function loadGtag(id: string): void {
+    if (window.gtag) return;
+
+    const queue: unknown[] = (window.dataLayer ??= []);
+    // gtag distingue sus órdenes de un array cualquiera porque son un
+    // `arguments`: con `(...args)` las ignoraría en silencio.
+    window.gtag = function () {
+        queue.push(arguments);
+    };
+
+    window.gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "granted",
+    });
+    window.gtag("js", new Date());
+    // La vista de página la manda `sendPageView`: aquí el <title> de una
+    // navegación todavía puede ser el de la anterior.
+    window.gtag("config", id, { send_page_view: false });
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+    document.head.append(script);
+}
+
+/** Sólo con permiso: quien llama ya ha comprobado el consentimiento. */
 export function initAnalytics(): void {
-    if (mounted || !GA_ID || !window.gtag) return;
+    if (mounted || !GA_ID) return;
     mounted = true;
 
+    loadGtag(GA_ID);
     sendPageView();
 
     const stop = [

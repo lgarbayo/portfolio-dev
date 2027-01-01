@@ -128,9 +128,20 @@ export function initPageLoading(): void {
             }
         };
     });
+    // Mientras se ponía una se ha pedido otra, y la dirección ya es la de la segunda: el
+    // router apuntaría la primera detrás. Se deja la suya, y la otra va después.
+    let next = "";
+    document.addEventListener("astro:before-swap", ({ to }) => {
+        next = unseen && to.href !== location.href ? location.href : "";
+        if (next) history.replaceState(history.state, "", to.href);
+    });
     document.addEventListener("astro:after-swap", () => {
         arriving = false;
         unseen = false;
+        if (!next) return;
+        const to = new URL(next);
+        // Cuando los demás ya se han enterado de qué página se ha puesto.
+        queueMicrotask(() => announce(to));
     });
 }
 

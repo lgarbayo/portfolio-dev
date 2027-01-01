@@ -20,6 +20,8 @@ interface SheetState {
 export const ADDRESS_EVENT = "sheets:address";
 
 let installed = false;
+/** La página de la sección que está puesta: `/es/projects/`. Al volver, la dirección ya puede ser la de otra. */
+let section = "";
 /** Abiertas, de abajo arriba. */
 let layers: HTMLDialogElement[] = [];
 /** Se ha pedido volver atrás y aún no se ha vuelto; lo que se pulse entretanto espera. */
@@ -29,13 +31,11 @@ let queued = "";
 const openers = () => [...document.querySelectorAll<HTMLAnchorElement>("a[data-sheet-open]")];
 const openerOf = (pathname: string) => openers().find((link) => link.pathname === pathname);
 const sheetOf = (link: HTMLAnchorElement) => document.getElementById(link.dataset.sheetOpen!) as HTMLDialogElement;
-/** La página de la sección: `/es/projects/`. */
-const sectionPath = () => `${location.pathname.split("/").slice(0, 3).join("/")}/`;
 
 /** Si la dirección de ahora se puede enseñar sin cambiar de página. */
 export function isSheetAddress(): boolean {
     const links = openers();
-    return links.length > 0 && (location.pathname === sectionPath() || links.some(({ pathname }) => pathname === location.pathname));
+    return links.length > 0 && (location.pathname === section || links.some(({ pathname }) => pathname === location.pathname));
 }
 
 export function initSheets(ready: Promise<void>): void {
@@ -87,7 +87,7 @@ function onClose(): void {
     const sheet = layers.at(-1);
     if (!sheet || sheet.open || sheet.dataset.address !== location.pathname) return;
     layers.pop();
-    const under = layers.at(-1)?.dataset.address ?? sectionPath();
+    const under = layers.at(-1)?.dataset.address ?? section;
     if ((history.state as SheetState | null)?.over === under) {
         returning = true;
         history.back();
@@ -130,6 +130,8 @@ function describe(): void {
 
 /** Una página recién puesta. */
 function arrive(): void {
+    section = `${location.pathname.split("/").slice(0, 3).join("/")}/`;
+
     // El HTML trae abierta la ventana de su dirección, para quien no tenga JS. Aquí la abre `place`.
     for (const sheet of document.querySelectorAll("dialog.sheet[open]")) sheet.removeAttribute("open");
 
